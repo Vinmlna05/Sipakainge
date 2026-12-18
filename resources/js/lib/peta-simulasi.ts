@@ -11,11 +11,57 @@ export const AREA_KOTA = { kiri: 48, kanan: 672, atas: 56, bawah: 352 };
 const BUJUR = { min: 119.398, maks: 119.524 };
 const LINTANG = { min: -5.196, maks: -5.104 };
 
+/** Disederhanakan dari OpenStreetMap. */
+export const GARIS_JALAN: [number, number][][] = [
+    // Urip Sumoharjo - Perintis Kemerdekaan
+    [
+        [119.42, -5.1335],
+        [119.442, -5.1376],
+        [119.4697, -5.1464],
+        [119.4734, -5.145],
+        [119.4779, -5.142],
+        [119.4888, -5.141],
+        [119.4917, -5.1398],
+        [119.4973, -5.1349],
+        [119.4992, -5.1291],
+        [119.5063, -5.1243],
+        [119.5117, -5.1168],
+        [119.5121, -5.1153],
+        [119.5108, -5.1049],
+    ],
+    // Andi Pangeran Pettarani
+    [
+        [119.4399, -5.1366],
+        [119.4362, -5.1602],
+        [119.4345, -5.1667],
+    ],
+    // Pengayoman
+    [
+        [119.4367, -5.1577],
+        [119.4448, -5.1588],
+        [119.4529, -5.1622],
+    ],
+    // Penghibur
+    [
+        [119.4058, -5.1386],
+        [119.4082, -5.1441],
+        [119.4096, -5.1486],
+    ],
+    // Aroepala - Tun Abdul Razak
+    [
+        [119.4528, -5.1705],
+        [119.4558, -5.1751],
+        [119.4635, -5.1791],
+        [119.4777, -5.1897],
+        [119.4827, -5.196],
+    ],
+];
+
 export const NAMA_JALAN = [
-    { x: 96, y: 134, teks: 'Jl. Penghibur' },
-    { x: 276, y: 192, teks: 'Jl. Pengayoman' },
-    { x: 256, y: 342, teks: 'Jl. Aroepala' },
-    { x: 472, y: 86, teks: 'Jl. Perintis Kemerdekaan' },
+    { x: 116, y: 176, teks: 'Jl. Penghibur' },
+    { x: 206, y: 262, teks: 'Jl. Pengayoman' },
+    { x: 372, y: 292, teks: 'Jl. Aroepala' },
+    { x: 382, y: 160, teks: 'Jl. Perintis Kemerdekaan' },
 ];
 
 export function projectToSvg([lng, lat]: [number, number]): [number, number] {

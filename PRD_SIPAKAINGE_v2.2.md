@@ -1061,22 +1061,22 @@ RBAC ditegakkan di server dengan **policy dan query scope Laravel**, bukan hanya
 
 ## 12. Peta
 
-**Teknologi (v2.2):** MapLibre GL untuk peta dasar dan deck.gl untuk bangunan serta koridor. Keduanya open source. **Gabungan ini harus dibuktikan lewat prototipe sebelum fitur lain dibangun.**
+**Teknologi (v2.2):** MapLibre GL untuk peta dasar dan deck.gl untuk bangunan serta koridor. Keduanya open source. Gabungan ini sudah terbukti dan terpasang di `/dashboard` serta `/proyek/:id` (19 Desember 2026). Bangunan digambar dengan `SimpleMeshLayer` karena bahan bawaan deck.gl membuat bangunan BIG tembus pandang.
 
-| Data                 | Sumber                                                   | Cara pakai                                                              |
-| -------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Bangunan 3D          | BIG, `Hosted/Sulsel_Bangunan_LOD_1/SceneServer/layers/0` | Dimuat langsung dan bertahap oleh browser. Cakupannya sekitar Makassar. |
-| Batas kelurahan      | BIG, `BATASWILAYAH/BATAS_DESAKEL_AR`                     | Diambil sekali, disimpan di database                                    |
-| Nama dan garis jalan | BIG, `RBI50K_PROVINSI_SULAWESI_SELATAN_2026`, layer 14   | Diambil sekali untuk saran ruas dan koridor seed                        |
-| Peta dasar           | Penyedia berbasis OpenStreetMap, dipilih saat prototipe  | Dimuat langsung                                                         |
+| Data                 | Sumber                                                   | Cara pakai                                                                                     |
+| -------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Bangunan 3D          | BIG, `Hosted/Sulsel_Bangunan_LOD_1/SceneServer/layers/0` | Dimuat langsung dan bertahap oleh browser. Cakupannya sekitar Makassar.                        |
+| Batas kelurahan      | BIG, `BATASWILAYAH/BATAS_DESAKEL_AR`                     | Diambil sekali, disimpan di database                                                           |
+| Nama dan garis jalan | OpenStreetMap                                            | Diambil sekali untuk koridor seed dan peta ilustrasi. Layanan jalan BIG kini memerlukan token. |
+| Peta dasar           | OpenFreeMap (gaya Positron, data OpenStreetMap)          | Dimuat langsung, tanpa kunci                                                                   |
 
-- **3D adalah default** di `/dashboard`, `/konflik`, `/proyek/:id`, dan `/publik`. Tombol `2D` memakai peta yang sama: kamera tegak lurus dan bangunan disembunyikan.
+- **3D adalah default** di `/dashboard` dan `/proyek/:id`. `/konflik` belum memuat peta, dan `/publik` masih memakai peta ArcGIS yang dibuat lebih dulu. Tombol `2D` memakai peta yang sama: kamera tegak lurus dan bangunan disembunyikan.
 - **Hanya Makassar:** pergerakan kamera dan zoom dibatasi ke area kota agar data yang dimuat tetap sedikit.
-- **Pindah otomatis ke 2D** bila bangunan belum tampil dalam 8 detik, layanan BIG gagal, atau WebGL bermasalah. Tampilkan pesan singkat, bukan galat.
+- **Pindah otomatis ke 2D** bila bangunan belum tampil dalam 8 detik, atau layanan BIG gagal. Bila peta dasar gagal atau WebGL bermasalah, tampilkan peta ilustrasi. Keduanya disertai pesan singkat, bukan galat.
 - **Landing `/` tidak memuat peta.** Pustaka peta hanya dimuat di halaman yang memerlukannya.
-- **Zona merah:** lingkaran radius 50 m di titik terdekat kedua koridor, isi merah transparan.
-- **Koordinat seed** mengikuti garis jalan BIG, lalu diperiksa secara visual.
-- **Atribusi wajib tampil:** `Badan Informasi Geospasial` dan penyedia peta dasar.
+- **Zona konflik:** lingkaran radius 50 m di titik terdekat kedua koridor, isi transparan sesuai warna jenis konfliknya.
+- **Koordinat seed** mengikuti garis jalan OpenStreetMap, dan kelurahannya dicek dengan batas BIG, lalu diperiksa secara visual.
+- **Atribusi wajib tampil:** `Badan Informasi Geospasial`, OpenFreeMap, OpenMapTiles, dan OpenStreetMap.
 
 ---
 

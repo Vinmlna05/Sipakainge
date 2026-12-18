@@ -1,16 +1,15 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useLebar } from '@/hooks/use-lebar';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { BatasGalatPeta } from '@/components/dashboard/batas-galat-peta';
+import { PetaIlustrasi } from '@/components/dashboard/peta-ilustrasi';
 import { labelInstansi } from '@/lib/instansi';
-import {
-    LEBAR_PETA,
-    NAMA_JALAN,
-    projectToSvg,
-    ukuranHurufPeta,
-} from '@/lib/peta-simulasi';
-import { tataLabel } from '@/lib/tata-label';
+import type { KeadaanProyek } from '@/lib/keadaan-peta';
 import type { ConflictItem, ProjectItem } from '@/types/sipakainge';
+
+// Pustaka peta besar, jadi hanya dimuat di halaman yang memakainya.
+const PetaMakassar = lazy(() => import('@/components/dashboard/peta-makassar'));
 
 type Props = {
     today: string;
@@ -19,12 +18,6 @@ type Props = {
     selectedProjectId: string | null;
     focusInstansi?: string | null;
     onSelectProject: (project: ProjectItem) => void;
-};
-
-type SimState = {
-    color: string;
-    label: string;
-    muted?: boolean;
 };
 
 function addDays(isoDate: string, days: number): string {
@@ -51,25 +44,6 @@ function diffDays(a: string, b: string): number {
     return Math.round(ms / 86_400_000);
 }
 
-const CITY_BLOCKS: {
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    depth: number;
-}[] = [
-    { x: 78, y: 148, w: 30, h: 22, depth: 12 },
-    { x: 120, y: 166, w: 20, h: 16, depth: 9 },
-    { x: 154, y: 114, w: 34, h: 22, depth: 16 },
-    { x: 247, y: 138, w: 36, h: 24, depth: 18 },
-    { x: 298, y: 182, w: 26, h: 18, depth: 10 },
-    { x: 356, y: 208, w: 32, h: 22, depth: 14 },
-    { x: 404, y: 118, w: 34, h: 24, depth: 20 },
-    { x: 454, y: 242, w: 26, h: 20, depth: 11 },
-    { x: 516, y: 94, w: 36, h: 24, depth: 17 },
-    { x: 574, y: 144, w: 30, h: 20, depth: 13 },
-];
-
 const LEGEND_ITEMS = [
     { color: '#dc2626', label: 'Bentrok jadwal' },
     { color: '#7c3aed', label: 'Gali-tutup-gali' },
@@ -80,6 +54,25 @@ const LEGEND_ITEMS = [
     { color: '#94a3b8', label: 'Selesai' },
 ];
 
+function TautanSumber({
+    href,
+    children,
+}: {
+    href: string;
+    children: ReactNode;
+}) {
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-[#c4d0c8] underline-offset-2 hover:text-[#12261f]"
+        >
+            {children}
+        </a>
+    );
+}
+
 export default function CorridorMap({
     today,
     projects,
@@ -89,48 +82,21 @@ export default function CorridorMap({
     onSelectProject,
 }: Props) {
     const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
+    const [petaSiap, setPetaSiap] = useState(false);
+    const [petaGagal, setPetaGagal] = useState(false);
+    const [pesan, setPesan] = useState<string | null>(null);
+    const pakaiCadangan = () => {
+        setPetaSiap(false);
+        setPetaGagal(true);
+        setPesan('Peta Makassar belum bisa dimuat. Menampilkan ilustrasi.');
+    };
     const [dayOffset, setDayOffset] = useState<number>(0);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-    const [wadahRef, lebarWadah] = useLebar<HTMLDivElement>(LEBAR_PETA);
-    const ringkas = lebarWadah < 520;
-    const ukuranHuruf = ukuranHurufPeta(lebarWadah);
-    const tinggiLabel = ukuranHuruf * 1.8;
-
-    const labelProyek = (project: ProjectItem): string => {
-        if (project.isZoneOnly) {
-            return labelInstansi(project.instansi);
-        }
-
-        return ringkas
-            ? project.id
+    const label = (project: ProjectItem): string =>
+        project.isZoneOnly
+            ? labelInstansi(project.instansi)
             : `${project.id} · ${labelInstansi(project.instansi)}`;
-    };
-
-    const posisiLabel = tataLabel(
-        [...projects]
-            .sort((a, b) => Number(a.isZoneOnly) - Number(b.isZoneOnly))
-            .map((project) => ({
-                id: project.id,
-                titik: projectToSvg(
-                    project.koridor[Math.floor(project.koridor.length / 2)],
-                ),
-                w:
-                    labelProyek(project).length * ukuranHuruf * 0.58 +
-                    ukuranHuruf * 2,
-                h: tinggiLabel,
-            })),
-        // Tepi peta terpotong saat miring, dan bagian atasnya dipakai tombol 3D/2D.
-        { x: 40, y: 64, w: LEBAR_PETA - 80, h: 312 },
-        ringkas
-            ? []
-            : NAMA_JALAN.map(({ x, y, teks }) => ({
-                  x,
-                  y: y - 11,
-                  w: teks.length * 6.6,
-                  h: 14,
-              })),
-    );
 
     const simDate = useMemo(
         () => addDays(today, dayOffset),
@@ -156,7 +122,7 @@ export default function CorridorMap({
         return () => window.clearInterval(timer);
     }, [isPlaying]);
 
-    const getProjectState = (project: ProjectItem): SimState => {
+    const getProjectState = (project: ProjectItem): KeadaanProyek => {
         const isOtherZone =
             Boolean(focusInstansi) &&
             focusInstansi !== 'PEMKOT' &&
@@ -298,9 +264,10 @@ export default function CorridorMap({
         () => projects.find((p) => p.id === selectedProjectId) ?? null,
         [projects, selectedProjectId],
     );
-    const selectedState = selectedProject
-        ? getProjectState(selectedProject)
-        : null;
+    const keadaan = Object.fromEntries(
+        projects.map((project) => [project.id, getProjectState(project)]),
+    );
+    const selectedState = selectedProject ? keadaan[selectedProject.id] : null;
 
     const remainingDays = selectedProject
         ? diffDays(selectedProject.tanggalSelesai, simDate)
@@ -311,397 +278,55 @@ export default function CorridorMap({
             id="peta-infrastruktur"
             className="overflow-hidden rounded-[30px] border border-white/80 bg-white shadow-[0_36px_90px_-46px_rgba(16,45,37,0.42)]"
         >
-            <div
-                ref={wadahRef}
-                className="relative aspect-[5/4] w-full overflow-hidden bg-[#e9f1e4] sm:aspect-auto sm:h-[420px] xl:h-[460px]"
-            >
-                <div
-                    className="h-full w-full transition-transform duration-700 ease-out"
-                    style={{
-                        transform:
-                            viewMode === '3d'
-                                ? 'perspective(1400px) rotateX(17deg) rotateZ(-1.2deg) scale(1.07)'
-                                : 'none',
-                        transformOrigin: 'center 64%',
-                    }}
-                >
-                    <svg
-                        viewBox="0 0 720 400"
-                        className="h-full w-full"
-                        preserveAspectRatio="xMidYMid meet"
-                        role="img"
-                        aria-label="Peta koridor proyek dan zona konflik"
-                    >
-                        <defs>
-                            <linearGradient
-                                id="mapSea"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
+            <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#e9f1e4] sm:aspect-auto sm:h-[420px] xl:h-[460px]">
+                {!petaSiap && (
+                    <div className="absolute inset-0">
+                        <PetaIlustrasi
+                            projects={projects}
+                            conflicts={conflicts}
+                            keadaan={keadaan}
+                            mode={viewMode}
+                            selectedProjectId={selectedProjectId}
+                            focusInstansi={focusInstansi}
+                            onSelectProject={onSelectProject}
+                        />
+                    </div>
+                )}
+                {!petaGagal && (
+                    <BatasGalatPeta onGalat={pakaiCadangan}>
+                        <Suspense fallback={null}>
+                            <div
+                                className={`absolute inset-0 transition-opacity duration-500 ${petaSiap ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
                             >
-                                <stop offset="0%" stopColor="#c7e2e8" />
-                                <stop offset="100%" stopColor="#a7ccd6" />
-                            </linearGradient>
-                            <pattern
-                                id="mapGrid"
-                                width="38"
-                                height="38"
-                                patternUnits="userSpaceOnUse"
-                            >
-                                <rect width="38" height="38" fill="#edf4e8" />
-                                <path
-                                    d="M 38 0 L 0 0 0 38"
-                                    fill="none"
-                                    stroke="#dce8d6"
-                                    strokeWidth="1"
-                                />
-                            </pattern>
-                            <radialGradient
-                                id="mapPark"
-                                cx="50%"
-                                cy="50%"
-                                r="50%"
-                            >
-                                <stop
-                                    offset="0%"
-                                    stopColor="#cfe3c6"
-                                    stopOpacity="0.9"
-                                />
-                                <stop
-                                    offset="100%"
-                                    stopColor="#d9e9d1"
-                                    stopOpacity="0.2"
-                                />
-                            </radialGradient>
-                            <filter
-                                id="routeGlow"
-                                x="-40%"
-                                y="-40%"
-                                width="180%"
-                                height="180%"
-                            >
-                                <feGaussianBlur stdDeviation="6" />
-                            </filter>
-                        </defs>
-
-                        <rect width="720" height="400" fill="url(#mapGrid)" />
-
-                        <path
-                            d="M 0 0 L 62 0 Q 84 150 60 400 L 0 400 Z"
-                            fill="url(#mapSea)"
-                        />
-                        <path
-                            d="M 62 0 Q 84 150 60 400"
-                            fill="none"
-                            stroke="#ffffff"
-                            strokeOpacity="0.45"
-                            strokeWidth="3"
-                        />
-
-                        <ellipse
-                            cx="298"
-                            cy="286"
-                            rx="74"
-                            ry="44"
-                            fill="url(#mapPark)"
-                        />
-                        <ellipse
-                            cx="482"
-                            cy="172"
-                            rx="58"
-                            ry="36"
-                            fill="url(#mapPark)"
-                        />
-                        <ellipse
-                            cx="186"
-                            cy="94"
-                            rx="54"
-                            ry="30"
-                            fill="url(#mapPark)"
-                        />
-
-                        <g stroke="#ffffff" strokeLinecap="round" opacity="0.9">
-                            <path
-                                d="M 74 220 C 200 172, 360 160, 650 66"
-                                fill="none"
-                                strokeWidth="15"
-                            />
-                            <path
-                                d="M 96 232 C 224 194, 402 180, 654 78"
-                                fill="none"
-                                stroke="#e8f0e4"
-                                strokeWidth="2"
-                                strokeDasharray="10 12"
-                            />
-                            <path
-                                d="M 96 224 L 128 356"
-                                fill="none"
-                                strokeWidth="12"
-                            />
-                            <path
-                                d="M 104 270 C 210 252, 360 284, 552 332"
-                                fill="none"
-                                strokeWidth="12"
-                            />
-                            <path
-                                d="M 280 154 C 302 220, 316 280, 352 366"
-                                fill="none"
-                                strokeWidth="11"
-                            />
-                            <path
-                                d="M 452 126 C 470 192, 492 246, 528 352"
-                                fill="none"
-                                strokeWidth="10"
-                            />
-                        </g>
-
-                        {viewMode === '3d' &&
-                            CITY_BLOCKS.map((b, idx) => (
-                                <g key={idx}>
-                                    <ellipse
-                                        cx={b.x + b.w / 2 + 8}
-                                        cy={b.y + b.h / 2 + 8}
-                                        rx={b.w * 0.62}
-                                        ry={b.h * 0.55}
-                                        fill="#b7cbb1"
-                                        opacity="0.32"
-                                    />
-                                    <rect
-                                        x={b.x}
-                                        y={b.y - b.depth + 5}
-                                        width={b.w}
-                                        height={b.h}
-                                        rx="4"
-                                        fill="#c5d7bf"
-                                    />
-                                    <rect
-                                        x={b.x + 3}
-                                        y={b.y - b.depth}
-                                        width={b.w}
-                                        height={b.h}
-                                        rx="4"
-                                        fill="#fafcf7"
-                                        stroke="#d7e3d2"
-                                        strokeWidth="1"
-                                    />
-                                    <path
-                                        d={`M ${b.x + 7} ${b.y - b.depth + 5} h ${b.w - 12}`}
-                                        stroke="#dbe6d5"
-                                        strokeWidth="1.5"
-                                        strokeLinecap="round"
-                                    />
-                                </g>
-                            ))}
-
-                        {viewMode === '2d' &&
-                            CITY_BLOCKS.map((b, idx) => (
-                                <rect
-                                    key={idx}
-                                    x={b.x}
-                                    y={b.y}
-                                    width={b.w + 8}
-                                    height={b.h + 2}
-                                    rx="6"
-                                    fill="#d7e5d0"
-                                    opacity="0.7"
-                                />
-                            ))}
-
-                        {conflicts
-                            .filter((c) => c.status !== 'TERSELESAIKAN')
-                            .map((conflict) => {
-                                const [cx, cy] = projectToSvg(conflict.center);
-                                const zoneColor =
-                                    conflict.tipe === 'LOKASI_JADWAL'
-                                        ? '#dc2626'
-                                        : conflict.tipe === 'GALI_TUTUP_GALI'
-                                          ? '#7c3aed'
-                                          : '#eab308';
-                                return (
-                                    <g key={conflict.id}>
-                                        <circle
-                                            className="map-pulse"
-                                            cx={cx}
-                                            cy={cy}
-                                            r={34}
-                                            fill={zoneColor}
-                                            fillOpacity={0.14}
-                                            stroke={zoneColor}
-                                            strokeOpacity={0.55}
-                                            strokeWidth="1.5"
-                                            strokeDasharray="4 4"
-                                        />
-                                        <circle
-                                            cx={cx}
-                                            cy={cy}
-                                            r={16}
-                                            fill={zoneColor}
-                                            fillOpacity={0.16}
-                                        />
-                                        <circle
-                                            cx={cx}
-                                            cy={cy}
-                                            r={2.5}
-                                            fill={zoneColor}
-                                        />
-                                    </g>
-                                );
-                            })}
-
-                        {projects.map((project) => {
-                            const pts = project.koridor.map(projectToSvg);
-                            const pointsAttr = pts
-                                .map(([x, y]) => `${x},${y}`)
-                                .join(' ');
-                            const mid = pts[Math.floor(pts.length / 2)];
-                            const state = getProjectState(project);
-                            const isSelected = selectedProjectId === project.id;
-                            const isOwn =
-                                !focusInstansi ||
-                                focusInstansi === 'PEMKOT' ||
-                                project.instansi === focusInstansi;
-                            const label = labelProyek(project);
-                            const {
-                                x: pillX,
-                                y: pillY,
-                                w: pillWidth,
-                            } = posisiLabel[project.id];
-
-                            return (
-                                <g
-                                    key={project.id}
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-label={`Pilih ${project.id} ${project.nama}`}
-                                    onClick={() => onSelectProject(project)}
-                                    onKeyDown={(e) => {
-                                        if (
-                                            e.key === 'Enter' ||
-                                            e.key === ' '
-                                        ) {
-                                            e.preventDefault();
-                                            onSelectProject(project);
-                                        }
+                                <PetaMakassar
+                                    projects={projects}
+                                    conflicts={conflicts}
+                                    keadaan={keadaan}
+                                    label={label}
+                                    mode={viewMode}
+                                    selectedProjectId={selectedProjectId}
+                                    onSelectProject={onSelectProject}
+                                    onPetaSiap={() => setPetaSiap(true)}
+                                    onPetaGagal={pakaiCadangan}
+                                    onBangunanGagal={() => {
+                                        setViewMode('2d');
+                                        setPesan(
+                                            'Bangunan 3D belum bisa dimuat. Peta memakai tampilan 2D.',
+                                        );
                                     }}
-                                    className="cursor-pointer focus:outline-none"
-                                >
-                                    {isSelected && (
-                                        <polyline
-                                            points={pointsAttr}
-                                            fill="none"
-                                            stroke={state.color}
-                                            strokeWidth="20"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            opacity="0.28"
-                                            filter="url(#routeGlow)"
-                                        />
-                                    )}
-                                    <polyline
-                                        points={pointsAttr}
-                                        fill="none"
-                                        stroke="#ffffff"
-                                        strokeWidth={isSelected ? 13 : 9}
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                    <polyline
-                                        points={pointsAttr}
-                                        fill="none"
-                                        stroke={state.color}
-                                        strokeWidth={
-                                            isSelected ? 8.5 : isOwn ? 6 : 4.2
-                                        }
-                                        strokeDasharray={
-                                            isOwn ? undefined : '5 4'
-                                        }
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        opacity={state.muted ? 0.55 : 1}
-                                    />
-                                    {project.koridor.length > 1 && (
-                                        <>
-                                            <circle
-                                                cx={pts[0][0]}
-                                                cy={pts[0][1]}
-                                                r={isSelected ? 4.5 : 3.5}
-                                                fill="#ffffff"
-                                                stroke={state.color}
-                                                strokeWidth="2.5"
-                                            />
-                                            <circle
-                                                cx={pts[pts.length - 1][0]}
-                                                cy={pts[pts.length - 1][1]}
-                                                r={isSelected ? 4.5 : 3.5}
-                                                fill="#ffffff"
-                                                stroke={state.color}
-                                                strokeWidth="2.5"
-                                            />
-                                        </>
-                                    )}
-                                    <line
-                                        x1={mid[0]}
-                                        y1={mid[1]}
-                                        x2={Math.min(
-                                            Math.max(mid[0], pillX + 8),
-                                            pillX + pillWidth - 8,
-                                        )}
-                                        y2={
-                                            pillY > mid[1]
-                                                ? pillY
-                                                : pillY + tinggiLabel
-                                        }
-                                        stroke={state.color}
-                                        strokeWidth="1.2"
-                                        opacity="0.7"
-                                    />
-                                    <rect
-                                        x={pillX}
-                                        y={pillY}
-                                        width={pillWidth}
-                                        height={tinggiLabel}
-                                        rx={tinggiLabel / 2}
-                                        fill="#ffffff"
-                                        fillOpacity={
-                                            isSelected || isOwn ? 1 : 0.92
-                                        }
-                                        stroke={
-                                            isSelected ? state.color : '#dce6d8'
-                                        }
-                                        strokeWidth={isSelected ? 1.4 : 1}
-                                    />
-                                    <circle
-                                        cx={pillX + ukuranHuruf * 0.85}
-                                        cy={pillY + tinggiLabel / 2}
-                                        r="3"
-                                        fill={state.color}
-                                    />
-                                    <text
-                                        x={pillX + ukuranHuruf * 1.4}
-                                        y={pillY + tinggiLabel / 2}
-                                        dominantBaseline="central"
-                                        fontSize={ukuranHuruf}
-                                        fontWeight="700"
-                                        fill={isOwn ? '#12261f' : '#35483e'}
-                                    >
-                                        {label}
-                                    </text>
-                                </g>
-                            );
-                        })}
-
-                        {!ringkas && (
-                            <g fontSize="12" fontWeight="600" fill="#35483e">
-                                {NAMA_JALAN.map(({ x, y, teks }) => (
-                                    <text key={teks} x={x} y={y}>
-                                        {teks}
-                                    </text>
-                                ))}
-                            </g>
-                        )}
-                    </svg>
-                </div>
+                                />
+                            </div>
+                        </Suspense>
+                    </BatasGalatPeta>
+                )}
+                {pesan && (
+                    <p
+                        role="status"
+                        className="absolute inset-x-4 top-16 mx-auto w-fit rounded-full bg-[#12261f]/90 px-3.5 py-1.5 text-center text-[11px] font-semibold text-white"
+                    >
+                        {pesan}
+                    </p>
+                )}
 
                 <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md">
                     <span className="relative flex size-2">
@@ -729,7 +354,10 @@ export default function CorridorMap({
                 >
                     <button
                         type="button"
-                        onClick={() => setViewMode('3d')}
+                        onClick={() => {
+                            setPesan(null);
+                            setViewMode('3d');
+                        }}
                         aria-pressed={viewMode === '3d'}
                         className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                             viewMode === '3d'
@@ -876,7 +504,27 @@ export default function CorridorMap({
                         ))}
                     </div>
                     <p className="text-[11px] text-[#54685d]">
-                        Atribusi: BIG & OpenStreetMap (simulasi)
+                        {petaGagal ? (
+                            <>Ilustrasi · garis jalan </>
+                        ) : (
+                            <>
+                                Bangunan{' '}
+                                <TautanSumber href="https://tanahair.indonesia.go.id">
+                                    Badan Informasi Geospasial
+                                </TautanSumber>{' '}
+                                · Peta{' '}
+                                <TautanSumber href="https://openfreemap.org">
+                                    OpenFreeMap
+                                </TautanSumber>{' '}
+                                <TautanSumber href="https://www.openmaptiles.org">
+                                    © OpenMapTiles
+                                </TautanSumber>{' '}
+                            </>
+                        )}
+                        <TautanSumber href="https://www.openstreetmap.org/copyright">
+                            © OpenStreetMap
+                        </TautanSumber>{' '}
+                        · Proyek simulasi
                     </p>
                 </div>
             </div>

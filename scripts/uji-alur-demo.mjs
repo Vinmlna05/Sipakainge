@@ -26,8 +26,8 @@ const PHP = process.env.PHP_BIN ?? 'php';
 const PUTARAN = 2;
 const SANDI_SEED = '12345678';
 const KORIDOR_AROEPALA = [
-    [119.4466, -5.1857],
-    [119.4468, -5.1858],
+    [119.4566, -5.17603],
+    [119.4572, -5.1763],
 ];
 
 const kerja = mkdtempSync(join(tmpdir(), 'sipakainge-uji-'));
