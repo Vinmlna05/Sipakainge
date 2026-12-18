@@ -20,7 +20,7 @@ class IpMasker
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
             $segments = explode(':', $ip);
 
-            return ($segments[0] ?? '0').':'.($segments[1] ?? '0').':xxxx:xxxx';
+            return $segments[0].':'.($segments[1] ?? '0').':xxxx:xxxx';
         }
 
         return 'xx.xx.xx.xx';

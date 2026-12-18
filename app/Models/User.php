@@ -72,11 +72,17 @@ class User extends Authenticatable
         return $this->roleEnum() === UserRole::ADMIN_PEMKOT;
     }
 
+    /**
+     * @param  list<string>  $roles
+     */
     public function hasAnyRole(array $roles): bool
     {
         return in_array($this->roleEnum()->value, $roles, true);
     }
 
+    /**
+     * @return HasMany<LoginEvent, $this>
+     */
     public function loginEvents(): HasMany
     {
         return $this->hasMany(LoginEvent::class);

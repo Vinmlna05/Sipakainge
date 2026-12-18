@@ -38,11 +38,17 @@ class RoleAudit extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'oleh_user_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function target(): BelongsTo
     {
         return $this->belongsTo(User::class, 'target_user_id');

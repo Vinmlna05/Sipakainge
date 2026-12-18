@@ -110,9 +110,9 @@ class SuperAdminController extends Controller
             ->get()
             ->map(fn (RoleAudit $audit): array => [
                 'id' => $audit->id,
-                'actorName' => $audit->actor?->name ?? 'Sistem',
-                'targetName' => $audit->target?->name ?? 'Pengguna',
-                'targetEmail' => $audit->target?->email ?? '—',
+                'actorName' => $audit->actor->name ?? 'Sistem',
+                'targetName' => $audit->target->name ?? 'Pengguna',
+                'targetEmail' => $audit->target->email ?? '—',
                 'field' => $audit->field,
                 'dari' => $audit->dari ?? '—',
                 'ke' => $audit->ke ?? '—',

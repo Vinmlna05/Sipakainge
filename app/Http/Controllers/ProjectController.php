@@ -260,7 +260,7 @@ class ProjectController extends Controller
             'dampakLabel' => $project['dampakLabel'],
             'koridor' => $project['koridor'],
             'conflictIds' => $access === 'limited'
-                ? array_values(array_map(fn (array $conflict): string => $conflict['id'], $visibleConflicts))
+                ? array_map(fn (array $conflict): string => $conflict['id'], $visibleConflicts)
                 : $project['conflictIds'],
             'izinBlockedReason' => $fullAccess ? $project['izinBlockedReason'] : null,
             'picNama' => $fullAccess ? $project['picNama'] : null,
@@ -886,7 +886,7 @@ class ProjectController extends Controller
             $projects[] = $project;
         }
 
-        return array_values($projects);
+        return $projects;
     }
 
     /**
@@ -1092,7 +1092,7 @@ class ProjectController extends Controller
         ];
 
         foreach ($projects as &$project) {
-            $pic = self::PIC[$project['instansi']] ?? self::PIC['PEMKOT'];
+            $pic = self::PIC[$project['instansi']];
             $project['picNama'] = $pic['nama'];
             $project['picKontak'] = $pic['kontak'];
             $project['catatanAdmin'] = null;
@@ -1195,7 +1195,7 @@ class ProjectController extends Controller
             if ($project['jenisPekerjaan'] === 'PENGASPALAN') {
                 $pavingEnd = CarbonImmutable::parse($project['tanggalSelesai'].' 12:00:00', 'Asia/Makassar');
                 $protectionEndsAt = $pavingEnd->addDays(90);
-                $daysElapsed = max(0, (int) round(($today->timestamp - $pavingEnd->timestamp) / 86_400));
+                $daysElapsed = max(0, (int) round(($today->getTimestamp() - $pavingEnd->getTimestamp()) / 86_400));
                 $excavations = [];
 
                 foreach ($conflicts as $conflict) {
@@ -1220,7 +1220,7 @@ class ProjectController extends Controller
                         'jenisLabel' => $other['jenisLabel'],
                         'tanggalMulai' => $other['tanggalMulai'],
                         'tanggalSelesai' => $other['tanggalSelesai'],
-                        'daysAfterPaving' => (int) round(($otherStart->timestamp - $pavingEnd->timestamp) / 86_400),
+                        'daysAfterPaving' => (int) round(($otherStart->getTimestamp() - $pavingEnd->getTimestamp()) / 86_400),
                         'jarakM' => $conflict['jarakM'],
                         'status' => $conflict['tipe'],
                     ];
@@ -1316,7 +1316,7 @@ class ProjectController extends Controller
             }
 
             $targetEnd = CarbonImmutable::parse($other['tanggalSelesai'].' 12:00:00', 'Asia/Makassar');
-            $gapHari = (int) round(($ownStart->timestamp - $targetEnd->timestamp) / 86_400);
+            $gapHari = (int) round(($ownStart->getTimestamp() - $targetEnd->getTimestamp()) / 86_400);
 
             if ($gapHari < 0 || $gapHari > 30) {
                 continue;

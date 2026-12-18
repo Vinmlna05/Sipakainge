@@ -11,7 +11,6 @@ use Illuminate\Database\Seeder;
 
 class RoleUsersSeeder extends Seeder
 {
-   
     public function run(): void
     {
         $now = CarbonImmutable::now('Asia/Makassar');
@@ -78,7 +77,6 @@ class RoleUsersSeeder extends Seeder
         $seededUsers = [];
 
         foreach ($accounts as $account) {
-            /** @var UserRole $role */
             $role = $account['role'];
 
             $user = User::query()->updateOrCreate(
@@ -138,10 +136,10 @@ class RoleUsersSeeder extends Seeder
             }
         }
 
-        $superAdmin = $seededUsers['superadmin@gmail.com'] ?? null;
-        $inactiveUser = $seededUsers['nonaktif@gmail.com'] ?? null;
+        $superAdmin = $seededUsers['superadmin@gmail.com'];
+        $inactiveUser = $seededUsers['nonaktif@gmail.com'];
 
-        if ($superAdmin && $inactiveUser && RoleAudit::query()->count() === 0) {
+        if (RoleAudit::query()->count() === 0) {
             RoleAudit::query()->create([
                 'oleh_user_id' => $superAdmin->id,
                 'target_user_id' => $inactiveUser->id,
