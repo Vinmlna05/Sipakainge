@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * Satu pasangan proyek hanya punya satu konflik. Fakta (tipe, jarak, waktu)
+ * ditulis detektor; kolom lain mencatat koordinasi antarinstansi.
+ *
+ * @property int $id
+ * @property int $project_a_id
+ * @property int $project_b_id
+ * @property string $tipe
+ * @property string $tingkat
+ * @property int $jarak_m
+ * @property string $ringkasan_waktu
+ * @property array{0: float, 1: float} $pusat
+ * @property string $status
+ * @property int|null $opsi_dipilih
+ * @property string|null $diajukan_oleh
+ * @property Carbon|null $diajukan_pada
+ * @property list<array<string, mixed>>|null $jadwal_disepakati
+ * @property array<string, array<string, string>>|null $jadwal_diterapkan
+ * @property array{sikap: string, catatan: string|null, waktu: string}|null $tinjauan_teknis
+ * @property Carbon $detected_at
+ * @property Carbon|null $resolved_at
+ * @property-read Project $projectA
+ * @property-read Project $projectB
+ * @property-read Collection<int, ConflictReview> $reviews
+ */
+#[Fillable([
+    'project_a_id',
+    'project_b_id',
+    'tipe',
+    'tingkat',
+    'jarak_m',
+    'ringkasan_waktu',
+    'pusat',
+    'status',
+    'opsi_dipilih',
+    'diajukan_oleh',
+    'diajukan_pada',
+    'jadwal_disepakati',
+    'jadwal_diterapkan',
+    'tinjauan_teknis',
+    'detected_at',
+    'resolved_at',
+])]
+class Conflict extends Model
+{
+    /** Jenis konflik yang mengunci izin (PRD 5.3). */
+    public const TIPE_PENGUNCI_IZIN = ['LOKASI_JADWAL', 'GALI_TUTUP_GALI'];
+
+    public const STATUS_BELUM_SEPAKAT = ['BARU', 'DALAM_KOORDINASI'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'jarak_m' => 'integer',
+            'pusat' => 'array',
+            'opsi_dipilih' => 'integer',
+            'diajukan_pada' => 'datetime',
+            'jadwal_disepakati' => 'array',
+            'jadwal_diterapkan' => 'array',
+            'tinjauan_teknis' => 'array',
+            'detected_at' => 'datetime',
+            'resolved_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function projectA(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_a_id');
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function projectB(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_b_id');
+    }
+
+    /**
+     * @return HasMany<ConflictReview, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ConflictReview::class);
+    }
+
+    public function kode(): string
+    {
+        return 'S'.$this->project_a_id.'__S'.$this->project_b_id;
+    }
+
+    public static function denganKode(string $kode): ?self
+    {
+        [$a, $b] = [...explode('__', $kode, 2), ''];
+        $idA = Project::idDariKode($a);
+        $idB = Project::idDariKode($b);
+
+        return $idA === null || $idB === null
+            ? null
+            : self::query()->where('project_a_id', $idA)->where('project_b_id', $idB)->first();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function pihak(): array
+    {
+        return array_values(array_unique([$this->projectA->instansi, $this->projectB->instansi]));
+    }
+
+    public function selesai(): bool
+    {
+        return $this->status === 'TERSELESAIKAN';
+    }
+
+    public function melibatkan(Project $project): bool
+    {
+        return $this->project_a_id === $project->id || $this->project_b_id === $project->id;
+    }
+
+    public function dimintaPenyesuaian(): bool
+    {
+        return $this->reviews->contains('status', 'MINTA_PENYESUAIAN');
+    }
+
+    public function mengunciIzin(): bool
+    {
+        return in_array($this->tipe, self::TIPE_PENGUNCI_IZIN, true)
+            && in_array($this->status, self::STATUS_BELUM_SEPAKAT, true);
+    }
+
+    /**
+     * @param  Builder<Conflict>  $query
+     */
+    public function scopeMelibatkanProyek(Builder $query, int $projectId): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->where('project_a_id', $projectId)
+            ->orWhere('project_b_id', $projectId));
+    }
+}

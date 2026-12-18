@@ -86,8 +86,8 @@ Jika `.env` dan file SQLite sudah ada, gunakan file yang tersedia. Jalankan `php
 
 - PRD SIPAKAINGE v2.1 Bagian 7.1–7.3 dan 13, proposal slide 7. ArcGIS menggantikan Google Maps sesuai permintaan terbaru; proposal/PRD asli belum diubah.
 - 153 nama kelurahan dari daftar Pasal 9 Perda Kota Makassar No. 3 Tahun 2015, transkripsi: https://pasal.id/peraturan/perda/perda-kota-makassar-3-2015 . Jumlah 15 kecamatan/153 kelurahan juga tertera di https://peta-inklusi.makassarkota.go.id/ . ID slug internal, belum menggunakan kode resmi terbaru. Ejaan perlu direkonsiliasi dengan data wilayah terbaru sebelum produksi.
-- Lima seed publik S1/S3/S5/S7/S8 mengikuti status, progres, jadwal relatif dan dampak pada PRD. **Lokasi koridor, kelurahan proyek, dan ringkasan adalah data simulasi ilustratif**; belum ditracing/validasi spasial terhadap batas resmi. Jangan digunakan untuk perjalanan. Tanggal relatif dihitung saat halaman dibuka, agar demo tidak kedaluwarsa. Proyek tidak berizin tidak dikirim ke client.
-- Portal warga membaca proyek simulasi dari `public/sipakainge/data.js`. Dashboard internal memiliki alur proyek, deteksi konflik, rekomendasi, dan administrasi peran. Hasil demo portal warga dan perubahan internal masih memakai sumber data terpisah.
+- Lima seed publik S1/S3/S5/S7/S8 mengikuti status, progres, jadwal relatif dan dampak pada PRD. **Lokasi koridor, kelurahan proyek, dan ringkasan adalah data simulasi ilustratif**; belum ditracing/validasi spasial terhadap batas resmi. Jangan digunakan untuk perjalanan. Tanggal dihitung relatif terhadap hari seeder dijalankan. Proyek tidak berizin tidak dikirim ke client.
+- Portal warga, landing, dan dashboard membaca data yang sama dari database. `/publik/data` hanya mengirim proyek berizin, tanpa PIC. Isi data contoh S1–S8 dengan `php artisan db:seed --class=ProjectSeeder`; proyek yang sudah ada tidak ditimpa.
 - Perlu verifikasi perangkat nyata dan live demo; tidak ada pengukuran 60 FPS atau waktu layanan warga <=10 detik.
 
 ## Pengujian

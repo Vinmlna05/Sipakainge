@@ -3,8 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Models\Conflict;
+use App\Models\User;
+use App\Services\AgencyNotifier;
+use App\Services\CoordinationService;
 use App\Services\GeminiRecommendationService;
-use App\Support\ConflictDetector;
+use App\Services\ProjectRegistry;
+use App\Support\Instansi;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,21 +18,6 @@ use Inertia\Response;
 
 class KonflikController extends Controller
 {
-    private const SESSION_REVIEWS = 'sipakainge.coordination.reviews';
-
-    private const SESSION_COORDINATIONS = 'sipakainge.coordination.state';
-
-    private const SESSION_NOTIFICATIONS = 'sipakainge.coordination.notifications';
-
-    private const INSTANSI_LABEL = [
-        'PEMKOT' => 'Pemkot',
-        'ADMIN_PEMKOT' => 'Admin Pemkot',
-        'DINAS_PU' => 'Dinas PU',
-        'PDAM' => 'PDAM',
-        'PLN' => 'PLN',
-        'ISP' => 'ISP',
-    ];
-
     private const STATUS_LABEL = [
         'BARU' => 'Konflik baru',
         'DALAM_KOORDINASI' => 'Dalam koordinasi',
@@ -48,7 +38,9 @@ class KonflikController extends Controller
     ];
 
     public function __construct(
-        private readonly ProjectController $projects,
+        private readonly ProjectRegistry $registry,
+        private readonly CoordinationService $coordination,
+        private readonly AgencyNotifier $notifier,
         private readonly GeminiRecommendationService $gemini,
     ) {}
 
@@ -65,13 +57,13 @@ class KonflikController extends Controller
     public function recommendation(Request $request, string $konflikId): Response
     {
         [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->projects->allProjects($request, $today);
-        $allConflicts = $this->projects->allConflicts($request, $today);
+        $today = $this->registry->hariIni();
+        $projects = $this->registry->projects();
+        $allConflicts = $this->registry->conflicts();
         $conflict = $this->resolveScopedConflict($allConflicts, $konflikId, $roleEnum, $isAdmin);
         $detail = $this->conflictDetail($conflict, $projects);
 
-        $payload = $this->recommendationPayload($request, $detail, $projects, $roleEnum, $instansi, $isAdmin, $today);
+        $payload = $this->recommendationPayload($detail, $projects, $roleEnum, $instansi, $isAdmin, $today);
 
         return Inertia::render('rekomendasi/show', [
             'today' => $today->format('Y-m-d'),
@@ -86,9 +78,9 @@ class KonflikController extends Controller
     public function recommendationIndex(Request $request): RedirectResponse
     {
         [$roleEnum, , $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->projects->allProjects($request, $today);
-        $conflicts = $this->scopedConflicts($this->projects->allConflicts($request, $today), $roleEnum, $isAdmin);
+        $today = $this->registry->hariIni();
+        $projects = $this->registry->projects();
+        $conflicts = $this->scopedConflicts($this->registry->conflicts(), $roleEnum, $isAdmin);
         $conflicts = $this->sortConflicts($conflicts);
 
         if ($conflicts === []) {
@@ -100,150 +92,34 @@ class KonflikController extends Controller
 
     public function submitCoordination(Request $request, string $konflikId): RedirectResponse
     {
-        [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->projects->allProjects($request, $today);
-        $conflict = $this->resolveScopedConflict($this->projects->allConflicts($request, $today), $konflikId, $roleEnum, $isAdmin);
-
-        $validated = $request->validate([
+        $conflict = $this->scopedModel($request, $konflikId);
+        $option = (int) $request->validate([
             'option' => ['required', 'integer', 'in:1,2'],
-        ]);
-        $option = (int) $validated['option'];
+        ])['option'];
 
-        $agencies = $this->agencies($conflict);
-        abort_unless($isAdmin || in_array($instansi, $agencies, true), 403);
+        $sequence = $option === 2 ? $this->proposedSequence($konflikId) : [];
 
-        if (in_array($conflict['status'], ['DISEPAKATI', 'TERSELESAIKAN'], true)) {
-            return back()->with('error', 'Konflik ini sudah disepakati atau selesai sehingga pengajuan baru tidak diperlukan.');
+        if ($option === 2 && $sequence === []) {
+            return back()->with('error', 'Usulan jadwal belum tersedia. Buat ulang rekomendasi lalu ajukan kembali.');
         }
 
-        $coordination = $this->coordinationState($request, $konflikId);
-        $reviews = $this->reviewsState($request, $konflikId);
-
-        if ($conflict['status'] === 'DALAM_KOORDINASI'
-            && $coordination !== null
-            && ! $this->hasAdjustmentRequest($reviews, $agencies)) {
-            return back()->with('error', 'Masih ada pengajuan aktif yang menunggu tanggapan instansi lain.');
-        }
-
-        $now = CarbonImmutable::now('Asia/Makassar')->toIso8601String();
-        $nextReviews = [];
-
-        foreach ($agencies as $agency) {
-            $nextReviews[$agency] = [
-                'status' => (! $isAdmin && $agency === $instansi) ? 'SEPAKAT' : 'MENUNGGU',
-                'alasan' => null,
-                'waktu' => (! $isAdmin && $agency === $instansi) ? $now : null,
-            ];
-        }
-
-        $this->storeReviews($request, $konflikId, $nextReviews);
-
-        $detail = $this->conflictDetail($conflict, $projects);
-        $core = $this->gemini->core(
-            $detail,
-            $detail['projectA'],
-            $detail['projectB'],
-            $projects,
-            $today->format('Y-m-d'),
-        );
-        $selectedOption = $option === 1 ? ($core['data']['opsi1'] ?? []) : ($core['data']['opsi2'] ?? []);
-        $sequence = $option === 2 && is_array($selectedOption['urutanKerja'] ?? null)
-            ? array_values($selectedOption['urutanKerja'])
-            : [];
-
-        $this->storeCoordination($request, $konflikId, [
-            'option' => $option,
-            'submittedBy' => $isAdmin ? 'ADMIN_PEMKOT' : $instansi,
-            'submittedAt' => $now,
-            'applied' => $coordination['applied'] ?? [],
-            'sequence' => $sequence,
-        ]);
-        $this->updateConflict($request, $conflict, ['status' => 'DALAM_KOORDINASI']);
-
-        $actorLabel = $isAdmin ? 'Admin Pemkot' : $this->instansiLabel($instansi);
-        $this->pushNotification($request, $konflikId, 'Diajukan oleh '.$actorLabel.': Opsi '.$option, 'PENGAJUAN');
+        $this->coordination->ajukan($conflict, $this->actor($request), $option, $sequence);
 
         return back()->with('success', 'Pengajuan koordinasi Opsi '.$option.' dikirim. Instansi lain diminta memberi tanggapan.');
     }
 
     public function approveProposal(Request $request, string $konflikId): RedirectResponse
     {
-        [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $conflict = $this->resolveScopedConflict($this->projects->allConflicts($request, $today), $konflikId, $roleEnum, $isAdmin);
-        $agencies = $this->agencies($conflict);
+        $conflict = $this->scopedModel($request, $konflikId, agenciesOnly: true);
 
-        abort_if($isAdmin || ! in_array($instansi, $agencies, true), 403);
-
-        $coordination = $this->coordinationState($request, $konflikId);
-
-        if ($conflict['status'] !== 'DALAM_KOORDINASI' || $coordination === null || $coordination['option'] === null) {
-            return back()->with('error', 'Belum ada pengajuan aktif yang dapat disetujui.');
-        }
-
-        if ($coordination['submittedBy'] === $instansi) {
-            return back()->with('error', 'Instansi pengaju tidak dapat menyetujui usulannya sendiri.');
-        }
-
-        $reviews = $this->reviewsState($request, $konflikId);
-
-        if ($this->hasAdjustmentRequest($reviews, $agencies)) {
-            return back()->with('error', 'Pengajuan sedang diminta penyesuaian. Tunggu pengajuan yang diperbarui.');
-        }
-
-        $now = CarbonImmutable::now('Asia/Makassar')->toIso8601String();
-        $reviews[$instansi] = [
-            'status' => 'SEPAKAT',
-            'alasan' => null,
-            'waktu' => $now,
-        ];
-        $this->storeReviews($request, $konflikId, $reviews);
-
-        $allAgreed = true;
-
-        foreach ($agencies as $agency) {
-            if (($reviews[$agency]['status'] ?? 'MENUNGGU') !== 'SEPAKAT') {
-                $allAgreed = false;
-                break;
-            }
-        }
-
-        if ($allAgreed) {
-            $this->updateConflict($request, $conflict, ['status' => 'DISEPAKATI']);
-        }
-
-        $this->pushNotification(
-            $request,
-            $konflikId,
-            $this->instansiLabel($instansi).' menyetujui Opsi '.$coordination['option'].($allAgreed ? ' - konflik disepakati.' : '.'),
-            'PERSETUJUAN',
-        );
-
-        return back()->with('success', $allAgreed
+        return back()->with('success', $this->coordination->setujui($conflict, $this->actor($request))
             ? 'Semua instansi sepakat. Konflik ditandai Disepakati.'
             : 'Persetujuan tersimpan. Menunggu tanggapan instansi lainnya.');
     }
 
     public function requestAdjustment(Request $request, string $konflikId): RedirectResponse
     {
-        [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $conflict = $this->resolveScopedConflict($this->projects->allConflicts($request, $today), $konflikId, $roleEnum, $isAdmin);
-        $agencies = $this->agencies($conflict);
-
-        abort_if($isAdmin || ! in_array($instansi, $agencies, true), 403);
-
-        $coordination = $this->coordinationState($request, $konflikId);
-
-        if ($conflict['status'] !== 'DALAM_KOORDINASI' || $coordination === null || $coordination['option'] === null) {
-            return back()->with('error', 'Belum ada pengajuan aktif yang dapat ditinjau.');
-        }
-
-        if ($coordination['submittedBy'] === $instansi) {
-            return back()->with('error', 'Instansi pengaju tidak dapat meminta penyesuaian atas usulannya sendiri.');
-        }
-
+        $conflict = $this->scopedModel($request, $konflikId, agenciesOnly: true);
         $validated = $request->validate([
             'alasan' => ['required', 'string', 'min:3', 'max:500'],
         ], [
@@ -252,31 +128,17 @@ class KonflikController extends Controller
             'alasan.max' => 'Alasan penyesuaian maksimal 500 karakter.',
         ]);
 
-        $reviews = $this->reviewsState($request, $konflikId);
-        $reviews[$instansi] = [
-            'status' => 'MINTA_PENYESUAIAN',
-            'alasan' => trim((string) $validated['alasan']),
-            'waktu' => CarbonImmutable::now('Asia/Makassar')->toIso8601String(),
-        ];
-        $this->storeReviews($request, $konflikId, $reviews);
-        $this->pushNotification(
-            $request,
-            $konflikId,
-            $this->instansiLabel($instansi).' meminta penyesuaian: '.trim((string) $validated['alasan']),
-            'PENYESUAIAN',
-        );
+        $this->coordination->mintaPenyesuaian($conflict, $this->actor($request), trim((string) $validated['alasan']));
 
         return back()->with('success', 'Permintaan penyesuaian dikirim ke instansi pengaju.');
     }
 
     public function saveTechnicalReview(Request $request, string $konflikId): RedirectResponse
     {
-        [$roleEnum, , $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $conflict = $this->resolveScopedConflict($this->projects->allConflicts($request, $today), $konflikId, $roleEnum, $isAdmin);
+        [$roleEnum] = $this->roleContext($request);
+        $conflict = $this->scopedModel($request, $konflikId);
 
         abort_unless($roleEnum === UserRole::DINAS_PU, 403);
-        abort_unless(in_array('DINAS_PU', $this->agencies($conflict), true), 403);
 
         $validated = $request->validate([
             'sikap' => ['required', 'string', 'in:MENDUKUNG,MENDUKUNG_DENGAN_SYARAT,KEBERATAN'],
@@ -285,17 +147,16 @@ class KonflikController extends Controller
             'sikap.required' => 'Pilih sikap tinjauan teknis.',
             'sikap.in' => 'Sikap tinjauan teknis tidak valid.',
             'catatan.required_unless' => 'Catatan wajib diisi untuk dukungan bersyarat atau keberatan.',
+            'catatan.max' => 'Catatan maksimal 500 karakter.',
         ]);
+        $catatan = trim((string) ($validated['catatan'] ?? ''));
 
-        $this->updateConflict($request, $conflict, [
-            'tinjauanTeknis' => [
-                'sikap' => $validated['sikap'],
-                'catatan' => isset($validated['catatan']) && trim((string) $validated['catatan']) !== ''
-                    ? trim((string) $validated['catatan'])
-                    : null,
-                'waktu' => CarbonImmutable::now('Asia/Makassar')->toIso8601String(),
-            ],
-        ]);
+        $this->coordination->simpanTinjauanTeknis(
+            $conflict,
+            $this->actor($request),
+            $validated['sikap'],
+            $catatan === '' ? null : $catatan,
+        );
 
         return back()->with('success', 'Tinjauan teknis Dinas PU tersimpan.');
     }
@@ -303,9 +164,9 @@ class KonflikController extends Controller
     public function regenerateRecommendation(Request $request, string $konflikId): RedirectResponse
     {
         [$roleEnum, , $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->projects->allProjects($request, $today);
-        $conflict = $this->resolveScopedConflict($this->projects->allConflicts($request, $today), $konflikId, $roleEnum, $isAdmin);
+        $today = $this->registry->hariIni();
+        $projects = $this->registry->projects();
+        $conflict = $this->resolveScopedConflict($this->registry->conflicts(), $konflikId, $roleEnum, $isAdmin);
         $detail = $this->conflictDetail($conflict, $projects);
 
         $result = $this->gemini->core(
@@ -328,117 +189,92 @@ class KonflikController extends Controller
 
     public function applySchedule(Request $request, string $konflikId): RedirectResponse
     {
-        [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->projects->allProjects($request, $today);
-        $conflict = $this->resolveScopedConflict($this->projects->allConflicts($request, $today), $konflikId, $roleEnum, $isAdmin);
-        $detail = $this->conflictDetail($conflict, $projects);
+        [, $instansi] = $this->roleContext($request);
+        $conflict = $this->scopedModel($request, $konflikId, agenciesOnly: true);
 
-        abort_if($isAdmin, 403);
-        abort_unless(in_array($instansi, $this->agencies($conflict), true), 403);
-
-        if ($conflict['status'] !== 'DISEPAKATI') {
-            return back()->with('error', 'Jadwal hanya dapat diterapkan setelah konflik berstatus Disepakati.');
-        }
-
-        $coordination = $this->coordinationState($request, $konflikId);
-
-        if ($coordination === null || (int) $coordination['option'] !== 2) {
+        if ($conflict->opsi_dipilih !== 2) {
             return back()->with('error', 'Penerapan jadwal hanya tersedia untuk kesepakatan Opsi 2.');
         }
 
-        $preview = $this->applyPreview($detail, $coordination, $instansi);
+        $preview = $this->applyPreview($this->detailFor($konflikId), $conflict, $instansi);
 
         if ($preview === null) {
             return back()->with('error', 'Tidak ada usulan perubahan jadwal untuk proyek instansi Anda.');
         }
 
-        if ($preview['oldMulai'] === $preview['newMulai'] && $preview['oldSelesai'] === $preview['newSelesai']) {
-            return back()->with('error', 'Jadwal proyek sudah sesuai dengan usulan yang disepakati.');
-        }
-
-        $project = $preview['project'];
-        $updated = array_replace($project, [
-            'tanggalMulai' => $preview['newMulai'],
-            'tanggalSelesai' => $preview['newSelesai'],
-        ]);
-
-        $detector = new ConflictDetector;
-        $allWithUpdated = array_map(
-            fn (array $item): array => $item['id'] === $updated['id'] ? $updated : $item,
-            $projects,
-        );
-        $others = array_values(array_filter(
-            $allWithUpdated,
-            fn (array $item): bool => $item['id'] !== $updated['id'],
-        ));
-        $detected = $detector->detect($updated, $others);
-        $existingMap = collect($this->projects->allConflicts($request, $today))->keyBy('id')->all();
-        $enriched = [];
-
-        foreach ($detected as $item) {
-            $existing = $existingMap[$item['id']] ?? null;
-            $wasResolved = ($existing['status'] ?? null) === 'TERSELESAIKAN';
-            $enriched[$item['id']] = array_replace($existing ?? $item, $item, [
-                'status' => $wasResolved ? 'BARU' : ($existing['status'] ?? 'BARU'),
-                'tinjauanTeknis' => $wasResolved ? null : ($existing['tinjauanTeknis'] ?? null),
-            ]);
-        }
-
-        $updated['conflictIds'] = array_keys($enriched);
-        $updated['izinBlockedReason'] = $this->blockedReasonFor($updated, array_values($enriched));
-
-        $overrides = $request->session()->get(ProjectController::SESSION_OVERRIDES, []);
-        $overrides[$updated['id']] = $updated;
-        $request->session()->put(ProjectController::SESSION_OVERRIDES, $overrides);
-
-        $conflictOverrides = $request->session()->get(ProjectController::SESSION_CONFLICTS, []);
-
-        foreach ($enriched as $id => $item) {
-            $conflictOverrides[$id] = $item;
-        }
-
-        if (isset($conflictOverrides[$konflikId])) {
-            $conflictOverrides[$konflikId] = array_replace($conflictOverrides[$konflikId], $conflict, $enriched[$konflikId] ?? [
-                'status' => 'TERSELESAIKAN',
-            ]);
-        } else {
-            $conflictOverrides[$konflikId] = $enriched[$konflikId] ?? array_replace($conflict, ['status' => 'TERSELESAIKAN']);
-        }
-
-        if (! isset($enriched[$konflikId])) {
-            $conflictOverrides[$konflikId] = array_replace($conflict, ['status' => 'TERSELESAIKAN']);
-        }
-
-        $request->session()->put(ProjectController::SESSION_CONFLICTS, $conflictOverrides);
-
-        $coordination['applied'][$updated['id']] = [
-            'oldMulai' => $preview['oldMulai'],
-            'oldSelesai' => $preview['oldSelesai'],
-            'newMulai' => $preview['newMulai'],
-            'newSelesai' => $preview['newSelesai'],
-            'appliedAt' => CarbonImmutable::now('Asia/Makassar')->toIso8601String(),
-        ];
-        $this->storeCoordination($request, $konflikId, $coordination);
-
-        $this->pushNotification(
-            $request,
-            $konflikId,
-            'Jadwal '.$updated['nama'].' diterapkan: '.$this->formatDateId($preview['oldMulai']).' - '.$this->formatDateId($preview['oldSelesai'])
-                .' menjadi '.$this->formatDateId($preview['newMulai']).' - '.$this->formatDateId($preview['newSelesai']).'.',
-            'JADWAL',
+        $this->registry->terapkanJadwal(
+            $conflict,
+            $preview['projectId'],
+            $preview['newMulai'],
+            $preview['newSelesai'],
+            $request->user(),
         );
 
-        return back()->with('success', 'Jadwal '.$updated['nama'].' diterapkan. Detektor dijalankan ulang untuk memeriksa dampaknya.');
+        return back()->with('success', 'Jadwal '.$preview['projectNama'].' diterapkan. Detektor dijalankan ulang untuk memeriksa dampaknya.');
+    }
+
+    private function actor(Request $request): User
+    {
+        $user = $request->user();
+        abort_if($user === null, 403);
+
+        return $user;
+    }
+
+    /**
+     * Konflik yang boleh ditindak pengguna ini.
+     *
+     * @param  bool  $agenciesOnly  Admin Pemkot hanya memfasilitasi, tidak ikut menyetujui.
+     */
+    private function scopedModel(Request $request, string $konflikId, bool $agenciesOnly = false): Conflict
+    {
+        [, $instansi, $isAdmin] = $this->roleContext($request);
+        $conflict = Conflict::denganKode($konflikId);
+
+        abort_if($conflict === null, 404);
+        abort_unless(in_array($instansi, $conflict->pihak(), true) || ($isAdmin && ! $agenciesOnly), 403);
+
+        return $conflict;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function detailFor(string $konflikId): array
+    {
+        $conflict = $this->findConflict($this->registry->conflicts(), $konflikId);
+        abort_if($conflict === null, 404);
+
+        return $this->conflictDetail($conflict, $this->registry->projects());
+    }
+
+    /**
+     * Jadwal Opsi 2 dari rekomendasi yang tersimpan.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function proposedSequence(string $konflikId): array
+    {
+        $detail = $this->detailFor($konflikId);
+        $core = $this->gemini->core(
+            $detail,
+            $detail['projectA'],
+            $detail['projectB'],
+            $this->registry->projects(),
+            $this->registry->hariIni()->format('Y-m-d'),
+        );
+        $sequence = $core['data']['opsi2']['urutanKerja'] ?? null;
+
+        return is_array($sequence) ? array_values($sequence) : [];
     }
 
     private function renderWorkspace(Request $request, ?string $requestedId, string $component): Response
     {
         [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->projects->allProjects($request, $today);
+        $today = $this->registry->hariIni();
+        $projects = $this->registry->projects();
         $scoped = $this->sortConflicts($this->scopedConflicts(
-            $this->projects->allConflicts($request, $today),
+            $this->registry->conflicts(),
             $roleEnum,
             $isAdmin,
         ));
@@ -447,7 +283,7 @@ class KonflikController extends Controller
 
         if ($requestedId !== null) {
             $foundGlobally = collect($details)->firstWhere('id', $requestedId);
-            abort_if($foundGlobally === null && $this->findConflict($this->projects->allConflicts($request, $today), $requestedId) !== null, 403);
+            abort_if($foundGlobally === null && $this->findConflict($this->registry->conflicts(), $requestedId) !== null, 403);
             abort_if($foundGlobally === null, 404);
             $selected = $foundGlobally;
         } elseif ($details !== []) {
@@ -472,7 +308,6 @@ class KonflikController extends Controller
      * @return array<string, mixed>
      */
     private function recommendationPayload(
-        Request $request,
         array $detail,
         array $projects,
         UserRole $roleEnum,
@@ -480,45 +315,36 @@ class KonflikController extends Controller
         bool $isAdmin,
         CarbonImmutable $today,
     ): array {
-        $konflikId = $detail['id'];
-        $core = $this->gemini->core(
-            $detail,
-            $detail['projectA'],
-            $detail['projectB'],
-            $projects,
-            $today->format('Y-m-d'),
-        );
+        $conflict = Conflict::denganKode($detail['id']);
+        abort_if($conflict === null, 404);
 
-        $perspective = $this->gemini->perspective(
-            $instansi,
-            (string) ($core['inputHash'] ?? hash('sha256', $konflikId)),
-            $detail,
-            $detail['projectA'],
-            $detail['projectB'],
-            $core['data'] ?? [],
-        );
+        // Dibuat malas: polling hanya meminta status koordinasi, jadi Gemini
+        // tidak ikut terpanggil setiap beberapa detik.
+        $core = null;
+        $resolveCore = function () use (&$core, $detail, $projects, $today): array {
+            return $core ??= $this->gemini->core(
+                $detail,
+                $detail['projectA'],
+                $detail['projectB'],
+                $projects,
+                $today->format('Y-m-d'),
+            );
+        };
 
-        $agencies = $this->agencies($detail);
-        $reviews = $this->reviewsPayload($request, $konflikId, $agencies);
-        $coordination = $this->coordinationState($request, $konflikId);
-        $adjustmentPending = $this->hasAdjustmentRequest($this->reviewsState($request, $konflikId), $agencies);
-        $status = $detail['status'];
-        $submittedBy = $coordination['submittedBy'] ?? null;
-        $activeSubmission = $status === 'DALAM_KOORDINASI' && $coordination !== null && $coordination['option'] !== null;
+        $agencies = $conflict->pihak();
+        $adjustmentPending = $conflict->dimintaPenyesuaian();
+        $status = $conflict->status;
+        $submittedBy = $conflict->diajukan_oleh;
+        $activeSubmission = $status === 'DALAM_KOORDINASI';
+        $isParty = ! $isAdmin && in_array($instansi, $agencies, true);
 
         $canSubmit = ! in_array($status, ['DISEPAKATI', 'TERSELESAIKAN'], true)
-            && (($isAdmin || in_array($instansi, $agencies, true)))
+            && ($isAdmin || $isParty)
             && (! $activeSubmission || $adjustmentPending);
-
-        $isPartner = ! $isAdmin && in_array($instansi, $agencies, true) && $submittedBy !== $instansi;
-        $canApprove = $isPartner && $activeSubmission && ! $adjustmentPending
-            && ($this->reviewStatus($this->reviewsState($request, $konflikId), $instansi) !== 'SEPAKAT');
-        $canRequestAdjustment = $isPartner && $activeSubmission && ! $adjustmentPending;
-        $applyPreview = ! $isAdmin
-            && $status === 'DISEPAKATI'
-            && $coordination !== null
-            && (int) $coordination['option'] === 2
-            ? $this->applyPreview($detail, $coordination, $instansi)
+        $canRespond = $isParty && $submittedBy !== $instansi && $activeSubmission && ! $adjustmentPending;
+        $hasAgreed = $conflict->reviews->where('instansi', $instansi)->contains('status', 'SEPAKAT');
+        $applyPreview = $isParty && $status === 'DISEPAKATI'
+            ? $this->applyPreview($detail, $conflict, $instansi)
             : null;
 
         $canApplySchedule = $applyPreview !== null
@@ -530,24 +356,31 @@ class KonflikController extends Controller
             : null;
 
         return [
-            'recommendation' => $this->recommendationPresentation($core),
-            'perspective' => $this->perspectivePresentation($perspective, $roleEnum, $instansi),
-            'reviews' => $reviews,
+            'recommendation' => fn (): array => $this->recommendationPresentation($resolveCore()),
+            'perspective' => fn (): array => $this->perspectivePresentation($this->gemini->perspective(
+                $instansi,
+                (string) ($resolveCore()['inputHash'] ?? hash('sha256', $detail['id'])),
+                $detail,
+                $detail['projectA'],
+                $detail['projectB'],
+                $resolveCore()['data'] ?? [],
+            ), $roleEnum, $instansi),
+            'reviews' => $this->reviewsPayload($conflict),
             'coordination' => [
-                'option' => $coordination['option'] ?? null,
-                'optionLabel' => isset($coordination['option']) ? 'Opsi '.$coordination['option'] : null,
+                'option' => $conflict->opsi_dipilih,
+                'optionLabel' => $conflict->opsi_dipilih === null ? null : 'Opsi '.$conflict->opsi_dipilih,
                 'submittedBy' => $submittedBy,
-                'submittedByLabel' => $this->instansiLabel((string) $submittedBy),
-                'submittedAt' => $coordination['submittedAt'] ?? null,
-                'submittedAtLabel' => $this->formatTimestamp($coordination['submittedAt'] ?? null),
-                'applied' => array_values($coordination['applied'] ?? []),
+                'submittedByLabel' => Instansi::label($submittedBy),
+                'submittedAt' => $conflict->diajukan_pada?->toIso8601String(),
+                'submittedAtLabel' => $this->formatTimestamp($conflict->diajukan_pada?->toIso8601String()),
+                'applied' => array_values($conflict->jadwal_diterapkan ?? []),
                 'active' => $activeSubmission,
                 'adjustmentPending' => $adjustmentPending,
             ],
             'permissions' => [
                 'canSubmit' => $canSubmit,
-                'canApprove' => $canApprove,
-                'canRequestAdjustment' => $canRequestAdjustment,
+                'canApprove' => $canRespond && ! $hasAgreed,
+                'canRequestAdjustment' => $canRespond,
                 'canApplySchedule' => $canApplySchedule,
                 'canSaveTechnicalReview' => $roleEnum === UserRole::DINAS_PU && in_array('DINAS_PU', $agencies, true),
                 'canRegenerate' => true,
@@ -568,7 +401,7 @@ class KonflikController extends Controller
                 'newLabel' => $this->formatDateId($applyPreview['newMulai']).' - '.$this->formatDateId($applyPreview['newSelesai']),
             ] : null,
             'technicalReview' => $technicalReview,
-            'reviewsNotifications' => $this->notificationsPayload($request, $konflikId),
+            'reviewsNotifications' => $this->notifier->riwayatKonflik($conflict, $instansi),
             'reviewStatusLabels' => self::REVIEW_LABEL,
         ];
     }
@@ -662,8 +495,8 @@ class KonflikController extends Controller
 
         return [
             ...$conflict,
-            'instansiALabel' => $this->instansiLabel($conflict['instansiA']),
-            'instansiBLabel' => $this->instansiLabel($conflict['instansiB']),
+            'instansiALabel' => Instansi::label($conflict['instansiA']),
+            'instansiBLabel' => Instansi::label($conflict['instansiB']),
             'tingkatLabel' => self::LEVEL_LABEL[$conflict['tingkat'] ?? ''] ?? (string) ($conflict['tingkat'] ?? ''),
             'statusLabel' => self::STATUS_LABEL[$conflict['status'] ?? ''] ?? (string) ($conflict['status'] ?? ''),
             'projectA' => $this->conflictProject($projectA),
@@ -695,7 +528,7 @@ class KonflikController extends Controller
             'id' => $project['id'],
             'nama' => $project['nama'],
             'instansi' => $project['instansi'],
-            'instansiLabel' => $this->instansiLabel($project['instansi']),
+            'instansiLabel' => Instansi::label($project['instansi']),
             'jenisPekerjaan' => $project['jenisPekerjaan'],
             'jenisLabel' => $project['jenisLabel'],
             'ruasJalan' => $project['ruasJalan'],
@@ -829,7 +662,7 @@ class KonflikController extends Controller
 
                     if ($count > 0) {
                         $pairs[] = [
-                            'label' => $this->instansiLabel($first).' - '.$this->instansiLabel($second),
+                            'label' => Instansi::label($first).' - '.Instansi::label($second),
                             'value' => $count.' konflik',
                             'hint' => 'Konflik aktif antarinstansi',
                             'tag' => 'Matriks',
@@ -843,7 +676,7 @@ class KonflikController extends Controller
                     $pairs[] = [
                         'label' => $project['nama'],
                         'value' => 'Perlu verifikasi izin',
-                        'hint' => $this->instansiLabel($project['instansi']).' - '.$project['ruasJalan'],
+                        'hint' => Instansi::label($project['instansi']).' - '.$project['ruasJalan'],
                         'tag' => 'Antrean',
                         'href' => '/proyek/'.$project['id'],
                     ];
@@ -893,7 +726,7 @@ class KonflikController extends Controller
                     $items[] = [
                         'label' => 'Jendela pengaspalan '.$project['nama'],
                         'value' => 'H+'.$elapsed.' / 90 hari',
-                        'hint' => 'Galian '.$this->instansiLabel($other['instansi']).' ('.$other['jenisLabel'].') mulai '.$this->formatDateId($other['tanggalMulai'])
+                        'hint' => 'Galian '.Instansi::label($other['instansi']).' ('.$other['jenisLabel'].') mulai '.$this->formatDateId($other['tanggalMulai'])
                             .', jarak '.$conflict['jarakM'].' m. Pertimbangkan menunda pengaspalan atau mengoordinasikan galian.',
                         'tag' => 'Jendela pengaspalan',
                         'href' => '/konflik/'.$conflict['id'],
@@ -924,7 +757,7 @@ class KonflikController extends Controller
                 }
 
                 $items[] = [
-                    'label' => 'Zona terpakai '.$this->instansiLabel($other['instansi']).' - '.$other['jenisLabel'],
+                    'label' => 'Zona terpakai '.Instansi::label($other['instansi']).' - '.$other['jenisLabel'],
                     'value' => $conflict['jarakM'].' m',
                     'hint' => $other['ruasJalan'].' - '.$this->formatDateId($other['tanggalMulai']).' s.d. '.$this->formatDateId($other['tanggalSelesai'])
                         .' - '.$conflict['tipeLabel'].' ('.$this->statusLabel($conflict['status']).')',
@@ -945,7 +778,7 @@ class KonflikController extends Controller
 
             foreach ($this->ispOpportunities($active, $projects, $today) as $opportunity) {
                 $items[] = [
-                    'label' => 'Peluang menumpang galian '.$this->instansiLabel($opportunity['instansi']).' - '.$opportunity['jenisLabel'],
+                    'label' => 'Peluang menumpang galian '.Instansi::label($opportunity['instansi']).' - '.$opportunity['jenisLabel'],
                     'value' => 'H+'.$opportunity['gapHari'],
                     'hint' => $opportunity['ruasJalan'].' - mulai '.$this->formatDateId($opportunity['targetMulai']).' - jarak '.$opportunity['jarakM'].' m',
                     'tag' => 'Peluang',
@@ -1031,23 +864,15 @@ class KonflikController extends Controller
 
     /**
      * @param  array<string, mixed>  $detail
-     * @param  array<string, mixed>|null  $coordination
      * @return array<string, mixed>|null
      */
-    private function applyPreview(array $detail, ?array $coordination, string $instansi): ?array
+    private function applyPreview(array $detail, Conflict $conflict, string $instansi): ?array
     {
-        if ($coordination === null || (int) $coordination['option'] !== 2) {
+        if ($conflict->opsi_dipilih !== 2) {
             return null;
         }
 
-        $sequence = null;
-
-        foreach ($coordination['sequence'] ?? [] as $item) {
-            if (($item['instansi'] ?? null) === $instansi) {
-                $sequence = $item;
-                break;
-            }
-        }
+        $sequence = collect($conflict->jadwal_disepakati ?? [])->firstWhere('instansi', $instansi);
 
         if ($sequence === null) {
             return null;
@@ -1062,7 +887,6 @@ class KonflikController extends Controller
         }
 
         return [
-            'project' => $project,
             'projectId' => $project['id'],
             'projectNama' => $project['nama'],
             'instansi' => $instansi,
@@ -1146,183 +970,25 @@ class KonflikController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $conflict
-     * @return list<string>
-     */
-    private function agencies(array $conflict): array
-    {
-        return array_values(array_unique([$conflict['instansiA'], $conflict['instansiB']]));
-    }
-
-    /**
-     * @return array<string, array{status: string, alasan: string|null, waktu: string|null}>
-     */
-    private function reviewsState(Request $request, string $konflikId): array
-    {
-        $all = $request->session()->get(self::SESSION_REVIEWS, []);
-        $stored = is_array($all[$konflikId] ?? null) ? $all[$konflikId] : [];
-
-        return array_map(fn (array $row): array => [
-            'status' => (string) ($row['status'] ?? 'MENUNGGU'),
-            'alasan' => $row['alasan'] ?? null,
-            'waktu' => $row['waktu'] ?? null,
-        ], $stored);
-    }
-
-    /**
-     * @param  array<string, array{status: string, alasan: string|null, waktu: string|null}>  $reviews
-     */
-    private function storeReviews(Request $request, string $konflikId, array $reviews): void
-    {
-        $all = $request->session()->get(self::SESSION_REVIEWS, []);
-        $all[$konflikId] = $reviews;
-        $request->session()->put(self::SESSION_REVIEWS, $all);
-    }
-
-    /**
-     * @param  list<string>  $agencies
      * @return list<array{instansi: string, instansiLabel: string, status: string, statusLabel: string, alasan: string|null, waktu: string|null, waktuLabel: string|null}>
      */
-    private function reviewsPayload(Request $request, string $konflikId, array $agencies): array
+    private function reviewsPayload(Conflict $conflict): array
     {
-        $stored = $this->reviewsState($request, $konflikId);
-        $rows = [];
+        return array_map(function (string $agency) use ($conflict): array {
+            $review = $conflict->reviews->firstWhere('instansi', $agency);
+            $status = $review->status ?? 'MENUNGGU';
+            $waktu = $review?->ditanggapi_pada?->toIso8601String();
 
-        foreach ($agencies as $agency) {
-            $row = $stored[$agency] ?? ['status' => 'MENUNGGU', 'alasan' => null, 'waktu' => null];
-            $status = $row['status'];
-
-            $rows[] = [
+            return [
                 'instansi' => $agency,
-                'instansiLabel' => $this->instansiLabel($agency),
+                'instansiLabel' => Instansi::label($agency),
                 'status' => $status,
                 'statusLabel' => self::REVIEW_LABEL[$status] ?? $status,
-                'alasan' => $row['alasan'],
-                'waktu' => $row['waktu'],
-                'waktuLabel' => $this->formatTimestamp($row['waktu']),
+                'alasan' => $review?->alasan,
+                'waktu' => $waktu,
+                'waktuLabel' => $this->formatTimestamp($waktu),
             ];
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @return array{option: int|null, submittedBy: string|null, submittedAt: string|null, applied: array<string, mixed>, sequence: list<array<string, mixed>>}|null
-     */
-    private function coordinationState(Request $request, string $konflikId): ?array
-    {
-        $all = $request->session()->get(self::SESSION_COORDINATIONS, []);
-        $state = $all[$konflikId] ?? null;
-
-        if (! is_array($state)) {
-            return null;
-        }
-
-        return [
-            'option' => isset($state['option']) ? (int) $state['option'] : null,
-            'submittedBy' => $state['submittedBy'] ?? null,
-            'submittedAt' => $state['submittedAt'] ?? null,
-            'applied' => is_array($state['applied'] ?? null) ? $state['applied'] : [],
-            'sequence' => is_array($state['sequence'] ?? null) ? array_values($state['sequence']) : [],
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $state
-     */
-    private function storeCoordination(Request $request, string $konflikId, array $state): void
-    {
-        $all = $request->session()->get(self::SESSION_COORDINATIONS, []);
-        $all[$konflikId] = $state;
-        $request->session()->put(self::SESSION_COORDINATIONS, $all);
-    }
-
-    /**
-     * @param  array<string, array{status: string}>  $reviews
-     * @param  list<string>  $agencies
-     */
-    private function hasAdjustmentRequest(array $reviews, array $agencies): bool
-    {
-        foreach ($agencies as $agency) {
-            if (($reviews[$agency]['status'] ?? 'MENUNGGU') === 'MINTA_PENYESUAIAN') {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param  array<string, array{status: string}>  $reviews
-     */
-    private function reviewStatus(array $reviews, string $agency): string
-    {
-        return $reviews[$agency]['status'] ?? 'MENUNGGU';
-    }
-
-    /**
-     * @param  array<string, mixed>  $conflict
-     * @param  array<string, mixed>  $changes
-     */
-    private function updateConflict(Request $request, array $conflict, array $changes): void
-    {
-        $overrides = $request->session()->get(ProjectController::SESSION_CONFLICTS, []);
-        $id = $conflict['id'];
-        $overrides[$id] = array_replace($overrides[$id] ?? $conflict, $changes, ['id' => $id]);
-        $request->session()->put(ProjectController::SESSION_CONFLICTS, $overrides);
-    }
-
-    private function pushNotification(Request $request, string $konflikId, string $message, string $type): void
-    {
-        $all = $request->session()->get(self::SESSION_NOTIFICATIONS, []);
-        $list = is_array($all[$konflikId] ?? null) ? $all[$konflikId] : [];
-        $now = CarbonImmutable::now('Asia/Makassar');
-        $list[] = [
-            'id' => $konflikId.'-'.count($list).'-'.$now->timestamp,
-            'pesan' => $message,
-            'tipe' => $type,
-            'waktu' => $now->toIso8601String(),
-            'waktuLabel' => $now->translatedFormat('d M Y, H:i').' WITA',
-        ];
-        $all[$konflikId] = array_slice($list, -10);
-        $request->session()->put(self::SESSION_NOTIFICATIONS, $all);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function notificationsPayload(Request $request, string $konflikId): array
-    {
-        $all = $request->session()->get(self::SESSION_NOTIFICATIONS, []);
-
-        return array_reverse(is_array($all[$konflikId] ?? null) ? array_values($all[$konflikId]) : []);
-    }
-
-    /**
-     * @param  array<string, mixed>  $project
-     * @param  list<array<string, mixed>>  $activeConflicts
-     */
-    private function blockedReasonFor(array $project, array $activeConflicts): ?string
-    {
-        if (($project['statusIzin'] ?? null) !== 'DALAM_PENGAJUAN') {
-            return null;
-        }
-
-        foreach ($activeConflicts as $conflict) {
-            if (($conflict['tingkat'] ?? null) === 'SEDANG' || ($conflict['status'] ?? null) === 'TERSELESAIKAN') {
-                continue;
-            }
-
-            if (in_array($project['instansi'], [$conflict['instansiA'] ?? null, $conflict['instansiB'] ?? null], true)) {
-                return ($conflict['tipe'] === 'GALI_TUTUP_GALI'
-                    ? 'Konflik gali-tutup-gali (ungu)'
-                    : 'Konflik lokasi & jadwal (merah)').' dengan '.$this->instansiLabel(
-                        $conflict['instansiA'] === $project['instansi'] ? $conflict['instansiB'] : $conflict['instansiA'],
-                    ).' belum disepakati.';
-            }
-        }
-
-        return null;
+        }, $conflict->pihak());
     }
 
     /**
@@ -1336,11 +1002,6 @@ class KonflikController extends Controller
     private function statusLabel(string $status): string
     {
         return self::STATUS_LABEL[$status] ?? $status;
-    }
-
-    private function instansiLabel(?string $instansi): string
-    {
-        return self::INSTANSI_LABEL[$instansi ?? ''] ?? (string) ($instansi ?? '-');
     }
 
     private function formatTimestamp(?string $iso): string

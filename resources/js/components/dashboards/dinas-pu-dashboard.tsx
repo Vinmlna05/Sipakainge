@@ -1,11 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { ArrowUpRight, Check, MapPin, ShieldAlert } from 'lucide-react';
+import { ArrowUpRight, MapPin, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import CorridorMap from '@/components/dashboard/corridor-map';
 import DashboardHero from '@/components/dashboard/dashboard-hero';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
 import MetricStrip from '@/components/dashboard/metric-strip';
-import { useSessionState } from '@/hooks/use-session-state';
+import TinjauanTeknisForm from '@/components/konflik/tinjauan-teknis-form';
 import type { DashboardProps } from '@/types/sipakainge';
 
 function formatShortDate(iso: string): string {
@@ -14,14 +14,6 @@ function formatShortDate(iso: string): string {
         month: 'short',
     }).format(new Date(`${iso}T12:00:00`));
 }
-
-type Stance = 'MENDUKUNG' | 'MENDUKUNG_DENGAN_SYARAT' | 'KEBERATAN';
-
-const STANCE_LABEL: Record<Stance, string> = {
-    MENDUKUNG: 'Mendukung',
-    MENDUKUNG_DENGAN_SYARAT: 'Dengan syarat',
-    KEBERATAN: 'Keberatan',
-};
 
 const IZIN_STYLE: Record<string, string> = {
     BERIZIN: 'bg-[#e8f5ec] text-[#0f7a45]',
@@ -49,19 +41,9 @@ export default function DinasPuDashboard({
     const [activeTableTab, setActiveTableTab] = useState<'MILIK_PU' | 'ZONA'>(
         'MILIK_PU',
     );
-    const [stances, setStances] = useSessionState<Record<string, Stance>>(
-        'sipakainge.dashboard.pu.stances',
-        {},
-    );
-    const [notes, setNotes] = useSessionState<Record<string, string>>(
-        'sipakainge.dashboard.pu.notes',
-        {},
-    );
-    const [savedFeedback, setSavedFeedback] = useState<string | null>(null);
-
     const ownProjects = projects.filter((p) => !p.isZoneOnly);
     const occupiedZones = projects.filter((p) => p.isZoneOnly);
-    const reviewedCount = Object.keys(stances).length;
+    const reviewedCount = conflicts.filter((c) => c.tinjauanTeknis).length;
 
     return (
         <div className="dashboard-canvas relative isolate flex flex-1 flex-col overflow-hidden">
@@ -97,10 +79,7 @@ export default function DinasPuDashboard({
                         },
                         {
                             label: 'Menunggu tinjauan PU',
-                            value: Math.max(
-                                0,
-                                (metrics.menungguTinjauan ?? 0) - reviewedCount,
-                            ),
+                            value: metrics.menungguTinjauan ?? 0,
                             dotColor: '#e28a24',
                             hint: `${reviewedCount} sudah ditanggapi`,
                         },
@@ -308,10 +287,6 @@ export default function DinasPuDashboard({
                         ) : (
                             <div className="dashboard-surface mt-3 divide-y divide-[#eef2ea]">
                                 {conflicts.map((conflict) => {
-                                    const currentStance = stances[conflict.id];
-                                    const currentNote =
-                                        notes[conflict.id] ?? '';
-
                                     return (
                                         <div key={conflict.id} className="p-4">
                                             <div className="flex items-start justify-between gap-2">
@@ -345,86 +320,9 @@ export default function DinasPuDashboard({
                                                 {conflict.ringkasanWaktu}
                                             </p>
 
-                                            <div className="mt-3 flex flex-wrap gap-1.5">
-                                                {(
-                                                    Object.keys(
-                                                        STANCE_LABEL,
-                                                    ) as Stance[]
-                                                ).map((stanceKey) => {
-                                                    const active =
-                                                        currentStance ===
-                                                        stanceKey;
-                                                    return (
-                                                        <button
-                                                            key={stanceKey}
-                                                            type="button"
-                                                            aria-pressed={
-                                                                active
-                                                            }
-                                                            onClick={() => {
-                                                                setStances(
-                                                                    (
-                                                                        prev: Record<
-                                                                            string,
-                                                                            Stance
-                                                                        >,
-                                                                    ) => ({
-                                                                        ...prev,
-                                                                        [conflict.id]:
-                                                                            stanceKey,
-                                                                    }),
-                                                                );
-                                                                setSavedFeedback(
-                                                                    conflict.id,
-                                                                );
-                                                            }}
-                                                            className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${
-                                                                active
-                                                                    ? 'bg-[#0f7a45] text-white shadow-[0_14px_28px_-16px_rgba(15,122,69,0.9)]'
-                                                                    : 'border border-[#dfe8da] bg-white text-[#35483e] hover:bg-[#f4f8f0]'
-                                                            }`}
-                                                        >
-                                                            {
-                                                                STANCE_LABEL[
-                                                                    stanceKey
-                                                                ]
-                                                            }
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-
-                                            <div className="mt-2.5 flex items-center gap-2">
-                                                <input
-                                                    type="text"
-                                                    value={currentNote}
-                                                    onChange={(e) =>
-                                                        setNotes(
-                                                            (
-                                                                prev: Record<
-                                                                    string,
-                                                                    string
-                                                                >,
-                                                            ) => ({
-                                                                ...prev,
-                                                                [conflict.id]:
-                                                                    e.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                    aria-label={`Catatan teknis untuk konflik ${conflict.instansiA} dan ${conflict.instansiB}`}
-                                                    placeholder="Catatan teknis pemulihan/pengaspalan..."
-                                                    className="h-9 min-w-0 flex-1 rounded-full border border-transparent bg-[#f2f5ed] px-3.5 text-xs text-[#12261f] placeholder:text-[#8b9b92] focus:border-[#1bab65] focus:bg-white focus:outline-none"
-                                                />
-                                                {savedFeedback ===
-                                                    conflict.id && (
-                                                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#0f7a45]">
-                                                        <Check className="size-3" />
-                                                        Tercatat
-                                                    </span>
-                                                )}
-                                            </div>
+                                            <TinjauanTeknisForm
+                                                conflict={conflict}
+                                            />
 
                                             <Link
                                                 href={`/rekomendasi/${conflict.id}`}

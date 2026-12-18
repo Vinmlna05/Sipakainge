@@ -3,29 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
-use App\Support\ConflictDetector;
+use App\Models\Project;
+use App\Services\ProjectRegistry;
+use App\Support\FieldInsights;
+use App\Support\Instansi;
+use App\Support\Kelurahan;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
 
 class ProjectController extends Controller
 {
-    public const SESSION_OVERRIDES = 'sipakainge.projects.overrides';
-
-    public const SESSION_CREATED = 'sipakainge.projects.created';
-
-    private const SESSION_NEXT_ID = 'sipakainge.projects.next_id';
-
-    public const SESSION_CONFLICTS = 'sipakainge.projects.conflicts';
-
     private const INSTANSI = [
         'PEMKOT' => 'Pemkot / Kominfo',
         'DINAS_PU' => 'Dinas PU',
@@ -50,34 +46,6 @@ class ProjectController extends Controller
         'PDAM' => 'PIPA_AIR',
         'PLN' => 'KABEL_LISTRIK',
         'ISP' => 'FIBER_OPTIK',
-    ];
-
-    private const DAMPAK = [
-        'TIDAK_ADA' => 'Tidak ada gangguan',
-        'PENYEMPITAN_LAJUR' => 'Penyempitan lajur',
-        'PENUTUPAN_SEBAGIAN' => 'Penutupan sebagian',
-        'PENUTUPAN_TOTAL' => 'Penutupan total',
-    ];
-
-    /**
-     * @var list<array{kecamatan: string, kelurahan: list<string>}>
-     */
-    public const KELURAHAN_GROUPS = [
-        ['kecamatan' => 'Biringkanaya', 'kelurahan' => ['Bulurokeng', 'Sudiang', 'Untia', 'Pai', 'Daya', 'Paccerakkang', 'Berua', 'Katimbang', 'Bakung', 'Sudiang Raya', 'Laikang']],
-        ['kecamatan' => 'Tamalanrea', 'kelurahan' => ['Bira', 'Parang Loe', 'Kapasa', 'Kapasa Raya', 'Tamalanrea', 'Buntusu', 'Tamalanrea Jaya', 'Tamalanrea Indah']],
-        ['kecamatan' => 'Bontoala', 'kelurahan' => ['Bontoala', 'Bontoala Tua', 'Bontoala Parang', 'Baraya', 'Bunga Ejaya', 'Gaddong', 'Layang', 'Malimongan Baru', 'Parang Layang', 'Timongan Lompoa', 'Tompo Balang', 'Wajo Baru']],
-        ['kecamatan' => 'Mariso', 'kelurahan' => ['Bontorannu', 'Kunjung Mae', 'Kampung Buyang', 'Lette', 'Mariso', 'Mario', 'Mattoanging', 'Panambungan', 'Tamarunang']],
-        ['kecamatan' => 'Mamajang', 'kelurahan' => ['Bonto Biraeng', 'Baji Mappakasunggu', 'Labuang Baji', 'Bonto Lebang', 'Karang Anyer', 'Mamajang Dalam', 'Mamajang Luar', 'Maricaya Selatan', 'Mandala', 'Parang', "Pa'Batang", 'Sambung Jawa', 'Tamparang Keke']],
-        ['kecamatan' => 'Makassar', 'kelurahan' => ['Bara-Baraya', 'Barana', 'Bara-Baraya Utara', 'Bara-Baraya Selatan', 'Bara-Baraya Timur', 'Lariang Bangi', 'Maccini', 'Maccini Gusung', 'Maccini Parang', 'Maricaya', 'Maricaya Baru', 'Maradekaya', 'Maradekaya Utara', 'Maradekaya Selatan']],
-        ['kecamatan' => 'Manggala', 'kelurahan' => ['Antang', 'Batua', 'Borong', 'Bangkala', 'Manggala', 'Tamangapa', 'Biring Romang', 'Bitowa']],
-        ['kecamatan' => 'Rappocini', 'kelurahan' => ['Buakana', 'Banta-Bantaeng', 'Balla Parang', 'Bonto Makkio', 'Gunung Sari', 'Minasa Upa', 'Karunrung', 'Kassi-Kassi', 'Mappala', 'Rappocini', 'Tidung']],
-        ['kecamatan' => 'Tamalate', 'kelurahan' => ['Bongaya', 'Balang Baru', 'Barombong', 'Jongaya', 'Mangasa', 'Manuruki', 'Maccini Sombala', 'Parang Tambung', 'Bonto Duri', "Pa'baeng-Baeng", 'Tanjung Mardeka']],
-        ['kecamatan' => 'Tallo', 'kelurahan' => ['Buloa', 'Bunga Ejaya Beru', 'Kaluku Bodoa', 'Kalukuang', 'Lembo', 'Lakkang', "La'latang", 'Pannampu', 'Rappojawa', 'Rappokalling', 'Suangga', 'Tallo', 'Tammua', 'Ujung Pandang Baru', 'Wala-walaya']],
-        ['kecamatan' => 'Ujung Pandang', 'kelurahan' => ['Bulo Gading', 'Baru', 'Lajangiru', 'Lae-Lae', 'Maloku', 'Losari', 'Mangkura', 'Sawerigading', 'Pisang Utara', 'Pisang Selatan']],
-        ['kecamatan' => 'Panakkukang', 'kelurahan' => ['Karampuang', 'Karuwisi', 'Karuwisi Utara', 'Masale', 'Pampang', 'Panaikang', 'Pandang', 'Paropo', 'Sinrijala', 'Tamamaung', 'Tello Baru']],
-        ['kecamatan' => 'Wajo', 'kelurahan' => ['Butung', 'Ende', 'Malimongan', 'Malimongan Tua', 'Mampu', 'Melayu', 'Melayu Baru', 'Pattunuang']],
-        ['kecamatan' => 'Ujung Tanah', 'kelurahan' => ['Cambaya', 'Camba Berua', 'Gusung', 'Tabaringan', 'Totaka', 'Tamalabba', 'Ujung Tanah', 'Patingalloang', 'Patingalloang Baru']],
-        ['kecamatan' => 'Kepulauan Sangkarrang', 'kelurahan' => ['Barrang Caddi', 'Barrang Lompo', 'Kodingareng']],
     ];
 
     /**
@@ -131,6 +99,8 @@ class ProjectController extends Controller
         'ISP' => ['nama' => 'Fajar Pratama', 'kontak' => '0812-4100-2204'],
     ];
 
+    public function __construct(private readonly ProjectRegistry $registry) {}
+
     /**
      * Render the scoped project list with strict server-side RBAC.
      */
@@ -142,9 +112,9 @@ class ProjectController extends Controller
         $instansi = $roleEnum->instansi() ?? 'PEMKOT';
         $isAdmin = $roleEnum === UserRole::ADMIN_PEMKOT;
 
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
+        $today = $this->registry->hariIni();
 
-        $projects = $this->allProjects($request, $today);
+        $projects = $this->registry->projects();
 
         // Strict RBAC projection: non-admin sees full rows only for own agency.
         // Other agencies appear as occupied zones with metadata only (no name, progress, permit, or PIC).
@@ -173,7 +143,7 @@ class ProjectController extends Controller
 
             return [
                 'id' => $project['id'],
-                'nama' => 'Zona terpakai '.$project['instansi'],
+                'nama' => 'Zona terpakai '.Instansi::label($project['instansi']),
                 'instansi' => $project['instansi'],
                 'jenisPekerjaan' => $project['jenisPekerjaan'],
                 'jenisLabel' => $project['jenisLabel'],
@@ -213,14 +183,14 @@ class ProjectController extends Controller
         $instansi = $roleEnum->instansi() ?? 'PEMKOT';
         $isAdmin = $roleEnum === UserRole::ADMIN_PEMKOT;
 
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
+        $today = $this->registry->hariIni();
 
-        $projects = $this->allProjects($request, $today);
+        $projects = $this->registry->projects();
         $project = collect($projects)->firstWhere('id', $id);
 
         abort_if($project === null, 404);
 
-        $conflicts = $this->allConflicts($request, $today);
+        $conflicts = $this->registry->conflicts();
 
         $projectConflicts = array_values(array_filter(
             $conflicts,
@@ -270,7 +240,7 @@ class ProjectController extends Controller
         ];
 
         $fieldPanel = $fullAccess && ! $isAdmin
-            ? $this->buildFieldPanel($roleEnum, $project, $projects, $projectConflicts, $today)
+            ? $this->buildFieldPanel($roleEnum, $project, $projectConflicts, new FieldInsights($projects, $projectConflicts, $today))
             : null;
 
         $publicUrl = route('publik.proyek', ['id' => $project['id']], false);
@@ -292,7 +262,7 @@ class ProjectController extends Controller
             'conflicts' => $visibleConflicts,
             'fieldPanel' => $fieldPanel,
             'qrDataUri' => $qrDataUri,
-            'publicDetailAvailable' => in_array($project['id'], ['S1', 'S3', 'S5', 'S7', 'S8'], true),
+            'publicDetailAvailable' => Project::query()->visibleToPublic()->whereKey(Project::idDariKode($id))->exists(),
             'publicUrl' => $publicUrl,
         ]);
     }
@@ -303,7 +273,7 @@ class ProjectController extends Controller
     public function create(Request $request): Response
     {
         [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
+        $today = $this->registry->hariIni();
         $defaultInstansi = $isAdmin ? 'DINAS_PU' : $instansi;
         $defaultPic = self::PIC[$defaultInstansi] ?? self::PIC['PEMKOT'];
 
@@ -312,7 +282,7 @@ class ProjectController extends Controller
             'nama' => '',
             'instansi' => $defaultInstansi,
             'jenisPekerjaan' => self::DEFAULT_JENIS[$defaultInstansi] ?? 'LAINNYA',
-            'jenisLabel' => $this->jenisLabel(self::DEFAULT_JENIS[$defaultInstansi] ?? 'LAINNYA'),
+            'jenisLabel' => Project::labelJenis(self::DEFAULT_JENIS[$defaultInstansi] ?? 'LAINNYA'),
             'ruasJalan' => '',
             'kelurahan' => [],
             'picNama' => $defaultPic['nama'],
@@ -339,8 +309,8 @@ class ProjectController extends Controller
     public function edit(Request $request, string $id): Response
     {
         [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->allProjects($request, $today);
+        $today = $this->registry->hariIni();
+        $projects = $this->registry->projects();
         $project = collect($projects)->firstWhere('id', $id);
 
         abort_if($project === null, 404);
@@ -360,109 +330,119 @@ class ProjectController extends Controller
     }
 
     /**
-     * Persist a newly created demo project in session and redirect to its edit report.
+     * Simpan proyek baru, lalu tampilkan hasil pemeriksaan konfliknya.
      */
     public function store(Request $request): RedirectResponse
     {
-        [, $instansi, $isAdmin] = $this->roleContext($request);
-        $data = $this->validateProject($request);
+        $report = $this->registry->create($this->projectData($request), $request->user());
 
-        if (! $isAdmin) {
-            $data['instansi'] = $instansi;
-        }
-
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->allProjects($request, $today);
-
-        $nextId = max(8, (int) $request->session()->get(self::SESSION_NEXT_ID, 8));
-
-        do {
-            $nextId++;
-            $id = 'S'.$nextId;
-        } while (collect($projects)->contains(fn (array $project): bool => $project['id'] === $id));
-
-        $pic = self::PIC[$data['instansi']] ?? self::PIC['PEMKOT'];
-
-        $project = [
-            'id' => $id,
-            'nama' => $data['nama'],
-            'instansi' => $data['instansi'],
-            'jenisPekerjaan' => $data['jenisPekerjaan'],
-            'jenisLabel' => $this->jenisLabel($data['jenisPekerjaan']),
-            'ruasJalan' => $data['ruasJalan'],
-            'kelurahan' => $data['kelurahan'],
-            'picNama' => $pic['nama'],
-            'picKontak' => $pic['kontak'],
-            'tanggalMulai' => $data['tanggalMulai'],
-            'tanggalSelesai' => $data['tanggalSelesai'],
-            'statusIzin' => 'DALAM_PENGAJUAN',
-            'statusPelaksanaan' => 'DIRENCANAKAN',
-            'progres' => 0,
-            'dampakAkses' => $data['dampakAkses'],
-            'dampakLabel' => self::DAMPAK[$data['dampakAkses']] ?? 'Tidak ada gangguan',
-            'dampakKeterangan' => $data['dampakKeterangan'],
-            'koridor' => $data['koridor'],
-            'conflictIds' => [],
-            'izinBlockedReason' => null,
-            'catatanAdmin' => null,
-        ];
-
-        $request->session()->put(self::SESSION_NEXT_ID, $nextId);
-
-        return $this->persistProjectAndReport(
-            $request,
-            $project,
-            $projects,
-            'create',
-            [],
-            $this->allConflicts($request, $today),
-            $today,
-        );
+        return $this->redirectWithReport($report);
     }
 
     /**
-     * Update a demo project in session and redirect to its edit report.
+     * Simpan perubahan proyek, lalu tampilkan hasil pemeriksaan konfliknya.
      */
     public function update(Request $request, string $id): RedirectResponse
     {
-        [, $instansi, $isAdmin] = $this->roleContext($request);
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
-        $projects = $this->allProjects($request, $today);
-        $project = collect($projects)->firstWhere('id', $id);
+        $this->pastikanBolehMengubah($request, $id);
 
-        abort_if($project === null, 404);
-        abort_unless($isAdmin || $project['instansi'] === $instansi, 403);
+        $report = $this->registry->update($id, $this->projectData($request), $request->user());
 
-        $data = $this->validateProject($request);
+        return $this->redirectWithReport($report);
+    }
 
-        if (! $isAdmin) {
-            $data['instansi'] = $instansi;
-        }
+    /**
+     * Keputusan izin, khusus Admin Pemkot.
+     */
+    public function updatePermit(Request $request, string $id): RedirectResponse
+    {
+        [, , $isAdmin] = $this->roleContext($request);
+        abort_unless($isAdmin, 403);
 
-        $updated = array_replace($project, [
-            'nama' => $data['nama'],
-            'instansi' => $data['instansi'],
-            'jenisPekerjaan' => $data['jenisPekerjaan'],
-            'jenisLabel' => $this->jenisLabel($data['jenisPekerjaan']),
-            'ruasJalan' => $data['ruasJalan'],
-            'kelurahan' => $data['kelurahan'],
-            'tanggalMulai' => $data['tanggalMulai'],
-            'tanggalSelesai' => $data['tanggalSelesai'],
-            'dampakAkses' => $data['dampakAkses'],
-            'dampakLabel' => self::DAMPAK[$data['dampakAkses']] ?? 'Tidak ada gangguan',
-            'dampakKeterangan' => $data['dampakKeterangan'],
-            'koridor' => $data['koridor'],
+        $data = $request->validate([
+            'statusIzin' => ['required', 'string', 'in:DALAM_PENGAJUAN,BERIZIN,PERLU_REVISI'],
+            'catatan' => ['nullable', 'required_if:statusIzin,PERLU_REVISI', 'string', 'max:300'],
+        ], [
+            'statusIzin.in' => 'Status izin tidak valid.',
+            'catatan.required_if' => 'Catatan revisi wajib diisi sebelum mengembalikan pengajuan.',
+            'catatan.max' => 'Catatan maksimal 300 karakter.',
         ]);
 
-        return $this->persistProjectAndReport(
-            $request,
-            $updated,
-            $projects,
-            'edit',
-            $project['conflictIds'],
-            $this->allConflicts($request, $today),
-            $today,
-        );
+        $this->registry->ubahIzin($id, $data['statusIzin'], $data['catatan'] ?? null, $request->user());
+
+        return back()->with('success', 'Keputusan izin tersimpan.');
+    }
+
+    /**
+     * Status pelaksanaan dan progres, oleh pemilik proyek atau Admin Pemkot.
+     */
+    public function updateProgress(Request $request, string $id): RedirectResponse
+    {
+        $isAdmin = $this->pastikanBolehMengubah($request, $id);
+
+        $data = $request->validate([
+            'statusPelaksanaan' => ['required', 'string', 'in:DIRENCANAKAN,SEDANG_BERJALAN,SELESAI'],
+            'progres' => ['required', 'integer', 'min:0', 'max:100', Rule::when(
+                $request->input('statusPelaksanaan') !== 'SELESAI',
+                ['max:99'],
+            )],
+        ], [
+            'statusPelaksanaan.in' => 'Status pelaksanaan tidak valid.',
+            'progres.max' => 'Progres 100% hanya berlaku untuk status Selesai.',
+        ]);
+
+        $this->registry->ubahPelaksanaan($id, $data['statusPelaksanaan'], (int) $data['progres'], $isAdmin, $request->user());
+
+        return back()->with('success', 'Progres pekerjaan tersimpan.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $report
+     */
+    private function redirectWithReport(array $report): RedirectResponse
+    {
+        return redirect()
+            ->route('proyek.edit', ['id' => $report['savedProjectId']])
+            ->with('projectConflictReport', $report);
+    }
+
+    /**
+     * @return bool Apakah pengguna adalah Admin Pemkot.
+     */
+    private function pastikanBolehMengubah(Request $request, string $id): bool
+    {
+        [, $instansi, $isAdmin] = $this->roleContext($request);
+        $project = Project::query()->findOrFail(Project::idDariKode($id));
+
+        abort_unless($isAdmin || $project->instansi === $instansi, 403);
+
+        return $isAdmin;
+    }
+
+    /**
+     * Isian form yang sudah divalidasi, dalam nama kolom tabel `projects`.
+     *
+     * @return array<string, mixed>
+     */
+    private function projectData(Request $request): array
+    {
+        [, $instansi, $isAdmin] = $this->roleContext($request);
+        $data = $this->validateProject($request);
+
+        return [
+            'nama' => $data['nama'],
+            'instansi' => $isAdmin ? $data['instansi'] : $instansi,
+            'jenis_pekerjaan' => $data['jenisPekerjaan'],
+            'ruas_jalan' => $data['ruasJalan'],
+            'kelurahan' => $data['kelurahan'],
+            'pic_nama' => $data['picNama'],
+            'pic_kontak' => $data['picKontak'],
+            'tanggal_mulai' => $data['tanggalMulai'],
+            'tanggal_selesai' => $data['tanggalSelesai'],
+            'dampak_akses' => $data['dampakAkses'],
+            'dampak_keterangan' => $data['dampakKeterangan'],
+            'koridor' => $data['koridor'],
+        ];
     }
 
     /**
@@ -491,7 +471,7 @@ class ProjectController extends Controller
         string $mode,
         array $initial,
     ): array {
-        $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
+        $today = $this->registry->hariIni();
 
         return [
             'mode' => $mode,
@@ -503,8 +483,8 @@ class ProjectController extends Controller
             'initial' => $initial,
             'instansiOptions' => self::INSTANSI,
             'jenisOptions' => self::JENIS,
-            'dampakOptions' => self::DAMPAK,
-            'kelurahanGroups' => self::KELURAHAN_GROUPS,
+            'dampakOptions' => Project::DAMPAK_LABEL,
+            'kelurahanGroups' => Kelurahan::GRUP,
             'roadSuggestions' => self::ROAD_SUGGESTIONS,
             'roadKelurahanSuggestions' => self::ROAD_KELURAHAN_SUGGESTIONS,
             'today' => $today->format('Y-m-d'),
@@ -525,7 +505,7 @@ class ProjectController extends Controller
             'nama' => $project['nama'],
             'instansi' => $project['instansi'],
             'jenisPekerjaan' => $project['jenisPekerjaan'],
-            'jenisLabel' => $project['jenisLabel'] ?? $this->jenisLabel($project['jenisPekerjaan']),
+            'jenisLabel' => $project['jenisLabel'] ?? Project::labelJenis($project['jenisPekerjaan']),
             'ruasJalan' => $project['ruasJalan'],
             'kelurahan' => $project['kelurahan'],
             'picNama' => $project['picNama'] ?? $pic['nama'],
@@ -560,7 +540,7 @@ class ProjectController extends Controller
             'picKontak' => ['required', 'string', 'max:30'],
             'tanggalMulai' => ['required', 'date_format:Y-m-d'],
             'tanggalSelesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggalMulai'],
-            'dampakAkses' => ['required', 'string', 'in:'.implode(',', array_keys(self::DAMPAK))],
+            'dampakAkses' => ['required', 'string', 'in:'.implode(',', array_keys(Project::DAMPAK_LABEL))],
             'dampakKeterangan' => ['nullable', 'string', 'max:140'],
             'koridor' => ['required', 'array', 'min:1', 'max:30'],
             'koridor.*' => ['array', 'size:2'],
@@ -599,7 +579,7 @@ class ProjectController extends Controller
             if (is_array($kelurahan)) {
                 $allowed = [];
 
-                foreach (self::KELURAHAN_GROUPS as $group) {
+                foreach (Kelurahan::GRUP as $group) {
                     foreach ($group['kelurahan'] as $name) {
                         $allowed[$name] = true;
                     }
@@ -665,501 +645,6 @@ class ProjectController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $project
-     * @param  list<array<string, mixed>>  $projects
-     * @param  list<string>  $previousConflictIds
-     * @param  list<array<string, mixed>>  $allConflicts
-     */
-    private function persistProjectAndReport(
-        Request $request,
-        array $project,
-        array $projects,
-        string $mode,
-        array $previousConflictIds,
-        array $allConflicts,
-        CarbonImmutable $today,
-    ): RedirectResponse {
-        $detector = new ConflictDetector;
-        $others = array_values(array_filter(
-            $projects,
-            fn (array $candidate): bool => $candidate['id'] !== $project['id'],
-        ));
-        $detected = $detector->detect($project, $others);
-        $existingMap = collect($allConflicts)->keyBy('id')->all();
-
-        $enriched = array_map(function (array $conflict) use ($existingMap): array {
-            if (! isset($existingMap[$conflict['id']])) {
-                return $conflict;
-            }
-
-            $existing = $existingMap[$conflict['id']];
-            $wasResolved = ($existing['status'] ?? null) === 'TERSELESAIKAN';
-
-            return array_replace($existing, $conflict, [
-                'status' => $wasResolved
-                    ? 'BARU'
-                    : ($existing['status'] ?? 'BARU'),
-                'tinjauanTeknis' => $wasResolved
-                    ? null
-                    : ($existing['tinjauanTeknis'] ?? null),
-            ]);
-        }, $detected);
-
-        $enrichedMap = collect($enriched)->keyBy('id')->all();
-        $newIds = array_column($enriched, 'id');
-        $project['conflictIds'] = $newIds;
-        $project['izinBlockedReason'] = $this->blockedReasonFor($project, array_values($enrichedMap));
-
-        $overrides = $request->session()->get(self::SESSION_OVERRIDES, []);
-
-        if ($mode === 'create') {
-            $created = $request->session()->get(self::SESSION_CREATED, []);
-            $created[$project['id']] = $project;
-            $request->session()->put(self::SESSION_CREATED, $created);
-        } else {
-            $overrides[$project['id']] = $project;
-        }
-
-        $resolvedIds = array_values(array_diff($previousConflictIds, $newIds));
-
-        foreach ($projects as $other) {
-            if ($other['id'] === $project['id']) {
-                continue;
-            }
-
-            $currentIds = $other['conflictIds'] ?? [];
-            $nextIds = array_values(array_diff($currentIds, $resolvedIds));
-
-            foreach ($enriched as $conflict) {
-                $involved = $conflict['projectAId'] === $other['id']
-                    || $conflict['projectBId'] === $other['id'];
-
-                if ($involved && ! in_array($conflict['id'], $nextIds, true)) {
-                    $nextIds[] = $conflict['id'];
-                }
-            }
-
-            $nextIds = array_values(array_unique($nextIds));
-            sort($nextIds);
-
-            if ($nextIds === $currentIds) {
-                continue;
-            }
-
-            $other['conflictIds'] = $nextIds;
-            $knownMap = array_replace($existingMap, $enrichedMap);
-            $otherActive = array_values(array_filter(
-                $knownMap,
-                fn (array $conflict): bool => in_array($conflict['id'], $nextIds, true)
-                    && ($conflict['status'] ?? 'BARU') !== 'TERSELESAIKAN'
-                    && in_array($other['instansi'], [$conflict['instansiA'] ?? null, $conflict['instansiB'] ?? null], true),
-            ));
-            $other['izinBlockedReason'] = $this->blockedReasonFor($other, $otherActive);
-            $overrides[$other['id']] = $other;
-        }
-
-        if ($overrides !== []) {
-            $request->session()->put(self::SESSION_OVERRIDES, $overrides);
-        }
-
-        $conflictOverrides = $request->session()->get(self::SESSION_CONFLICTS, []);
-
-        foreach ($enriched as $conflict) {
-            $conflictOverrides[$conflict['id']] = $conflict;
-        }
-
-        foreach ($resolvedIds as $resolvedId) {
-            $base = $conflictOverrides[$resolvedId] ?? $existingMap[$resolvedId] ?? null;
-            $conflictOverrides[$resolvedId] = $base !== null
-                ? array_replace($base, ['status' => 'TERSELESAIKAN'])
-                : ['id' => $resolvedId, 'status' => 'TERSELESAIKAN'];
-        }
-
-        $request->session()->put(self::SESSION_CONFLICTS, $conflictOverrides);
-
-        $report = [
-            'savedProjectId' => $project['id'],
-            'mode' => $mode,
-            'conflicts' => $enriched,
-            'resolvedConflictIds' => $resolvedIds,
-            'suggestions' => $detector->safeDateSuggestions($project, $others, $today->format('Y-m-d')),
-            'statusPelaksanaan' => $project['statusPelaksanaan'],
-        ];
-
-        return redirect()
-            ->route('proyek.edit', ['id' => $project['id']])
-            ->with('projectConflictReport', $report);
-    }
-
-    /**
-     * @param  array<string, mixed>  $project
-     * @param  list<array<string, mixed>>  $activeConflicts
-     */
-    private function blockedReasonFor(array $project, array $activeConflicts): ?string
-    {
-        if (($project['statusIzin'] ?? null) !== 'DALAM_PENGAJUAN') {
-            return null;
-        }
-
-        $rank = [
-            'LOKASI_JADWAL' => 3,
-            'GALI_TUTUP_GALI' => 2,
-            'JADWAL_BERDEKATAN' => 1,
-        ];
-        $best = null;
-        $bestRank = 0;
-
-        foreach ($activeConflicts as $conflict) {
-            if (($conflict['status'] ?? 'BARU') === 'TERSELESAIKAN') {
-                continue;
-            }
-
-            if (($conflict['tingkat'] ?? null) === 'SEDANG') {
-                continue;
-            }
-
-            if (! in_array($project['instansi'], [$conflict['instansiA'] ?? null, $conflict['instansiB'] ?? null], true)) {
-                continue;
-            }
-
-            $conflictRank = $rank[$conflict['tipe'] ?? ''] ?? 0;
-
-            if ($conflictRank <= $bestRank) {
-                continue;
-            }
-
-            $otherInstansi = ($conflict['instansiA'] ?? null) === $project['instansi']
-                ? ($conflict['instansiB'] ?? '')
-                : ($conflict['instansiA'] ?? '');
-            $label = ($conflict['tipe'] ?? '') === 'GALI_TUTUP_GALI'
-                ? 'Konflik gali-tutup-gali (ungu)'
-                : 'Konflik lokasi & jadwal (merah)';
-            $otherLabel = self::INSTANSI[$otherInstansi] ?? $otherInstansi;
-
-            $best = $label.' dengan '.$otherLabel.' belum disepakati.';
-            $bestRank = $conflictRank;
-        }
-
-        return $best;
-    }
-
-    private function jenisLabel(string $jenis): string
-    {
-        return match ($jenis) {
-            'PIPA_AIR' => 'Pipa air',
-            'KABEL_LISTRIK' => 'Kabel listrik',
-            'FIBER_OPTIK' => 'Fiber optik',
-            'DRAINASE' => 'Drainase',
-            'PENGASPALAN' => 'Pengaspalan',
-            'PAVING_TROTOAR' => 'Paving/trotoar',
-            default => 'Lainnya',
-        };
-    }
-
-    /**
-     * Combine seeded projects with session-created and edited demo projects.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function allProjects(Request $request, CarbonImmutable $today): array
-    {
-        $date = fn (int $offset): string => $today->addDays($offset)->format('Y-m-d');
-        $projects = $this->seedProjects($date);
-        $overrides = $request->session()->get(self::SESSION_OVERRIDES, []);
-        $created = $request->session()->get(self::SESSION_CREATED, []);
-
-        foreach ($projects as &$project) {
-            if (isset($overrides[$project['id']])) {
-                $project = array_replace($project, $overrides[$project['id']]);
-            }
-
-            $project['dampakKeterangan'] ??= null;
-        }
-        unset($project);
-
-        foreach ($created as $id => $project) {
-            if (isset($overrides[$id])) {
-                $project = array_replace($project, $overrides[$id]);
-            }
-
-            $project['dampakKeterangan'] ??= null;
-            $projects[] = $project;
-        }
-
-        return $projects;
-    }
-
-    /**
-     * Combine seeded conflicts with session overrides and generated conflicts.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function allConflicts(Request $request, CarbonImmutable $today): array
-    {
-        $date = fn (int $offset): string => $today->addDays($offset)->format('Y-m-d');
-        $conflicts = $this->seedConflicts($today, $date);
-        $overrides = $request->session()->get(self::SESSION_CONFLICTS, []);
-        $byId = [];
-
-        foreach ($conflicts as $conflict) {
-            $byId[$conflict['id']] = isset($overrides[$conflict['id']])
-                ? array_replace($conflict, $overrides[$conflict['id']])
-                : $conflict;
-        }
-
-        foreach ($overrides as $id => $override) {
-            if (! isset($byId[$id])) {
-                $byId[$id] = array_replace([
-                    'id' => $id,
-                    'projectAId' => '',
-                    'projectBId' => '',
-                    'tipe' => '',
-                    'tipeLabel' => '',
-                    'tingkat' => '',
-                    'status' => 'BARU',
-                    'instansiA' => '',
-                    'instansiB' => '',
-                    'ruasJalan' => '',
-                    'jarakM' => 0,
-                    'ringkasanWaktu' => '',
-                    'center' => [119.45, -5.16],
-                    'tinjauanTeknis' => null,
-                ], $override);
-            }
-        }
-
-        return array_values($byId);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function seedProjects(callable $date): array
-    {
-        $projects = [
-            [
-                'id' => 'S1',
-                'nama' => 'Peremajaan pipa air',
-                'instansi' => 'PDAM',
-                'jenisPekerjaan' => 'PIPA_AIR',
-                'jenisLabel' => 'Pipa air',
-                'ruasJalan' => 'Jl. Aroepala',
-                'kelurahan' => ['Gunung Sari', 'Karunrung'],
-                'tanggalMulai' => $date(-3),
-                'tanggalSelesai' => $date(11),
-                'statusIzin' => 'BERIZIN',
-                'statusPelaksanaan' => 'SEDANG_BERJALAN',
-                'progres' => 35,
-                'dampakAkses' => 'PENYEMPITAN_LAJUR',
-                'dampakLabel' => 'Penyempitan lajur',
-                'koridor' => [[119.4464, -5.1855], [119.4481, -5.1858], [119.4497, -5.1860]],
-                'conflictIds' => ['S1__S2'],
-                'izinBlockedReason' => null,
-            ],
-            [
-                'id' => 'S2',
-                'nama' => 'Rehabilitasi saluran drainase',
-                'instansi' => 'DINAS_PU',
-                'jenisPekerjaan' => 'DRAINASE',
-                'jenisLabel' => 'Drainase',
-                'ruasJalan' => 'Jl. Aroepala',
-                'kelurahan' => ['Gunung Sari', 'Karunrung'],
-                'tanggalMulai' => $date(5),
-                'tanggalSelesai' => $date(20),
-                'statusIzin' => 'DALAM_PENGAJUAN',
-                'statusPelaksanaan' => 'DIRENCANAKAN',
-                'progres' => 0,
-                'dampakAkses' => 'PENYEMPITAN_LAJUR',
-                'dampakLabel' => 'Penyempitan lajur',
-                'koridor' => [[119.4465, -5.18565], [119.4482, -5.18595], [119.4498, -5.18615]],
-                'conflictIds' => ['S1__S2'],
-                'izinBlockedReason' => 'Konflik lokasi & jadwal (merah) dengan PDAM belum disepakati.',
-            ],
-            [
-                'id' => 'S3',
-                'nama' => 'Penataan kabel listrik',
-                'instansi' => 'PLN',
-                'jenisPekerjaan' => 'KABEL_LISTRIK',
-                'jenisLabel' => 'Kabel listrik',
-                'ruasJalan' => 'Jl. Pengayoman',
-                'kelurahan' => ['Masale'],
-                'tanggalMulai' => $date(2),
-                'tanggalSelesai' => $date(12),
-                'statusIzin' => 'BERIZIN',
-                'statusPelaksanaan' => 'DIRENCANAKAN',
-                'progres' => 0,
-                'dampakAkses' => 'TIDAK_ADA',
-                'dampakLabel' => 'Tidak ada gangguan',
-                'koridor' => [[119.4442, -5.1542], [119.4462, -5.1545]],
-                'conflictIds' => ['S3__S4'],
-                'izinBlockedReason' => null,
-            ],
-            [
-                'id' => 'S4',
-                'nama' => 'Galian jaringan fiber optik',
-                'instansi' => 'ISP',
-                'jenisPekerjaan' => 'FIBER_OPTIK',
-                'jenisLabel' => 'Fiber optik',
-                'ruasJalan' => 'Jl. Pengayoman',
-                'kelurahan' => ['Masale'],
-                'tanggalMulai' => $date(20),
-                'tanggalSelesai' => $date(30),
-                'statusIzin' => 'DALAM_PENGAJUAN',
-                'statusPelaksanaan' => 'DIRENCANAKAN',
-                'progres' => 0,
-                'dampakAkses' => 'TIDAK_ADA',
-                'dampakLabel' => 'Tidak ada gangguan',
-                'koridor' => [[119.4443, -5.1544], [119.4463, -5.1547]],
-                'conflictIds' => ['S3__S4'],
-                'izinBlockedReason' => null,
-            ],
-            [
-                'id' => 'S5',
-                'nama' => 'Pengaspalan jalan',
-                'instansi' => 'DINAS_PU',
-                'jenisPekerjaan' => 'PENGASPALAN',
-                'jenisLabel' => 'Pengaspalan',
-                'ruasJalan' => 'Jl. Penghibur',
-                'kelurahan' => ['Losari'],
-                'tanggalMulai' => $date(-40),
-                'tanggalSelesai' => $date(-10),
-                'statusIzin' => 'BERIZIN',
-                'statusPelaksanaan' => 'SELESAI',
-                'progres' => 100,
-                'dampakAkses' => 'TIDAK_ADA',
-                'dampakLabel' => 'Tidak ada gangguan',
-                'koridor' => [[119.4070, -5.1440], [119.4075, -5.1456]],
-                'conflictIds' => ['S5__S6'],
-                'izinBlockedReason' => null,
-            ],
-            [
-                'id' => 'S6',
-                'nama' => 'Penarikan ducting fiber optik',
-                'instansi' => 'ISP',
-                'jenisPekerjaan' => 'FIBER_OPTIK',
-                'jenisLabel' => 'Fiber optik',
-                'ruasJalan' => 'Jl. Penghibur',
-                'kelurahan' => ['Losari'],
-                'tanggalMulai' => $date(30),
-                'tanggalSelesai' => $date(40),
-                'statusIzin' => 'DALAM_PENGAJUAN',
-                'statusPelaksanaan' => 'DIRENCANAKAN',
-                'progres' => 0,
-                'dampakAkses' => 'TIDAK_ADA',
-                'dampakLabel' => 'Tidak ada gangguan',
-                'koridor' => [[119.4071, -5.1441], [119.4076, -5.1457]],
-                'conflictIds' => ['S5__S6'],
-                'izinBlockedReason' => 'Konflik gali-tutup-gali (ungu) dengan Dinas PU belum disepakati.',
-            ],
-            [
-                'id' => 'S7',
-                'nama' => 'Pemasangan jaringan air',
-                'instansi' => 'PDAM',
-                'jenisPekerjaan' => 'PIPA_AIR',
-                'jenisLabel' => 'Pipa air',
-                'ruasJalan' => 'Jl. Perintis Kemerdekaan',
-                'kelurahan' => ['Tamalanrea'],
-                'tanggalMulai' => $date(15),
-                'tanggalSelesai' => $date(45),
-                'statusIzin' => 'BERIZIN',
-                'statusPelaksanaan' => 'DIRENCANAKAN',
-                'progres' => 0,
-                'dampakAkses' => 'TIDAK_ADA',
-                'dampakLabel' => 'Tidak ada gangguan',
-                'koridor' => [[119.4876, -5.1286], [119.4899, -5.1283]],
-                'conflictIds' => [],
-                'izinBlockedReason' => null,
-            ],
-            [
-                'id' => 'S8',
-                'nama' => 'Perbaikan jaringan listrik',
-                'instansi' => 'PLN',
-                'jenisPekerjaan' => 'KABEL_LISTRIK',
-                'jenisLabel' => 'Kabel listrik',
-                'ruasJalan' => 'Jl. Perintis Kemerdekaan',
-                'kelurahan' => ['Daya'],
-                'tanggalMulai' => $date(-10),
-                'tanggalSelesai' => $date(5),
-                'statusIzin' => 'BERIZIN',
-                'statusPelaksanaan' => 'SEDANG_BERJALAN',
-                'progres' => 70,
-                'dampakAkses' => 'PENUTUPAN_SEBAGIAN',
-                'dampakLabel' => 'Penutupan sebagian',
-                'koridor' => [[119.5125, -5.1125], [119.5146, -5.1119]],
-                'conflictIds' => [],
-                'izinBlockedReason' => null,
-            ],
-        ];
-
-        foreach ($projects as &$project) {
-            $pic = self::PIC[$project['instansi']];
-            $project['picNama'] = $pic['nama'];
-            $project['picKontak'] = $pic['kontak'];
-            $project['catatanAdmin'] = null;
-        }
-        unset($project);
-
-        return $projects;
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function seedConflicts(CarbonImmutable $today, callable $date): array
-    {
-        return [
-            [
-                'id' => 'S1__S2',
-                'projectAId' => 'S1',
-                'projectBId' => 'S2',
-                'tipe' => 'LOKASI_JADWAL',
-                'tipeLabel' => 'Konflik lokasi & jadwal',
-                'tingkat' => 'TINGGI',
-                'status' => 'BARU',
-                'instansiA' => 'PDAM',
-                'instansiB' => 'DINAS_PU',
-                'ruasJalan' => 'Jl. Aroepala',
-                'jarakM' => 18,
-                'ringkasanWaktu' => 'Irisan 7 hari ('.$today->addDays(5)->translatedFormat('d M').' – '.$today->addDays(11)->translatedFormat('d M').')',
-                'center' => [119.4481, -5.18585],
-                'tinjauanTeknis' => null,
-            ],
-            [
-                'id' => 'S5__S6',
-                'projectAId' => 'S5',
-                'projectBId' => 'S6',
-                'tipe' => 'GALI_TUTUP_GALI',
-                'tipeLabel' => 'Potensi gali-tutup-gali',
-                'tingkat' => 'UNGU',
-                'status' => 'BARU',
-                'instansiA' => 'DINAS_PU',
-                'instansiB' => 'ISP',
-                'ruasJalan' => 'Jl. Penghibur',
-                'jarakM' => 12,
-                'ringkasanWaktu' => '40 hari pasca-pengaspalan',
-                'center' => [119.4073, -5.1449],
-                'tinjauanTeknis' => null,
-            ],
-            [
-                'id' => 'S3__S4',
-                'projectAId' => 'S3',
-                'projectBId' => 'S4',
-                'tipe' => 'JADWAL_BERDEKATAN',
-                'tipeLabel' => 'Jadwal berdekatan',
-                'tingkat' => 'SEDANG',
-                'status' => 'BARU',
-                'instansiA' => 'PLN',
-                'instansiB' => 'ISP',
-                'ruasJalan' => 'Jl. Pengayoman',
-                'jarakM' => 24,
-                'ringkasanWaktu' => 'Jeda 8 hari',
-                'center' => [119.4452, -5.1544],
-                'tinjauanTeknis' => null,
-            ],
-        ];
-    }
-
-    /**
      * @param  list<array<string, mixed>>  $projectConflicts
      */
     private function isOpposingParty(array $projectConflicts, string $instansi): bool
@@ -1175,169 +660,22 @@ class ProjectController extends Controller
 
     /**
      * @param  array<string, mixed>  $project
-     * @param  list<array<string, mixed>>  $projects
      * @param  list<array<string, mixed>>  $conflicts
      * @return array<string, mixed>
      */
-    private function buildFieldPanel(UserRole $role, array $project, array $projects, array $conflicts, CarbonImmutable $today): array
+    private function buildFieldPanel(UserRole $role, array $project, array $conflicts, FieldInsights $insights): array
     {
-        $panel = [
+        $isUtility = in_array($role, [UserRole::PDAM, UserRole::PLN], true);
+
+        return [
             'role' => $role->value,
-            'pavingWindows' => [],
-            'technicalReviews' => [],
-            'nearbyZones' => [],
-            'digOnceOpportunities' => [],
+            'pavingWindows' => $role === UserRole::DINAS_PU
+                ? array_filter([$insights->jendelaPengaspalan($project)])
+                : [],
+            'technicalReviews' => $role === UserRole::DINAS_PU ? $conflicts : [],
+            'nearbyZones' => $isUtility ? $insights->zonaSekitar($project) : [],
+            'digOnceOpportunities' => $role === UserRole::ISP ? $insights->peluangGaliBersama($project) : [],
         ];
-
-        if ($role === UserRole::DINAS_PU) {
-            $panel['technicalReviews'] = $conflicts;
-
-            if ($project['jenisPekerjaan'] === 'PENGASPALAN') {
-                $pavingEnd = CarbonImmutable::parse($project['tanggalSelesai'].' 12:00:00', 'Asia/Makassar');
-                $protectionEndsAt = $pavingEnd->addDays(90);
-                $daysElapsed = max(0, (int) round(($today->getTimestamp() - $pavingEnd->getTimestamp()) / 86_400));
-                $excavations = [];
-
-                foreach ($conflicts as $conflict) {
-                    if ($conflict['tipe'] !== 'GALI_TUTUP_GALI') {
-                        continue;
-                    }
-
-                    $otherId = $conflict['projectAId'] === $project['id']
-                        ? $conflict['projectBId']
-                        : $conflict['projectAId'];
-                    $other = collect($projects)->firstWhere('id', $otherId);
-
-                    if ($other === null) {
-                        continue;
-                    }
-
-                    $otherStart = CarbonImmutable::parse($other['tanggalMulai'].' 12:00:00', 'Asia/Makassar');
-
-                    $excavations[] = [
-                        'id' => $other['id'],
-                        'instansi' => $other['instansi'],
-                        'jenisLabel' => $other['jenisLabel'],
-                        'tanggalMulai' => $other['tanggalMulai'],
-                        'tanggalSelesai' => $other['tanggalSelesai'],
-                        'daysAfterPaving' => (int) round(($otherStart->getTimestamp() - $pavingEnd->getTimestamp()) / 86_400),
-                        'jarakM' => $conflict['jarakM'],
-                        'status' => $conflict['tipe'],
-                    ];
-                }
-
-                $panel['pavingWindows'][] = [
-                    'pavingId' => $project['id'],
-                    'pavingName' => $project['nama'],
-                    'ruasJalan' => $project['ruasJalan'],
-                    'pavingEnd' => $project['tanggalSelesai'],
-                    'protectionEndsAt' => $protectionEndsAt->format('Y-m-d'),
-                    'daysElapsed' => $daysElapsed,
-                    'excavations' => $excavations,
-                ];
-            }
-
-            return $panel;
-        }
-
-        if ($role === UserRole::PDAM || $role === UserRole::PLN) {
-            $panel['nearbyZones'] = $this->nearbyZonesForProject($project['id'], $projects, $conflicts);
-
-            return $panel;
-        }
-
-        if ($role === UserRole::ISP) {
-            $panel['digOnceOpportunities'] = $this->digOnceForProject($project, $projects, $conflicts);
-
-            return $panel;
-        }
-
-        return $panel;
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $projects
-     * @param  list<array<string, mixed>>  $conflicts
-     * @return list<array<string, mixed>>
-     */
-    private function nearbyZonesForProject(string $projectId, array $projects, array $conflicts): array
-    {
-        $zones = [];
-
-        foreach ($conflicts as $conflict) {
-            $otherId = $conflict['projectAId'] === $projectId
-                ? $conflict['projectBId']
-                : $conflict['projectAId'];
-            $other = collect($projects)->firstWhere('id', $otherId);
-
-            if ($other === null) {
-                continue;
-            }
-
-            $zones[] = [
-                'id' => $other['id'],
-                'instansi' => $other['instansi'],
-                'jenisLabel' => $other['jenisLabel'],
-                'ruasJalan' => $other['ruasJalan'],
-                'tanggalMulai' => $other['tanggalMulai'],
-                'tanggalSelesai' => $other['tanggalSelesai'],
-                'jarakM' => $conflict['jarakM'],
-                'relasi' => $conflict['tipeLabel'].' • '.$conflict['ringkasanWaktu'],
-                'severity' => $conflict['tingkat'],
-            ];
-        }
-
-        return $zones;
-    }
-
-    /**
-     * @param  array<string, mixed>  $project
-     * @param  list<array<string, mixed>>  $projects
-     * @param  list<array<string, mixed>>  $conflicts
-     * @return list<array<string, mixed>>
-     */
-    private function digOnceForProject(array $project, array $projects, array $conflicts): array
-    {
-        $opportunities = [];
-        $ownStart = CarbonImmutable::parse($project['tanggalMulai'].' 12:00:00', 'Asia/Makassar');
-
-        foreach ($conflicts as $conflict) {
-            $otherId = $conflict['projectAId'] === $project['id']
-                ? $conflict['projectBId']
-                : $conflict['projectAId'];
-            $other = collect($projects)->firstWhere('id', $otherId);
-
-            if ($other === null || $other['instansi'] === 'ISP') {
-                continue;
-            }
-
-            if (! in_array($other['jenisPekerjaan'], ['PIPA_AIR', 'KABEL_LISTRIK', 'DRAINASE'], true)) {
-                continue;
-            }
-
-            $targetEnd = CarbonImmutable::parse($other['tanggalSelesai'].' 12:00:00', 'Asia/Makassar');
-            $gapHari = (int) round(($ownStart->getTimestamp() - $targetEnd->getTimestamp()) / 86_400);
-
-            if ($gapHari < 0 || $gapHari > 30) {
-                continue;
-            }
-
-            $opportunities[] = [
-                'targetId' => $other['id'],
-                'ownProjectId' => $project['id'],
-                'instansi' => $other['instansi'],
-                'jenisLabel' => $other['jenisLabel'],
-                'ruasJalan' => $other['ruasJalan'],
-                'targetMulai' => $other['tanggalMulai'],
-                'targetSelesai' => $other['tanggalSelesai'],
-                'ownMulai' => $project['tanggalMulai'],
-                'ownSelesai' => $project['tanggalSelesai'],
-                'jarakM' => $conflict['jarakM'],
-                'gapHari' => $gapHari,
-            ];
-        }
-
-        return $opportunities;
     }
 
     private function makeQrDataUri(string $content): ?string

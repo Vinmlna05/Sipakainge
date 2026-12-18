@@ -2,7 +2,10 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Database\Seeders\ProjectSeeder;
 use Illuminate\Support\Facades\Http;
+
+beforeEach(fn () => $this->seed(ProjectSeeder::class));
 
 test('instansi tidak bisa membuat ulang rekomendasi untuk konflik pihak lain', function () {
     Http::fake();

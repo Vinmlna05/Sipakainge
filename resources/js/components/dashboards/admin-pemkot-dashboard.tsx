@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import {
     AlertOctagon,
     AlertTriangle,
@@ -21,7 +21,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { useSessionState } from '@/hooks/use-session-state';
+import { izin as simpanIzin } from '@/routes/proyek';
 import type {
     DashboardProps,
     ProjectItem,
@@ -112,32 +112,20 @@ export default function AdminPemkotDashboard({
     today,
     roleLabel,
     metrics,
-    projects: initialProjects,
+    projects,
     conflicts,
     warnings,
 }: DashboardProps) {
-    const [izinOverrides, setIzinOverrides] = useSessionState<
-        Record<string, IzinStatus>
-    >('sipakainge.dashboard.admin.izin', {});
     const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
-        initialProjects[0]?.id ?? null,
+        projects[0]?.id ?? null,
     );
     const [activeModalProjectId, setActiveModalProjectId] = useState<
         string | null
     >(null);
+    const [savingIzin, setSavingIzin] = useState(false);
+    const [izinError, setIzinError] = useState<string | null>(null);
     const [filterTab, setFilterTab] = useState<string>('SEMUA');
     const [searchQuery, setSearchQuery] = useState<string>('');
-
-    const projects = useMemo(
-        () =>
-            initialProjects.map((project) => {
-                const override = izinOverrides[project.id];
-                return override
-                    ? { ...project, statusIzin: override }
-                    : project;
-            }),
-        [initialProjects, izinOverrides],
-    );
 
     const filteredProjects = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
@@ -176,10 +164,29 @@ export default function AdminPemkotDashboard({
             : null;
 
     const handleChangeIzin = (project: ProjectItem, nextStatus: IzinStatus) => {
-        if (nextStatus === 'BERIZIN' && project.izinBlockedReason) {
+        if (nextStatus === 'PERLU_REVISI') {
+            // Catatan revisi wajib diisi, formulirnya ada di detail proyek.
+            router.visit(`/proyek/${project.id}#validasi-izin`);
+
             return;
         }
-        setIzinOverrides((prev) => ({ ...prev, [project.id]: nextStatus }));
+
+        setSavingIzin(true);
+        setIzinError(null);
+        router.patch(
+            simpanIzin(project.id).url,
+            { statusIzin: nextStatus },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: (page) =>
+                    setIzinError(
+                        (page.props.flash as { error?: string | null })
+                            ?.error ?? null,
+                    ),
+                onFinish: () => setSavingIzin(false),
+            },
+        );
     };
 
     return (
@@ -729,9 +736,12 @@ export default function AdminPemkotDashboard({
 
                 <Dialog
                     open={activeModalProject !== null}
-                    onOpenChange={(open) =>
-                        !open && setActiveModalProjectId(null)
-                    }
+                    onOpenChange={(open) => {
+                        if (!open) {
+                            setActiveModalProjectId(null);
+                            setIzinError(null);
+                        }
+                    }}
                 >
                     <DialogContent className="rounded-[28px] border-white/80 bg-white p-6 text-[#12261f] sm:max-w-lg">
                         {activeModalProject && (
@@ -840,7 +850,10 @@ export default function AdminPemkotDashboard({
                                                             aria-pressed={
                                                                 active
                                                             }
-                                                            disabled={blocked}
+                                                            disabled={
+                                                                blocked ||
+                                                                savingIzin
+                                                            }
                                                             onClick={() =>
                                                                 handleChangeIzin(
                                                                     activeModalProject,
@@ -866,8 +879,12 @@ export default function AdminPemkotDashboard({
                                     )}
 
                                     <div className="flex items-center justify-between border-t border-[#eef2ea] pt-3">
-                                        <span className="text-[11px] text-[#8b9b92]">
-                                            Perubahan tersimpan di sesi demo
+                                        <span
+                                            role="status"
+                                            className={`text-[11px] ${izinError ? 'font-semibold text-red-700' : 'text-[#6d7f75]'}`}
+                                        >
+                                            {izinError ??
+                                                'Perubahan langsung tersimpan'}
                                         </span>
                                         <Link
                                             href={`/proyek/${activeModalProject.id}`}

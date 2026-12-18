@@ -1,7 +1,10 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\ProjectSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(fn () => $this->seed(ProjectSeeder::class));
 
 test('tamu melihat halaman depan', function () {
     $this->get(route('home'))
@@ -31,14 +34,12 @@ test('landing mengirim semua kelurahan dan hanya pekerjaan berizin', function ()
 });
 
 test('id kelurahan landing sama dengan portal publik', function () {
-    $data = file_get_contents(public_path('sipakainge/data.js'));
-    preg_match_all("/\\['((?:[a-z]+-)+[a-z]+)'(?:, '((?:[a-z]+-)+[a-z]+)')?\\]/", (string) $data, $cocok);
-    $dipakai = array_filter([...$cocok[1], ...$cocok[2]]);
+    $dipakai = collect($this->getJson(route('publik.data'))->json())->pluck('kelurahanIds')->flatten();
 
     $this->get(route('home'))->assertInertia(function (Assert $page) use ($dipakai) {
         $id = array_column($page->toArray()['props']['kelurahan'], 'id');
 
         expect($dipakai)->not->toBeEmpty()
-            ->and(array_diff($dipakai, $id))->toBe([]);
+            ->and($dipakai->diff($id)->all())->toBe([]);
     });
 });

@@ -1,4 +1,11 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import {
+    Head,
+    Link,
+    router,
+    useForm,
+    usePage,
+    usePoll,
+} from '@inertiajs/react';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -21,6 +28,7 @@ import {
     Wrench,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { JEDA_POLLING } from '@/lib/polling';
 import type { FormEvent, ReactNode } from 'react';
 import RevealTitle from '@/components/reveal-title';
 import {
@@ -293,6 +301,24 @@ export default function RekomendasiShow({
     technicalReview,
     reviewsNotifications,
 }: RekomendasiProps) {
+    // Tanpa `recommendation` dan `perspective`: keduanya bisa memanggil Gemini.
+    usePoll(
+        JEDA_POLLING,
+        {
+            only: [
+                'conflict',
+                'coordination',
+                'reviews',
+                'permissions',
+                'applyPreview',
+                'technicalReview',
+                'reviewsNotifications',
+                'notifications',
+            ],
+        },
+        { background: 'pause' },
+    );
+
     const page = usePage<{ errors?: Record<string, string> }>();
     const pageErrors = page.props.errors ?? {};
     const [selectedOption, setSelectedOption] = useState<1 | 2>(

@@ -4,29 +4,16 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KonflikController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PublicPortalController;
+use App\Http\Controllers\ReadNotificationsController;
 use App\Http\Controllers\SuperAdminController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', LandingController::class)->name('home');
 
-Route::get('/publik', function (Request $request) {
-    if ($request->header('X-Inertia')) {
-        return Inertia::location($request->fullUrl());
-    }
-
-    return response()->file(public_path('sipakainge/index.html'), ['Content-Type' => 'text/html; charset=UTF-8']);
-})->name('publik');
-
-Route::get('/publik/proyek/{id}', function (Request $request, string $id) {
-    abort_unless(in_array($id, ['S1', 'S3', 'S5', 'S7', 'S8'], true), 404);
-    if ($request->header('X-Inertia')) {
-        return Inertia::location($request->fullUrl());
-    }
-
-    return response()->file(public_path('sipakainge/index.html'), ['Content-Type' => 'text/html; charset=UTF-8']);
-})->name('publik.proyek');
+Route::get('/publik', [PublicPortalController::class, 'index'])->name('publik');
+Route::get('/publik/data', [PublicPortalController::class, 'data'])->name('publik.data');
+Route::get('/publik/proyek/{id}', [PublicPortalController::class, 'show'])->name('publik.proyek');
 
 Route::middleware(['auth', 'verified', 'role:ADMIN_PEMKOT,DINAS_PU,PDAM,PLN,ISP'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -39,6 +26,10 @@ Route::middleware(['auth', 'verified', 'role:ADMIN_PEMKOT,DINAS_PU,PDAM,PLN,ISP'
     Route::get('proyek/{id}', [ProjectController::class, 'show'])->name('proyek.show');
     Route::get('proyek/{id}/edit', [ProjectController::class, 'edit'])->name('proyek.edit');
     Route::match(['put', 'patch'], 'proyek/{id}', [ProjectController::class, 'update'])->name('proyek.update');
+    Route::patch('proyek/{id}/izin', [ProjectController::class, 'updatePermit'])->name('proyek.izin');
+    Route::patch('proyek/{id}/pelaksanaan', [ProjectController::class, 'updateProgress'])->name('proyek.pelaksanaan');
+
+    Route::post('notifikasi/terbaca', ReadNotificationsController::class)->name('notifikasi.terbaca');
 
     Route::get('konflik', [KonflikController::class, 'index'])->name('konflik.index');
     Route::get('konflik/{konflikId}', [KonflikController::class, 'show'])->name('konflik.show');

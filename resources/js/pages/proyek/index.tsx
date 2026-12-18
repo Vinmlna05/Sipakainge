@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePoll } from '@inertiajs/react';
 import {
     AlertTriangle,
     ArrowUpRight,
@@ -25,6 +25,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { JEDA_POLLING } from '@/lib/polling';
 import type { ProjectListItem, ProjectListProps } from '@/types/sipakainge';
 
 const ALL = 'ALL';
@@ -283,6 +284,8 @@ export default function ProjectIndex({
     isAdmin,
     projects,
 }: ProjectListProps) {
+    usePoll(JEDA_POLLING, {}, { background: 'pause' });
+
     const [searchQuery, setSearchQuery] = useState('');
     const [instansiFilter, setInstansiFilter] = useState<string>(ALL);
     const [jenisFilter, setJenisFilter] = useState<string>(ALL);

@@ -37,7 +37,7 @@ export type ConflictItem = {
     center: [number, number];
     tinjauanTeknis?: {
         sikap: string;
-        catatan: string;
+        catatan: string | null;
     } | null;
 };
 
@@ -114,7 +114,6 @@ export type DashboardProps = {
     projects: ProjectItem[];
     conflicts: ConflictItem[];
     warnings: WarningItem[];
-    notifications: NotificationItem[];
     roleInsights: {
         nearbyZones: NearbyZoneItem[];
         pavingWindows: PavingWindowItem[];

@@ -21,7 +21,7 @@ final class ConflictDetector
         'LAINNYA',
     ];
 
-    private const TIPE_LABEL = [
+    public const TIPE_LABEL = [
         'LOKASI_JADWAL' => 'Konflik lokasi & jadwal',
         'GALI_TUTUP_GALI' => 'Potensi gali-tutup-gali',
         'JADWAL_BERDEKATAN' => 'Jadwal berdekatan',
@@ -183,7 +183,7 @@ final class ConflictDetector
             return null;
         }
 
-        [$first, $second] = strcmp((string) $a['id'], (string) $b['id']) <= 0
+        [$first, $second] = strnatcmp((string) $a['id'], (string) $b['id']) <= 0
             ? [$a, $b]
             : [$b, $a];
 

@@ -208,8 +208,17 @@ export default function PageLoadingSkeleton() {
             }, remaining);
         };
 
-        const removeStart = router.on('start', start);
-        const removeFinish = router.on('finish', stop);
+        // Polling berjalan di belakang layar dan tidak boleh menutupi halaman.
+        const removeStart = router.on('start', (event) => {
+            if (!event.detail.visit.async) {
+                start();
+            }
+        });
+        const removeFinish = router.on('finish', (event) => {
+            if (!event.detail.visit.async) {
+                stop();
+            }
+        });
         const removeError = router.on('error', stop);
         const removeCancel = router.on('cancel', stop);
 

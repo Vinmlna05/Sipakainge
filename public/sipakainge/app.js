@@ -5,6 +5,8 @@ import {
     fmt,
     labels,
     filterProjects,
+    loadProjects,
+    publicProjects,
 } from './data.js';
 const $ = (s, root = document) => root.querySelector(s),
     app = $('#app'),
@@ -552,7 +554,7 @@ function renderDetail() {
     const id = preview
             ? params.get('id')
             : decodeURIComponent(location.pathname.split('/').pop()),
-        p = filterProjects().find((x) => x.id === id);
+        p = publicProjects.find((x) => x.id === id);
     if (!p) {
         layout(
             `<main class="portal wrap" id="main">${empty('Pekerjaan tidak ditemukan', 'Data tidak tersedia untuk publik.', `<a class="btn primary" href="${href('portal')}">Kembali ke peta</a>`)}</main>`,
@@ -581,7 +583,14 @@ function renderDetail() {
         m.start();
     });
 }
-if (page === 'landing') renderLanding();
-else if (page === 'portal') renderPortal();
-else if (page === 'detail') renderDetail();
-else renderLanding();
+try {
+    await loadProjects();
+    if (page === 'portal') renderPortal();
+    else if (page === 'detail') renderDetail();
+    else renderLanding();
+} catch {
+    layout(
+        `<main class="portal wrap" id="main">${empty('Data belum dapat dimuat', 'Periksa koneksi internetmu, lalu coba lagi.', '<button class="btn primary" id="retry">Coba lagi</button>')}</main>`,
+    );
+    $('#retry').onclick = () => location.reload();
+}
