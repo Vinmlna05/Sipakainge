@@ -59,7 +59,7 @@ class LoginActivityRecorder
             str_contains($raw, 'Edg/') => 'Edge',
             str_contains($raw, 'Chrome/') => 'Chrome',
             str_contains($raw, 'Firefox/') => 'Firefox',
-            str_contains($raw, 'Safari/') && ! str_contains($raw, 'Chrome/') => 'Safari',
+            str_contains($raw, 'Safari/') => 'Safari',
             default => 'Browser',
         };
 

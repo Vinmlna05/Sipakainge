@@ -265,8 +265,6 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
             ? conflict.projectA
             : conflict.projectB;
     const remainingDays = diffDays(focusedProject.tanggalSelesai, simDate);
-    const focusedState =
-        focusedProject.id === conflict.projectA.id ? stateA : stateB;
 
     const renderProject = (
         project: ConflictProjectDetail,
