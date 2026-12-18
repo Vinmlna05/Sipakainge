@@ -1,0 +1,132 @@
+<?php
+
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Inertia\Testing\AssertableInertia as Assert;
+
+function projectFormPayload(array $overrides = []): array
+{
+    $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
+
+    return array_replace([
+        'nama' => 'Uji fiber optik koridor A',
+        'instansi' => 'ISP',
+        'jenisPekerjaan' => 'FIBER_OPTIK',
+        'ruasJalan' => 'Jl. Aroepala',
+        'kelurahan' => ['Gunung Sari'],
+        'picNama' => 'Fajar Pratama',
+        'picKontak' => '0812-4100-2204',
+        'tanggalMulai' => $today->addDays(8)->format('Y-m-d'),
+        'tanggalSelesai' => $today->addDays(18)->format('Y-m-d'),
+        'dampakAkses' => 'PENYEMPITAN_LAJUR',
+        'dampakKeterangan' => 'Satu lajur ditutup sementara.',
+        'koridor' => [[119.4466, -5.1857], [119.4468, -5.1858]],
+    ], $overrides);
+}
+
+test('create form renders for internal role with locked instansi', function () {
+    $isp = User::factory()->isp()->create();
+
+    $this->actingAs($isp)
+        ->get(route('proyek.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('proyek/form')
+            ->where('mode', 'create')
+            ->where('instansi', 'ISP')
+            ->where('instansiLocked', true)
+            ->where('initial.instansi', 'ISP')
+            ->where('initial.jenisPekerjaan', 'FIBER_OPTIK')
+            ->has('kelurahanGroups', 15)
+            ->has('roadSuggestions')
+        );
+});
+
+test('edit form enforces ownership and lets admin edit any project', function () {
+    $isp = User::factory()->isp()->create();
+    $admin = User::factory()->create();
+
+    $this->actingAs($isp)
+        ->get(route('proyek.edit', ['id' => 'S1']))
+        ->assertForbidden();
+
+    $this->actingAs($isp)
+        ->get(route('proyek.edit', ['id' => 'S4']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('proyek/form')
+            ->where('mode', 'edit')
+            ->where('instansiLocked', true)
+            ->where('initial.id', 'S4')
+            ->has('initial.koridor', 2)
+        );
+
+    $this->actingAs($admin)
+        ->get(route('proyek.edit', ['id' => 'S6']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('proyek/form')
+            ->where('mode', 'edit')
+            ->where('instansiLocked', false)
+            ->where('initial.id', 'S6')
+        );
+
+    $this->actingAs($isp)
+        ->put(route('proyek.update', ['id' => 'S1']), projectFormPayload())
+        ->assertForbidden();
+});
+
+test('isp stores conflicting project, gets report, then resolves by editing dates', function () {
+    $isp = User::factory()->isp()->create();
+    $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
+
+    $this->actingAs($isp)
+        ->post(route('proyek.store'), projectFormPayload())
+        ->assertRedirect(route('proyek.edit', ['id' => 'S9']))
+        ->assertSessionHas('projectConflictReport');
+
+    $this->get(route('proyek.edit', ['id' => 'S9']))
+        ->assertOk()
+        ->assertInertia(function (Assert $page) {
+            $report = $page->toArray()['props']['conflictReport'];
+
+            expect($report['mode'])->toBe('create');
+            expect($report['savedProjectId'])->toBe('S9');
+            expect($report['conflicts'])->toHaveCount(2);
+            expect(array_column($report['conflicts'], 'tipe'))->each->toBe('LOKASI_JADWAL');
+            expect($report['suggestions'])->toHaveCount(2);
+        });
+
+    $this->put(route('proyek.update', ['id' => 'S9']), projectFormPayload([
+        'tanggalMulai' => $today->addDays(35)->format('Y-m-d'),
+        'tanggalSelesai' => $today->addDays(45)->format('Y-m-d'),
+    ]))
+        ->assertRedirect(route('proyek.edit', ['id' => 'S9']))
+        ->assertSessionHas('projectConflictReport');
+
+    $this->get(route('proyek.edit', ['id' => 'S9']))
+        ->assertOk()
+        ->assertInertia(function (Assert $page) {
+            $report = $page->toArray()['props']['conflictReport'];
+
+            expect($report['mode'])->toBe('edit');
+            expect($report['conflicts'])->toHaveCount(0);
+            expect($report['resolvedConflictIds'])->toHaveCount(2);
+            expect($page->toArray()['props']['initial']['tanggalMulai'])
+                ->toBe(CarbonImmutable::now('Asia/Makassar')->startOfDay()->addDays(35)->format('Y-m-d'));
+        });
+});
+
+test('store validation rejects invalid dates and empty corridor', function () {
+    $isp = User::factory()->isp()->create();
+    $payload = projectFormPayload([
+        'tanggalSelesai' => '2020-01-01',
+        'koridor' => [],
+    ]);
+
+    $this->actingAs($isp)
+        ->from(route('proyek.create'))
+        ->post(route('proyek.store'), $payload)
+        ->assertRedirect(route('proyek.create'))
+        ->assertSessionHasErrors(['tanggalSelesai', 'koridor']);
+});

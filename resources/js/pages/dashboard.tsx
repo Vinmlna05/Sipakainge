@@ -1,27 +1,43 @@
 import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import AdminPemkotDashboard from '@/components/dashboards/admin-pemkot-dashboard';
+import DinasPuDashboard from '@/components/dashboards/dinas-pu-dashboard';
+import IspDashboard from '@/components/dashboards/isp-dashboard';
+import PdamDashboard from '@/components/dashboards/pdam-dashboard';
+import PlnDashboard from '@/components/dashboards/pln-dashboard';
 import { dashboard } from '@/routes';
+import type { DashboardProps } from '@/types/sipakainge';
 
-export default function Dashboard() {
+const PAGE_TITLES: Record<string, string> = {
+    ADMIN_PEMKOT: 'Dashboard infrastruktur kota',
+    DINAS_PU: 'Dashboard Dinas PU',
+    PDAM: 'Dashboard PDAM',
+    PLN: 'Dashboard PLN',
+    ISP: 'Dashboard ISP',
+};
+
+export default function Dashboard(props: DashboardProps) {
+    const title = PAGE_TITLES[props.role] ?? 'Dashboard infrastruktur';
+
+    const renderRoleView = () => {
+        switch (props.role) {
+            case 'DINAS_PU':
+                return <DinasPuDashboard {...props} />;
+            case 'PDAM':
+                return <PdamDashboard {...props} />;
+            case 'PLN':
+                return <PlnDashboard {...props} />;
+            case 'ISP':
+                return <IspDashboard {...props} />;
+            case 'ADMIN_PEMKOT':
+            default:
+                return <AdminPemkotDashboard {...props} />;
+        }
+    };
+
     return (
         <>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
-            </div>
+            <Head title={title} />
+            {renderRoleView()}
         </>
     );
 }
@@ -29,7 +45,7 @@ export default function Dashboard() {
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: 'Ringkasan',
             href: dashboard(),
         },
     ],

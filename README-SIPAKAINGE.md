@@ -77,6 +77,7 @@ Buka http://127.0.0.1:8000/ (landing), /publik (portal), /publik/proyek/S1 (deta
 `node scripts/test-public.mjs` menguji jumlah wilayah, status izin, batas jadwal, filter, dan perubahan geometri scroll/reduced-motion pada canvas mock. `node --check public/sipakainge/app.js` (juga map.js, scene.js, data.js, config.js) dan `php -l routes/web.php` untuk sintaks. Chromium pada lingkungan pembuatan memblokir navigasi HTTP lokal melalui kebijakan administrator, sehingga uji browser visual dan klik end-to-end belum selesai. Koneksi eksternal juga tidak tersedia; ArcGIS live dan instalasi Laravel lengkap tidak dapat diuji di sini.
 
 Rujukan teknis:
+
 - https://developers.arcgis.com/javascript/latest/references/core/views/MapView/
 - https://developers.arcgis.com/javascript/latest/references/core/views/SceneView/
 - https://developers.arcgis.com/javascript/latest/references/core/layers/TileLayer/
