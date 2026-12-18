@@ -1,48 +1,39 @@
 # SIPAKAINGE — Portal Warga | Hackathon 2026
 
-Pembaruan pada proyek Laravel asli. Fokus: landing warga dengan visual kota 3D yang merespons scroll, portal publik 2D/3D ArcGIS, dan detail pekerjaan. Dashboard/login internal bawaan tidak dikembangkan pada tahap ini.
+Revisi landing memakai satu panorama Makassar di belakang tiga bagian. ScrollTrigger mengubah arah kamera, kemiringan, dan sudut pandang. Ilustrasi petugas bergerak pada lapisan tersendiri. Navigasi Beranda, Pekerjaan, dan Koordinasi tetap terlihat sepanjang panorama. WebGL memproyeksikan gambar panorama. CSS menyediakan latar cadangan, dan preferensi kurangi gerakan menampilkan versi statis.
 
-## Cara tercepat mencoba (tanpa Composer, npm, database)
+## Menjalankan dengan Laravel
 
-Buka folder proyek di VS Code, terminal pada root (folder yang berisi `artisan`). Jalankan salah satu:
+Buka folder yang berisi `artisan`. Untuk proyek yang sudah dipasang, jalankan perintah ini di **terminal pertama**.
 
 ```bash
-php -S localhost:8080 -t public
+npm run dev
 ```
 
-atau, jika Python tersedia:
+Jalankan perintah ini di **terminal kedua**.
 
 ```bash
-python -m http.server 8080 --directory public
-```
-
-Buka **http://localhost:8080/sipakainge/index.html**. Ini mode preview statis; navigasi publik menggunakan query string. Login petugas tidak tersedia pada preview. Gunakan koneksi internet untuk ArcGIS. Jangan klik index.html langsung melalui file:// karena modul JavaScript membutuhkan HTTP.
-
-## Menjalankan dalam proyek Laravel
-
-Gunakan PHP, Composer dan Node.js sesuai versi yang didukung oleh starter kit asli (lihat composer.json/package.json). Jika proyek sudah disiapkan, cukup salin folder `public/sipakainge/`, `routes/web.php` (gabungkan jika ada perubahan lain), serta dokumentasi/tes. Tidak ada paket npm tambahan.
-
-Jika instalasi baru:
-
-```bash
-composer install
-```
-
-Salin `.env.example` ke `.env` (PowerShell: `Copy-Item .env.example .env`; Linux/macOS: `cp .env.example .env`). Buat `database/database.sqlite` bila belum ada (PowerShell: `New-Item database/database.sqlite -ItemType File`; Linux/macOS: `touch database/database.sqlite`). Kemudian:
-
-```bash
-php artisan key:generate
-php artisan migrate
-npm install
-npm run build
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000/ (landing), /publik (portal), /publik/proyek/S1 (detail). Jika autentikasi aktif, / mengarahkan ke dashboard bawaan. Portal publik tetap dapat diakses tanpa login. Untuk deployment, document root server harus menunjuk ke `public/`. Rute dan aset memakai path absolut sehingga aplikasi ditujukan untuk root domain/subdomain, bukan subfolder.
+Buka [http://localhost:8000/](http://localhost:8000/). Gunakan jendela InPrivate atau keluar dari akun bila sesi Laravel sedang masuk. Rute beranda mengarahkan pengguna yang masuk ke dashboard.
+
+### Instalasi pertama setelah ekstrak ZIP
+
+Gunakan PHP, Composer, dan Node.js sesuai dependensi proyek. Jalankan `composer install` dan `npm ci`. Di Windows PowerShell, buat konfigurasi dan basis data SQLite dengan perintah berikut.
+
+```powershell
+Copy-Item .env.example .env
+New-Item database/database.sqlite -ItemType File
+php artisan key:generate
+php artisan migrate
+```
+
+Jika `.env` dan file SQLite sudah ada, gunakan file yang tersedia. Setelah itu jalankan kedua terminal di atas. Portal peta berada di `/publik`, dan contoh detail proyek berada di `/publik/proyek/S1`. Aset publik dimuat dari folder `public/`.
 
 ## Alur demo yang disarankan
 
-1. Buka beranda, gulir perlahan untuk melihat perubahan sudut kota 3D.
+1. Buka beranda dan gulir melalui Beranda, Pekerjaan, dan Koordinasi sambil memperhatikan perubahan sudut kamera. Gunakan **Pilih kelurahan** untuk langsung membuka pencarian.
 2. Pilih **Gunung Sari** atau **Karunrung** (Rappocini). Muncul peremajaan pipa air PDAM, 35%, dengan estimasi dan penyempitan lajur.
 3. Klik **Lihat di peta**. Filter wilayah terbawa. Peta 2D adalah default; pilih 3D untuk SceneView, klik koridor/penanda atau nama pekerjaan.
 4. Coba cari Aroepala; buka detail; bagikan tautan; pindah ke tab Proyek/Info.
@@ -59,8 +50,9 @@ Buka http://127.0.0.1:8000/ (landing), /publik (portal), /publik/proyek/S1 (deta
 ## Aset dan keputusan desain
 
 - Warna primer gradien `#ccdc41` → `#1bab65`; warna teks hijau gelap untuk kontras. Warna proyek mengikuti PRD (oranye berjalan, biru direncanakan, hijau selesai) — bukan warna konflik internal pada slide 7.
-- Logo SVG dan model kota low-poly orisinal dibuat melalui kode. Animasi memakai proyeksi geometri 3D ke Canvas (bukan Three.js/GSAP); perubahan sudut dipicu scroll, tanpa scroll hijacking, dengan reduced-motion. Tidak ada unduhan model atau gambar luar, tidak perlu Blender. Ini sengaja menghindari ketergantungan tambahan pada prototipe.
-- Portal publik terisolasi dari Inertia untuk menjaga preview ringan dan agar tidak memerlukan npm build; login/dashboard React tetap memakai stack awal. `resources/js/pages/welcome.tsx` bawaan tidak dipakai oleh rute `/` baru.
+- Aset visual berada di `public/sipakainge/images/`. ImageGen membuat panorama equirectangular pesisir Makassar (`makassar-panorama.webp`), ilustrasi transparan dua petugas survei infrastruktur (`petugas-lapangan.webp`), dan ilustrasi zona perbaikan jalan dengan ekskavator (`roadworks.webp`).
+- Font Manrope dan Barlow Condensed tersedia di `public/sipakainge/fonts/` beserta lisensinya. GSAP ScrollTrigger berada di `public/sipakainge/vendor/`. `panorama.js` memproyeksikan ilustrasi ke layar, dan `landing-motion.js` menghubungkan pose kamera dan parallax petugas ke posisi gulir.
+- Laravel menyajikan halaman warga sebagai modul HTML dan JavaScript dari direktori publik. Login dan dashboard menggunakan Inertia, React, dan Vite. `resources/js/pages/welcome.tsx` bawaan tidak dipakai oleh rute `/` baru.
 - Picker berupa dialog pencarian dengan dukungan keyboard, URL dan penyimpanan pilihan terakhir di landing. Geolokasi belum diaktifkan karena centroid resmi per kelurahan belum tersedia. Filter wilayah kosong pada peta tidak memusat ke centroid yang belum tersedia.
 - Peta publik memakai daftar + koridor + progres + dampak sesuai slide 7. Peta ditempatkan di `/publik`, bukan landing, mengikuti PRD. Tautan Lontara+ menampilkan status konsep, belum mengarah ke layanan produksi.
 
@@ -74,13 +66,15 @@ Buka http://127.0.0.1:8000/ (landing), /publik (portal), /publik/proyek/S1 (deta
 
 ## Pengujian
 
-`node scripts/test-public.mjs` menguji jumlah wilayah, status izin, batas jadwal, filter, dan perubahan geometri scroll/reduced-motion pada canvas mock. `node --check public/sipakainge/app.js` (juga map.js, scene.js, data.js, config.js) dan `php -l routes/web.php` untuk sintaks. Chromium pada lingkungan pembuatan memblokir navigasi HTTP lokal melalui kebijakan administrator, sehingga uji browser visual dan klik end-to-end belum selesai. Koneksi eksternal juga tidak tersedia; ArcGIS live dan instalasi Laravel lengkap tidak dapat diuji di sini.
+`node scripts/test-public.mjs` menguji jumlah wilayah, status izin, batas jadwal, filter, dan hasil kosong. Pengujian browser menggunakan rute Laravel melalui `php artisan serve` dengan `npm run dev` aktif. Chromium mencakup viewport desktop pendek, desktop lebar, dan HP. Peta menggunakan skema cadangan dalam pengujian.
 
-Rujukan teknis:
+Rujukan teknis
+
+- https://gsap.com/docs/v3/Plugins/ScrollTrigger/
 - https://developers.arcgis.com/javascript/latest/references/core/views/MapView/
 - https://developers.arcgis.com/javascript/latest/references/core/views/SceneView/
 - https://developers.arcgis.com/javascript/latest/references/core/layers/TileLayer/
 
 ## Aset tambahan yang berguna (opsional)
 
-Logo resmi SIPAKAINGE, file GLB model kota/alat berat yang punya izin pakai, WebScene publik ArcGIS kota Makassar (ID item), dataset resmi batas wilayah dan koridor proyek. File-file ini belum diperlukan untuk menjalankan preview statis.
+Logo resmi SIPAKAINGE, file GLB model kota/alat berat yang punya izin pakai, WebScene publik ArcGIS kota Makassar (ID item), dataset resmi batas wilayah dan koridor proyek. Aset ZIP sudah cukup untuk menjalankan demo lokal.

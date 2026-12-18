@@ -1,5 +1,4 @@
 import {kelurahan,getKel,normalize,fmt,labels,filterProjects} from './data.js';
-import {mountCity} from './scene.js';
 const $=(s,root=document)=>root.querySelector(s), app=$('#app'), params=new URLSearchParams(location.search), preview=location.pathname.startsWith('/sipakainge/');
 const paths={landing:preview?'/sipakainge/index.html':'/',portal:preview?'/sipakainge/index.html':'/publik',detail:preview?'/sipakainge/index.html':'/publik/proyek/'};
 const href=(page,options={})=>{const q=new URLSearchParams();if(preview&&page!=='landing')q.set('page',page);for(const [k,v] of Object.entries(options))if(v&&!(page==='detail'&&k==='id'&&!preview))q.set(k,v);return paths[page]+(page==='detail'&&!preview?encodeURIComponent(options.id):'')+(q.size?'?'+q:'');};
@@ -10,8 +9,8 @@ const icons={pin:'<path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><cir
 const icon=(n,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n]||icons.info}</svg>`;
 let selected='';if(params.has('kel'))selected=getKel(params.get('kel'))?.id||'';else if(page==='landing'){try{selected=getKel(localStorage.getItem('sipakainge.kel'))?.id||'';}catch{}}
 const brand=()=>`<a class="brand" href="${href('landing')}"><img src="/sipakainge/logo.svg" alt=""><span><b>SIPAKAINGE</b><small>PORTAL WARGA MAKASSAR</small></span></a>`;
-const header=()=>`<header class="top"><div class="wrap top-inner">${brand()}<div class="top-right">${page==='landing'?'<button class="btn ghost quick-kel" data-picker hidden></button>':''}<span class="demo">Data simulasi</span></div></div></header>`;
-const footer=()=>`<footer class="footer"><div class="wrap"><div class="footer-main">${brand()}<div class="footer-links"><a href="${href('portal',{tab:'peta'})}">Peta pekerjaan</a><a href="${href('portal',{tab:'info'})}">Tentang layanan</a><a href="/login" ${preview?'data-preview-login':''}>Petugas instansi</a></div></div><div class="footer-bottom"><span>Makassar Hackathon 2026 · Lontara+ × DevFest</span><span>Data simulasi bukan informasi aktual · Konsep integrasi Lontara+</span></div></div></footer>`;
+const header=()=>`<header class="top"><div class="wrap top-inner">${brand()}<div class="top-right"><span class="demo">Data simulasi</span></div></div></header>`;
+const footer=()=>`<footer class="footer"><div class="wrap"><div class="footer-main">${brand()}<div class="footer-links"><a href="${href('portal',{tab:'peta'})}">Peta pekerjaan</a><a href="${href('portal',{tab:'info'})}">Tentang layanan</a><a href="/login" ${preview?'data-preview-login':''}>Petugas instansi</a>${page==='landing'?'<button type="button" class="edition-footer-link" data-lontara>Lapor lewat Lontara+</button>':''}</div></div><div class="footer-bottom"><span>Makassar Hackathon 2026 · Lontara+ × DevFest</span><span>Data simulasi bukan informasi aktual · Konsep integrasi Lontara+</span></div></div></footer>`;
 const picker=()=>`<button type="button" class="picker-btn" data-picker aria-haspopup="dialog"><span class="pin">${icon('pin',20)}</span><span class="picker-text"><strong data-kel-name> ${selected?esc(getKel(selected).nama):page==='landing'?'Ketik nama kelurahan…':'Semua kelurahan'}</strong><small data-kel-sub>${selected?'Kec. '+esc(getKel(selected).kecamatan):'Pilih dari 153 kelurahan di Makassar'}</small></span><span class="end-icon">${icon('chev')}</span></button>`;
 const dialog=()=>`<dialog class="dialog" id="kel-dialog" aria-labelledby="kel-title"><div class="dialog-head"><h2 id="kel-title">Pilih kelurahan</h2><button class="icon-btn" data-close aria-label="Tutup">${icon('close')}</button></div><label class="search-box">${icon('search')}<input id="kel-search" type="search" placeholder="Cari nama kelurahan atau kecamatan…" aria-label="Cari kelurahan" autocomplete="off"></label><div id="kel-count" class="dialog-count" aria-live="polite"></div><div id="kel-options" class="option-list"></div></dialog>`;
 const badge=p=>`<span class="status" style="--status:${labels[p.statusPelaksanaan].color}"><i></i>${labels[p.statusPelaksanaan].text}</span>`;
@@ -20,13 +19,124 @@ const card=(p,map=false)=>`<article class="project ${map&&chosen===p.id?'selecte
 const empty=(title,desc,action='')=>`<div class="empty"><span class="empty-icon">${icon('map',25)}</span><h3>${title}</h3><p>${desc}</p>${action}</div>`;
 const lontara=()=>`<button class="btn secondary" data-lontara>${icon('link',16)} Lapor masalah di Lontara+</button>`;
 function toast(text){$('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=text;document.body.append(el);setTimeout(()=>el.remove(),4200);}
-function layout(content){app.innerHTML=header()+content+footer()+dialog();document.addEventListener('click',e=>{const b=e.target.closest('[data-picker]');if(b)openPicker(b);if(e.target.closest('[data-close]'))$('#kel-dialog').close();if(e.target.closest('[data-lontara]'))toast('Konsep integrasi — belum terhubung ke Lontara+ produksi.');if(e.target.closest('[data-preview-login]')){e.preventDefault();toast('Jalankan Laravel untuk mengakses portal petugas.');}});const search=$('#kel-search');search.addEventListener('input',renderOptions);search.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();$('#kel-options button')?.focus();}});$('#kel-options').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const opts=[...$('#kel-options').querySelectorAll('button')],i=opts.indexOf(document.activeElement);if(i===0&&e.key==='ArrowUp')search.focus();else opts[Math.max(0,Math.min(opts.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}});$('#kel-dialog').addEventListener('click',e=>{if(e.target===$('#kel-dialog'))$('#kel-dialog').close();});}
+function layout(content, standardHeader = true){app.innerHTML=(standardHeader ? header() : '')+content+footer()+dialog();document.addEventListener('click',e=>{const b=e.target.closest('[data-picker]');if(b)openPicker(b);if(e.target.closest('[data-close]'))$('#kel-dialog').close();if(e.target.closest('[data-lontara]'))toast('Konsep integrasi — belum terhubung ke Lontara+ produksi.');if(e.target.closest('[data-preview-login]')){e.preventDefault();toast('Jalankan Laravel untuk mengakses portal petugas.');}});const search=$('#kel-search');search.addEventListener('input',renderOptions);search.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();$('#kel-options button')?.focus();}});$('#kel-options').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const opts=[...$('#kel-options').querySelectorAll('button')],i=opts.indexOf(document.activeElement);if(i===0&&e.key==='ArrowUp')search.focus();else opts[Math.max(0,Math.min(opts.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}});$('#kel-dialog').addEventListener('click',e=>{if(e.target===$('#kel-dialog'))$('#kel-dialog').close();});}
 function openPicker(){const d=$('#kel-dialog');$('#kel-search').value='';renderOptions();if(!d.open)d.showModal();$('#kel-search').focus();}
 function renderOptions(){const q=normalize($('#kel-search').value);const list=kelurahan.filter(k=>!q||normalize(k.nama).includes(q)||normalize(k.kecamatan).includes(q)).sort((a,b)=>Number(normalize(b.nama).startsWith(q))-Number(normalize(a.nama).startsWith(q))||a.nama.localeCompare(b.nama,'id'));$('#kel-count').textContent=list.length+' kelurahan ditemukan';$('#kel-options').innerHTML=(page!=='landing'?`<button data-kel=""><span><b>Semua kelurahan</b><small>Seluruh Makassar</small></span>${!selected?icon('check'):''}</button>`:'')+list.map(k=>`<button data-kel="${k.id}" class="${selected===k.id?'active':''}"><span><b>${esc(k.nama)}</b><small>Kec. ${esc(k.kecamatan)}</small></span>${selected===k.id?icon('check'):icon('arrow',15)}</button>`).join('')+(!list.length?'<p style="padding:12px;color:#566b61">Tidak ada kelurahan yang cocok.</p>':'');$('#kel-options').querySelectorAll('[data-kel]').forEach(b=>b.onclick=()=>{choose(b.dataset.kel);$('#kel-dialog').close();});}
-function choose(id){selected=id;const u=new URL(location.href);if(id)u.searchParams.set('kel',id);else if(page==='portal')u.searchParams.delete('kel');else u.searchParams.set('kel','');history.replaceState(null,'',u);if(page==='landing'){try{localStorage.setItem('sipakainge.kel',id);}catch{}renderLandingResults();updatePicker();requestAnimationFrame(()=>$('#results').scrollIntoView({behavior:motion()?'instant':'smooth'}));}else if(page==='portal'){chosen='';updatePicker();updatePortal();updateTabs();} }
-function updatePicker(){const k=getKel(selected);document.querySelectorAll('[data-kel-name]').forEach(el=>el.textContent=k?k.nama:page==='landing'?'Ketik nama kelurahan…':'Semua kelurahan');document.querySelectorAll('[data-kel-sub]').forEach(el=>el.textContent=k?'Kec. '+k.kecamatan:'Pilih dari 153 kelurahan di Makassar');const quick=$('.quick-kel');if(quick){quick.hidden=!k;quick.textContent=k?'Kel. '+k.nama+' ▾':'';}}
-function renderLanding(){layout(`<main id="main"><section class="hero"><div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow">Kota terhubung · Warga terinformasi</div><h1>Cek pekerjaan jalan <em>di kelurahanmu.</em></h1><p>Pilih kelurahan untuk mengetahui galian dan perbaikan jalan yang sedang dikerjakan, siapa pelaksananya, dan kapan selesai.</p><div class="picker-shell"><span class="picker-label">Cari pekerjaan di sekitar kamu</span>${picker()}<div class="under-picker">${icon('shield',14)} Tanpa login · Data simulasi bukan informasi aktual</div></div><a class="hero-link" href="${href('portal',{tab:'peta'})}">${icon('map',16)} Jelajahi peta Makassar ${icon('arrow',15)}</a></div><div class="visual" aria-hidden="true"><div class="visual-ring"></div><canvas id="city"></canvas><div class="visual-label"><i></i> Visualisasi kota · 3D</div><div class="visual-caption"><span>${icon('box',16)}</span> Ilustrasi infrastruktur perkotaan</div></div></div><div class="scroll-note">${icon('down',16)} Gulir untuk mengetahui lebih lanjut</div></section><section class="section results" id="results"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Info pekerjaan jalan</div><h2 id="results-title">Sedang dikerjakan</h2><p id="results-desc" aria-live="polite">Pilih kelurahan di atas untuk melihat pekerjaan jalan di sekitarmu.</p></div><a id="result-map" class="btn secondary" href="${href('portal',{tab:'peta',kel:selected})}">${icon('map',17)} Lihat di peta</a></div><div id="result-content"></div></div></section><section class="section about" id="about"><div class="wrap"><div class="eyebrow">Kenali SIPAKAINGE</div><h2>Apa itu SIPAKAINGE?</h2><p class="intro">Saling mengingatkan, untuk jalan yang lebih baik.</p><div class="about-grid"><article class="about-item reveal"><div class="about-icon">${icon('people',23)}</div><h3>Saling mengingatkan</h3><p>Pemkot dan penyedia utilitas saling mengingatkan agar rencana galian tidak bertabrakan dan jalan tidak dibongkar berulang.</p></article><article class="about-item reveal"><div class="about-icon">${icon('map',23)}</div><h3>Informasi untuk warga</h3><p>Lihat lokasi pekerjaan, pelaksana, progres, dan perkiraan selesai tanpa perlu membuat akun.</p></article><article class="about-item reveal"><div class="about-icon">${icon('shield',23)}</div><h3>Hanya yang berizin</h3><p>Hanya pekerjaan berizin ditampilkan. Progres dan estimasi diperbarui oleh pelaksana; estimasi bisa berubah.</p></article></div><div class="about-note">${lontara()}<small>Konsep integrasi, belum terhubung ke Lontara+ produksi.</small></div></div></section></main>`);renderLandingResults();updatePicker();mountCity($('#city'));if(!motion()&&'IntersectionObserver'in window){const ob=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('before');ob.unobserve(e.target);}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('before');ob.observe(el);});}}
-function renderLandingResults(){const k=getKel(selected),list=filterProjects(selected),active=list.filter(p=>p.statusPelaksanaan==='Sedang berjalan'),next=list.filter(p=>p.statusPelaksanaan==='Direncanakan');$('#results-title').textContent=k?'Sedang dikerjakan di Kel. '+k.nama:'Sedang dikerjakan';$('#results-desc').textContent=k?`Kec. ${k.kecamatan} · ${active.length} sedang berjalan • ${next.length} segera dimulai · Data simulasi`:'Pilih kelurahan di atas untuk melihat pekerjaan jalan di sekitarmu.';$('#result-map').href=href('portal',{tab:'peta',kel:selected});$('#result-content').innerHTML=!k?empty('Mulai dari kelurahanmu','Pilih lokasi untuk menemukan pekerjaan yang relevan.',`<button class="btn primary" data-picker>${icon('pin',16)} Pilih kelurahan</button>`): (active.length?`<div class="project-grid">${active.map(p=>card(p)).join('')}</div>`:empty('Belum ada pekerjaan berjalan',`Tidak ada pekerjaan jalan berizin yang sedang berjalan di Kel. ${esc(k.nama)} pada data simulasi.`,`<a class="btn secondary" href="${href('portal',{tab:'peta'})}">Lihat seluruh Makassar ${icon('arrow',16)}</a>`))+(next.length?`<details class="upcoming"><summary>${next.length} pekerjaan segera dimulai</summary><div class="project-grid">${next.map(p=>card(p)).join('')}</div></details>`:'');}
+function choose(id){selected=id;const u=new URL(location.href);if(id)u.searchParams.set('kel',id);else if(page==='portal')u.searchParams.delete('kel');else u.searchParams.set('kel','');if(page==='landing')u.hash='results';history.replaceState(null,'',u);if(page==='landing'){try{localStorage.setItem('sipakainge.kel',id);}catch{}renderLandingResults();updatePicker();requestAnimationFrame(()=>{
+    $('#results-title').focus({preventScroll:true});
+    $('#results').scrollIntoView({behavior:motion()?'instant':'smooth'});
+});}else if(page==='portal'){chosen='';updatePicker();updatePortal();updateTabs();} }
+function updatePicker(){const k=getKel(selected);document.querySelectorAll('[data-kel-name]').forEach(el=>el.textContent=k?k.nama:page==='landing'?'Ketik nama kelurahan…':'Semua kelurahan');document.querySelectorAll('[data-kel-sub]').forEach(el=>el.textContent=k?'Kec. '+k.kecamatan:'Pilih dari 153 kelurahan di Makassar');}
+function renderLanding() {
+    const map = href('portal', {tab: 'peta'});
+    layout(`
+        <main id="main" class="edition" tabindex="-1">
+            <div class="atlas">
+                <div class="atlas-backdrop" aria-hidden="true">
+                    <div class="atlas-fallback"></div>
+                    <canvas class="atlas-canvas"></canvas>
+                    <div class="atlas-vignette"></div>
+                </div>
+                <div class="atlas-hud">
+                    <header class="atlas-header atlas-wrap">
+                        ${brand()}
+                        <a class="atlas-map" href="${map}">${icon('map', 17)} Peta Makassar ${icon('arrow', 16)}</a>
+                    </header>
+                    <nav class="atlas-nav" aria-label="Bagian landing page">
+                        <a href="#beranda" aria-current="location">Beranda</a>
+                        <a href="#results">Pekerjaan</a>
+                        <a href="#cerita">Koordinasi</a>
+                    </nav>
+                </div>
+
+                <section class="atlas-panel atlas-opening" id="beranda" aria-labelledby="journey-title">
+                    <div class="atlas-wrap atlas-opening-grid">
+                        <div class="atlas-copy">
+                            <span class="atlas-label"><i></i> Portal warga Makassar</span>
+                            <h1 id="journey-title">Jalan kota,<br><em>lebih jelas.</em></h1>
+                            <p>Cek galian dan perbaikan jalan di kelurahanmu, dari lokasi sampai estimasi selesai.</p>
+                            <button class="atlas-action" type="button" data-picker aria-haspopup="dialog">
+                                ${icon('pin', 19)} Pilih kelurahan ${icon('arrow', 19)}
+                            </button>
+                        </div>
+                        <div class="atlas-foreground" aria-hidden="true">
+                            <img src="/sipakainge/images/petugas-lapangan.webp" alt="" width="701" height="1080" fetchpriority="high">
+                        </div>
+                        <a class="atlas-continue" href="#results">Jelajahi pekerjaan ${icon('down', 18)}</a>
+                        <span class="atlas-disclaimer">Ilustrasi Makassar · Data simulasi</span>
+                    </div>
+                </section>
+
+                <section class="atlas-panel atlas-results" id="results" aria-labelledby="results-title">
+                    <div class="atlas-wrap atlas-results-grid">
+                        <div class="atlas-panel-heading">
+                            <span class="atlas-label"><i></i> Pekerjaan berizin · Data simulasi</span>
+                            <h2 id="results-title" tabindex="-1">Pekerjaan jalan di dekatmu.</h2>
+                            <p id="results-desc" aria-live="polite"></p>
+                        </div>
+                        <div class="atlas-sheet">
+                            <div class="atlas-search">
+                                <span class="atlas-label">Cari menurut kelurahan</span>
+                                ${picker()}
+                                <a id="result-map" href="${href('portal', {tab: 'peta', kel: selected})}">${icon('map', 17)} Lihat di peta ${icon('arrow', 16)}</a>
+                            </div>
+                            <div id="result-content"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="atlas-panel atlas-story" id="cerita" aria-labelledby="story-title">
+                    <div class="atlas-wrap atlas-story-grid">
+                        <figure class="atlas-story-picture">
+                            <img src="/sipakainge/images/roadworks.webp" width="1440" height="960" loading="lazy" decoding="async" alt="Ilustrasi ekskavator dan petugas di area perbaikan jalan">
+                            <figcaption>Ilustrasi pekerjaan jalan</figcaption>
+                        </figure>
+                        <div class="atlas-story-copy">
+                            <span class="atlas-label"><i></i> Tentang Sipakainge</span>
+                            <h2 id="story-title">Saling ingatkan <em>sebelum menggali.</em></h2>
+                            <ol class="atlas-steps" role="list">
+                                <li>${icon('map', 20)} <span><strong>Catat pekerjaan.</strong> Instansi menandai ruas dan jadwal rencana.</span></li>
+                                <li>${icon('search', 20)} <span><strong>Periksa potensi bentrok.</strong> Sistem mencocokkan lokasi dan tanggal.</span></li>
+                                <li>${icon('people', 20)} <span><strong>Koordinasikan jadwal.</strong> Instansi menyepakati penyesuaian sebelum penggalian.</span></li>
+                            </ol>
+                            <a class="atlas-story-link" href="${href('portal', {tab: 'info'})}">Tentang portal warga ${icon('arrow', 17)}</a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    `, false);
+    renderLandingResults();
+    import('./landing-motion.js')
+        .then(({startLandingMotion}) => startLandingMotion())
+        .catch(() => { /* Latar statis tetap tampil bila animasi tidak dapat dimuat. */ });
+}
+function renderLandingResults() {
+    const kel = getKel(selected);
+    const list = filterProjects(selected);
+    const active = list.filter(project => project.statusPelaksanaan === 'Sedang berjalan');
+    const upcoming = list.filter(project => project.statusPelaksanaan === 'Direncanakan');
+
+    $('#results-title').textContent = kel ? 'Pekerjaan di Kel. ' + kel.nama : 'Pekerjaan jalan di dekatmu.';
+    $('#results-desc').textContent = kel
+        ? `Kec. ${kel.kecamatan} · ${active.length} sedang berjalan · ${upcoming.length} segera dimulai`
+        : 'Lihat lokasi, progres, dan perkiraan selesai pekerjaan di kelurahanmu.';
+    $('#result-map').href = href('portal', {tab: 'peta', kel: selected});
+
+    if (!kel) {
+        $('#result-content').innerHTML = '';
+        return;
+    }
+
+    const currentMarkup = active.length
+        ? `<div class="project-grid">${active.map(project => card(project)).join('')}</div>`
+        : empty('Belum ada pekerjaan berjalan', `Pada data simulasi, belum ada pekerjaan jalan berizin yang sedang berjalan di Kel. ${esc(kel.nama)}.`,
+            `<a class="btn secondary" href="${href('portal', {tab: 'peta'})}">Lihat seluruh Makassar ${icon('arrow', 16)}</a>`);
+    const nextMarkup = upcoming.length
+        ? `<details class="upcoming"><summary>${upcoming.length} pekerjaan segera dimulai</summary><div class="project-grid">${upcoming.map(project => card(project)).join('')}</div></details>`
+        : '';
+    $('#result-content').innerHTML = currentMarkup + nextMarkup;
+}
 let tab=params.get('tab')||'peta';if(!['peta','proyek','info'].includes(tab))tab='peta';let query='',filterStatus='',chosen=params.get('project')||'',mapController=null;
 const legend=()=>Object.entries(labels).map(([k,v])=>`<span class="status" style="--status:${v.color}"><i></i>${v.text}</span>`).join('');
 const mapMarkup=()=>`<div class="map-card" id="map-host"><div class="map-toolbar"><strong>Peta pekerjaan aktif</strong><div class="seg" aria-label="Mode peta"><button data-mode="2d" aria-pressed="true">2D</button><button data-mode="3d" aria-pressed="false">3D</button></div></div><div class="map-stack"><div class="map-fallback"></div><div class="map-view" aria-label="Peta interaktif ArcGIS"></div></div><div class="map-status"><span class="map-message" role="status">Memuat ArcGIS…</span><button class="retry" hidden>Coba lagi</button></div><div class="legend">${legend()}</div></div>`;
