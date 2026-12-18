@@ -24,7 +24,7 @@ function projectFormPayload(array $overrides = []): array
         'tanggalSelesai' => $today->addDays(18)->format('Y-m-d'),
         'dampakAkses' => 'PENYEMPITAN_LAJUR',
         'dampakKeterangan' => 'Satu lajur ditutup sementara.',
-        'koridor' => [[119.4466, -5.1857], [119.4468, -5.1858]],
+        'koridor' => [[119.4566, -5.17603], [119.4572, -5.1763]],
     ], $overrides);
 }
 

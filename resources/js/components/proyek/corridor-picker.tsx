@@ -1,6 +1,7 @@
 import { MapPin, Redo2, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { JalanUtama } from '@/components/dashboard/jalan-utama';
 import { useLebar } from '@/hooks/use-lebar';
 import { labelInstansi } from '@/lib/instansi';
 import {
@@ -240,39 +241,7 @@ export default function CorridorPicker({
                             opacity="0.55"
                         />
 
-                        <g
-                            stroke="#ffffff"
-                            strokeLinecap="round"
-                            opacity="0.92"
-                            fill="none"
-                        >
-                            <path
-                                d="M 74 220 C 200 172, 360 160, 650 66"
-                                strokeWidth={15 * tebalJalan}
-                            />
-                            <path
-                                d="M 96 232 C 224 194, 402 180, 654 78"
-                                stroke="#e8f0e4"
-                                strokeWidth={2 * tebalJalan}
-                                strokeDasharray="10 12"
-                            />
-                            <path
-                                d="M 96 224 L 128 356"
-                                strokeWidth={12 * tebalJalan}
-                            />
-                            <path
-                                d="M 104 270 C 210 252, 360 284, 552 332"
-                                strokeWidth={12 * tebalJalan}
-                            />
-                            <path
-                                d="M 280 154 C 302 220, 316 280, 352 366"
-                                strokeWidth={11 * tebalJalan}
-                            />
-                            <path
-                                d="M 452 126 C 470 192, 492 246, 528 352"
-                                strokeWidth={10 * tebalJalan}
-                            />
-                        </g>
+                        <JalanUtama tebal={tebalJalan} />
 
                         <text
                             x="18"

@@ -42,7 +42,7 @@ function isianProyek(array $ubah = []): array
         'tanggalSelesai' => hari(18),
         'dampakAkses' => 'PENYEMPITAN_LAJUR',
         'dampakKeterangan' => null,
-        'koridor' => [[119.4466, -5.1857], [119.4468, -5.1858]],
+        'koridor' => [[119.4566, -5.17603], [119.4572, -5.1763]],
         ...$ubah,
     ];
 }
@@ -172,7 +172,7 @@ test('mengubah jadwal di luar kesepakatan menggugurkan persetujuan', function ()
     $pu = pengguna(UserRole::DINAS_PU);
     $this->actingAs($pu)->post(route('rekomendasi.setujui', 'S1__S2'));
 
-    $isian = isianProyek(['jenisPekerjaan' => 'DRAINASE', 'koridor' => [[119.4465, -5.18565], [119.4482, -5.18595], [119.4498, -5.18615]]]);
+    $isian = isianProyek(['jenisPekerjaan' => 'DRAINASE', 'koridor' => [[119.45604, -5.17562], [119.45677, -5.176], [119.45756, -5.17635], [119.4583, -5.17668]]]);
 
     // Mengganti nama saja tidak memengaruhi kesepakatan.
     $this->actingAs($pu)->put(route('proyek.update', 'S2'), [...$isian, 'tanggalMulai' => hari(5), 'tanggalSelesai' => hari(20)]);

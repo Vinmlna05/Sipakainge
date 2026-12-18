@@ -8,7 +8,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * Delapan proyek simulasi (PRD Bagian 13). Tanggal relatif terhadap hari
- * seeder dijalankan. Proyek yang sudah ada tidak pernah ditimpa.
+ * seeder dijalankan. Koridor mengikuti garis jalan OpenStreetMap dan
+ * kelurahannya diperiksa dengan batas wilayah BIG. Proyek yang sudah ada tidak pernah ditimpa.
  */
 class ProjectSeeder extends Seeder
 {
@@ -29,14 +30,14 @@ class ProjectSeeder extends Seeder
 
         // id, instansi, jenis, nama, ruas, kelurahan, hari mulai, hari selesai, izin, pelaksanaan, progres, dampak, koridor
         $baris = [
-            [1, 'PDAM', 'PIPA_AIR', 'Peremajaan pipa air', 'Jl. Aroepala', ['Gunung Sari', 'Karunrung'], -3, 11, 'BERIZIN', 'SEDANG_BERJALAN', 35, 'PENYEMPITAN_LAJUR', [[119.4464, -5.1855], [119.4481, -5.1858], [119.4497, -5.1860]]],
-            [2, 'DINAS_PU', 'DRAINASE', 'Rehabilitasi saluran drainase', 'Jl. Aroepala', ['Gunung Sari', 'Karunrung'], 5, 20, 'DALAM_PENGAJUAN', 'DIRENCANAKAN', 0, 'PENYEMPITAN_LAJUR', [[119.4465, -5.18565], [119.4482, -5.18595], [119.4498, -5.18615]]],
-            [3, 'PLN', 'KABEL_LISTRIK', 'Penataan kabel listrik', 'Jl. Pengayoman', ['Masale'], 2, 12, 'BERIZIN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.4442, -5.1542], [119.4462, -5.1545]]],
-            [4, 'ISP', 'FIBER_OPTIK', 'Galian jaringan fiber optik', 'Jl. Pengayoman', ['Masale'], 20, 30, 'DALAM_PENGAJUAN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.4443, -5.1544], [119.4463, -5.1547]]],
-            [5, 'DINAS_PU', 'PENGASPALAN', 'Pengaspalan jalan', 'Jl. Penghibur', ['Losari'], -40, -10, 'BERIZIN', 'SELESAI', 100, 'TIDAK_ADA', [[119.4070, -5.1440], [119.4075, -5.1456]]],
-            [6, 'ISP', 'FIBER_OPTIK', 'Penarikan ducting fiber optik', 'Jl. Penghibur', ['Losari'], 30, 40, 'DALAM_PENGAJUAN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.4071, -5.1441], [119.4076, -5.1457]]],
-            [7, 'PDAM', 'PIPA_AIR', 'Pemasangan jaringan air', 'Jl. Perintis Kemerdekaan', ['Tamalanrea'], 15, 45, 'BERIZIN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.4876, -5.1286], [119.4899, -5.1283]]],
-            [8, 'PLN', 'KABEL_LISTRIK', 'Perbaikan jaringan listrik', 'Jl. Perintis Kemerdekaan', ['Daya'], -10, 5, 'BERIZIN', 'SEDANG_BERJALAN', 70, 'PENUTUPAN_SEBAGIAN', [[119.5125, -5.1125], [119.5146, -5.1119]]],
+            [1, 'PDAM', 'PIPA_AIR', 'Peremajaan pipa air', 'Jl. Aroepala', ['Gunung Sari', 'Karunrung'], -3, 11, 'BERIZIN', 'SEDANG_BERJALAN', 35, 'PENYEMPITAN_LAJUR', [[119.45595, -5.17568], [119.45682, -5.17614], [119.4582, -5.17674]]],
+            [2, 'DINAS_PU', 'DRAINASE', 'Rehabilitasi saluran drainase', 'Jl. Aroepala', ['Gunung Sari', 'Karunrung'], 5, 20, 'DALAM_PENGAJUAN', 'DIRENCANAKAN', 0, 'PENYEMPITAN_LAJUR', [[119.45604, -5.17562], [119.45677, -5.176], [119.45756, -5.17635], [119.4583, -5.17668]]],
+            [3, 'PLN', 'KABEL_LISTRIK', 'Penataan kabel listrik', 'Jl. Pengayoman', ['Masale'], 2, 12, 'BERIZIN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.44244, -5.15858], [119.44405, -5.15875]]],
+            [4, 'ISP', 'FIBER_OPTIK', 'Galian jaringan fiber optik', 'Jl. Pengayoman', ['Masale'], 20, 30, 'DALAM_PENGAJUAN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.44253, -5.1587], [119.44405, -5.15886]]],
+            [5, 'DINAS_PU', 'PENGASPALAN', 'Pengaspalan jalan', 'Jl. Penghibur', ['Losari'], -40, -10, 'BERIZIN', 'SELESAI', 100, 'TIDAK_ADA', [[119.40819, -5.14408], [119.40886, -5.14673]]],
+            [6, 'ISP', 'FIBER_OPTIK', 'Penarikan ducting fiber optik', 'Jl. Penghibur', ['Losari'], 30, 40, 'DALAM_PENGAJUAN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.40829, -5.14406], [119.40896, -5.1467]]],
+            [7, 'PDAM', 'PIPA_AIR', 'Pemasangan jaringan air', 'Jl. Perintis Kemerdekaan', ['Tamalanrea'], 15, 45, 'BERIZIN', 'DIRENCANAKAN', 0, 'TIDAK_ADA', [[119.50092, -5.12782], [119.50225, -5.12702], [119.50397, -5.12582]]],
+            [8, 'PLN', 'KABEL_LISTRIK', 'Perbaikan jaringan listrik', 'Jl. Perintis Kemerdekaan', ['Daya'], -10, 5, 'BERIZIN', 'SEDANG_BERJALAN', 70, 'PENUTUPAN_SEBAGIAN', [[119.5118, -5.11351], [119.51158, -5.11284], [119.51135, -5.1113]]],
         ];
 
         foreach ($baris as [$id, $instansi, $jenis, $nama, $ruas, $kelurahan, $mulai, $selesai, $izin, $pelaksanaan, $progres, $dampak, $koridor]) {

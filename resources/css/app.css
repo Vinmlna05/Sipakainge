@@ -346,3 +346,14 @@ html.lenis body {
 .lenis.lenis-smooth iframe {
     pointer-events: none;
 }
+
+/* Kendali MapLibre diletakkan di bawah ringkasan peta. */
+.peta-makassar .maplibregl-ctrl-top-left {
+    top: 3.25rem;
+    left: 0.375rem;
+}
+
+.peta-makassar .maplibregl-cooperative-gesture-screen {
+    font-family: inherit;
+    font-size: 0.875rem;
+}
