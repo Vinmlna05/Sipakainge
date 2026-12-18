@@ -428,11 +428,34 @@ class KonflikController extends Controller
             'generatedAt' => $generatedAt,
             'generatedLabel' => $generatedLabel,
             'badge' => $badge,
-            'data' => $core['data'] ?? null,
+            'data' => $this->tulisNamaInstansi($core['data'] ?? null),
             'validasiAlgoritma' => $core['validasiAlgoritma'] ?? null,
             'stale' => (bool) ($core['stale'] ?? false),
             'error' => $core['error'] ?? null,
         ];
+    }
+
+    /**
+     * Gemini kadang menyalin kode `DINAS_PU` ke dalam kalimat. Kolom `instansi`
+     * dibiarkan karena nilainya memang kode.
+     */
+    private function tulisNamaInstansi(mixed $data): mixed
+    {
+        if (is_string($data)) {
+            return str_replace('DINAS_PU', Instansi::label('DINAS_PU'), $data);
+        }
+
+        if (! is_array($data)) {
+            return $data;
+        }
+
+        foreach ($data as $kunci => $nilai) {
+            if ($kunci !== 'instansi') {
+                $data[$kunci] = $this->tulisNamaInstansi($nilai);
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -458,7 +481,7 @@ class KonflikController extends Controller
                 : ($source === 'demo' ? 'Pratinjau simulasi - '.$generatedLabel : 'Belum tersedia'),
             'available' => (bool) ($perspective['available'] ?? false),
             'error' => $perspective['error'] ?? null,
-            'data' => $perspective['data'] ?? null,
+            'data' => $this->tulisNamaInstansi($perspective['data'] ?? null),
         ];
     }
 

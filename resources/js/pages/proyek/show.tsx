@@ -20,6 +20,7 @@ import {
     UserRound,
     Wrench,
 } from 'lucide-react';
+import { labelInstansi } from '@/lib/instansi';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
@@ -799,7 +800,8 @@ function ConflictsPanel({ conflicts }: { conflicts: ConflictItem[] }) {
                                 </span>
                             </div>
                             <p className="mt-3 text-sm font-bold tracking-[-0.01em] text-[#12261f] group-hover:text-[#0f7a45]">
-                                {conflict.instansiA} × {conflict.instansiB}
+                                {labelInstansi(conflict.instansiA)} ×{' '}
+                                {labelInstansi(conflict.instansiB)}
                             </p>
                             <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
                                 {conflict.ruasJalan} • {conflict.ringkasanWaktu}

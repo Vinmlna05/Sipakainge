@@ -12,6 +12,8 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    private const URUTAN_TINGKAT = ['TINGGI', 'UNGU', 'SEDANG'];
+
     public function __construct(private readonly ProjectRegistry $registry) {}
 
     /**
@@ -37,7 +39,10 @@ class DashboardController extends Controller
             ? $conflicts
             : array_values(array_filter($conflicts, fn (array $c): bool => $c['instansiA'] === $instansi || $c['instansiB'] === $instansi));
 
-        $activeConflicts = array_values(array_filter($scopedConflicts, $this->isActiveConflict(...)));
+        $activeConflicts = $this->urutkanMendesak(
+            array_values(array_filter($scopedConflicts, $this->isActiveConflict(...))),
+            $projects,
+        );
 
         $conflictProjectIds = [];
         foreach ($activeConflicts as $conflict) {
@@ -84,30 +89,6 @@ class DashboardController extends Controller
         $pendingVerification = $isAdmin
             ? array_values(array_filter($projects, fn (array $p): bool => $p['statusIzin'] === 'DALAM_PENGAJUAN'))
             : [];
-
-        $warnings = [];
-        foreach ($activeConflicts as $conflict) {
-            $warnings[] = [
-                'id' => $conflict['id'],
-                'kind' => 'KONFLIK',
-                'tipe' => $conflict['tipe'],
-                'title' => $conflict['tipeLabel'],
-                'subtitle' => Instansi::label($conflict['instansiA']).' × '.Instansi::label($conflict['instansiB']).' • '.$conflict['ruasJalan'],
-                'meta' => $conflict['ringkasanWaktu'],
-                'projectId' => $conflict['projectBId'],
-            ];
-        }
-        foreach (array_slice($pendingVerification, 0, max(0, 5 - count($warnings))) as $project) {
-            $warnings[] = [
-                'id' => 'verify-'.$project['id'],
-                'kind' => 'VERIFIKASI',
-                'tipe' => 'PERLU_VERIFIKASI',
-                'title' => 'Perlu verifikasi izin',
-                'subtitle' => Instansi::label($project['instansi']).' • '.$project['ruasJalan'],
-                'meta' => $project['nama'],
-                'projectId' => $project['id'],
-            ];
-        }
 
         $insights = new FieldInsights($projects, $conflicts, $today);
         $nearbyZones = in_array($roleEnum, [UserRole::PDAM, UserRole::PLN], true)
@@ -185,14 +166,34 @@ class DashboardController extends Controller
             'isAdmin' => $isAdmin,
             'metrics' => $roleKpis,
             'projects' => $visibleProjects,
-            'conflicts' => $scopedConflicts,
-            'warnings' => array_slice($warnings, 0, 5),
+            'conflicts' => $activeConflicts,
             'roleInsights' => [
                 'nearbyZones' => $nearbyZones,
                 'pavingWindows' => $pavingWindows,
                 'digOnceOpportunities' => $digOnceOpportunities,
             ],
         ]);
+    }
+
+    /**
+     * Yang belum disepakati lebih dulu, lalu tingkatnya, lalu yang paling dekat waktunya.
+     *
+     * @param  list<array<string, mixed>>  $conflicts
+     * @param  list<array<string, mixed>>  $projects
+     * @return list<array<string, mixed>>
+     */
+    private function urutkanMendesak(array $conflicts, array $projects): array
+    {
+        $mulai = array_column($projects, 'tanggalMulai', 'id');
+        $kunci = fn (array $c): array => [
+            $c['status'] === 'DISEPAKATI' ? 1 : 0,
+            array_search($c['tingkat'], self::URUTAN_TINGKAT, true),
+            max($mulai[$c['projectAId']] ?? '', $mulai[$c['projectBId']] ?? ''),
+        ];
+
+        usort($conflicts, fn (array $a, array $b): int => $kunci($a) <=> $kunci($b));
+
+        return $conflicts;
     }
 
     /**

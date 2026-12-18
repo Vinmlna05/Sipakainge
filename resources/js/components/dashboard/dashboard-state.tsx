@@ -9,11 +9,11 @@ export function DashboardEmpty({
 }) {
     return (
         <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-[#eef3e8] text-[#6d7f75]">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-[#eef3e8] text-[#54685d]">
                 <Inbox className="size-4" />
             </span>
             <p className="text-sm font-semibold text-[#12261f]">{title}</p>
-            <p className="max-w-xs text-xs leading-relaxed text-[#6d7f75]">
+            <p className="max-w-xs text-xs leading-relaxed text-[#54685d]">
                 {description}
             </p>
         </div>

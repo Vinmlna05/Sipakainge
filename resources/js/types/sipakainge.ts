@@ -41,16 +41,6 @@ export type ConflictItem = {
     } | null;
 };
 
-export type WarningItem = {
-    id: string;
-    kind: 'KONFLIK' | 'VERIFIKASI';
-    tipe: string;
-    title: string;
-    subtitle: string;
-    meta: string;
-    projectId: string;
-};
-
 export type NotificationItem = {
     id: string;
     tipe: string;
@@ -113,7 +103,6 @@ export type DashboardProps = {
     metrics: Record<string, number>;
     projects: ProjectItem[];
     conflicts: ConflictItem[];
-    warnings: WarningItem[];
     roleInsights: {
         nearbyZones: NearbyZoneItem[];
         pavingWindows: PavingWindowItem[];

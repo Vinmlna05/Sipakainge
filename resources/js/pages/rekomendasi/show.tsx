@@ -28,6 +28,7 @@ import {
     Wrench,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { labelInstansi } from '@/lib/instansi';
 import { JEDA_POLLING } from '@/lib/polling';
 import type { FormEvent, ReactNode } from 'react';
 import RevealTitle from '@/components/reveal-title';
@@ -43,15 +44,6 @@ import type {
     CoordinationReviewItem,
     RekomendasiProps,
 } from '@/types/sipakainge';
-
-const INSTANSI_LABEL: Record<string, string> = {
-    PEMKOT: 'Pemkot',
-    ADMIN_PEMKOT: 'Admin Pemkot',
-    DINAS_PU: 'Dinas PU',
-    PDAM: 'PDAM',
-    PLN: 'PLN',
-    ISP: 'ISP',
-};
 
 const TECHNICAL_OPTIONS = [
     { value: 'MENDUKUNG', label: 'Mendukung' },
@@ -120,10 +112,6 @@ function formatTimestamp(iso: string | null): string {
         hour: '2-digit',
         minute: '2-digit',
     }).format(date);
-}
-
-function instansiLabel(code: string): string {
-    return INSTANSI_LABEL[code] ?? code;
 }
 
 function ReviewStatusBadge({ review }: { review: CoordinationReviewItem }) {
@@ -763,7 +751,7 @@ export default function RekomendasiShow({
                                                                             </span>
                                                                             <div className="min-w-0">
                                                                                 <p className="text-[11.5px] font-extrabold text-[#12261f]">
-                                                                                    {instansiLabel(
+                                                                                    {labelInstansi(
                                                                                         item.instansi,
                                                                                     )}
                                                                                 </p>
@@ -1650,7 +1638,7 @@ export default function RekomendasiShow({
                                 {applyPreview.projectNama}
                             </p>
                             <p className="mt-0.5 text-[10.5px] text-[#7d8e84]">
-                                {instansiLabel(applyPreview.instansi)}
+                                {labelInstansi(applyPreview.instansi)}
                             </p>
                             <div className="mt-3 space-y-2">
                                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-[#e5ede0]">

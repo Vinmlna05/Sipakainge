@@ -166,7 +166,7 @@
     }
 
     .dashboard-kicker {
-        @apply text-[11px] font-semibold tracking-[0.02em] text-[#6d7f75];
+        @apply text-xs font-semibold tracking-[0.02em] text-[#54685d];
     }
 }
 

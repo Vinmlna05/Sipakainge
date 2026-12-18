@@ -13,7 +13,7 @@ export default function MetricStrip({ items }: { items: MetricColumn[] }) {
                     key={item.label}
                     className="group relative overflow-hidden rounded-[22px] px-4 py-3.5 transition-colors duration-300 hover:bg-[#f3f6ec] sm:px-5 sm:py-4"
                 >
-                    <div className="flex items-center gap-2 text-[12px] font-medium text-[#6d7f75]">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#54685d]">
                         {item.dotColor && (
                             <span
                                 className="size-2 shrink-0 rounded-full"
@@ -23,13 +23,13 @@ export default function MetricStrip({ items }: { items: MetricColumn[] }) {
                                 }}
                             />
                         )}
-                        <span className="truncate">{item.label}</span>
+                        <span className="leading-snug">{item.label}</span>
                     </div>
                     <p className="mt-2 text-[32px] leading-none font-extrabold tracking-[-0.055em] text-[#12261f] tabular-nums sm:text-[38px]">
                         {item.value}
                     </p>
                     {item.hint && (
-                        <p className="mt-2 line-clamp-2 text-[11px] leading-snug text-[#7d8e84]">
+                        <p className="mt-2 line-clamp-2 text-xs leading-snug text-[#54685d]">
                             {item.hint}
                         </p>
                     )}

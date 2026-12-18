@@ -1,19 +1,18 @@
 import { Link, router } from '@inertiajs/react';
 import {
-    AlertOctagon,
     AlertTriangle,
     ArrowUpRight,
     FileCheck2,
     Lock,
     MapPin,
     Search,
-    ShieldAlert,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import CorridorMap from '@/components/dashboard/corridor-map';
 import DashboardHero from '@/components/dashboard/dashboard-hero';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
 import MetricStrip from '@/components/dashboard/metric-strip';
+import PeringatanKonflik from '@/components/dashboard/peringatan-konflik';
 import { Input } from '@/components/ui/input';
 import {
     Dialog,
@@ -22,11 +21,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { izin as simpanIzin } from '@/routes/proyek';
-import type {
-    DashboardProps,
-    ProjectItem,
-    WarningItem,
-} from '@/types/sipakainge';
+import { labelInstansi } from '@/lib/instansi';
+import type { DashboardProps, ProjectItem } from '@/types/sipakainge';
 
 type IzinStatus = NonNullable<ProjectItem['statusIzin']>;
 
@@ -50,7 +46,7 @@ const IZIN_LABEL: Record<
     DALAM_PENGAJUAN: {
         label: 'Dalam pengajuan',
         dot: '#94a3b8',
-        text: 'text-[#5f7468]',
+        text: 'text-[#54685d]',
         bg: 'bg-[#f0f3ed]',
     },
     PERLU_REVISI: {
@@ -88,33 +84,11 @@ const CONFLICT_TONE: Record<
     },
 };
 
-function warningIcon(item: WarningItem) {
-    if (item.kind === 'VERIFIKASI') {
-        return FileCheck2;
-    }
-    if (item.tipe === 'LOKASI_JADWAL') {
-        return AlertOctagon;
-    }
-    if (item.tipe === 'GALI_TUTUP_GALI') {
-        return ShieldAlert;
-    }
-    return AlertTriangle;
-}
-
-function warningColor(item: WarningItem): string {
-    if (item.kind === 'VERIFIKASI') {
-        return '#0f7a45';
-    }
-    return CONFLICT_TONE[item.tipe]?.color ?? '#e28a24';
-}
-
 export default function AdminPemkotDashboard({
     today,
-    roleLabel,
     metrics,
     projects,
     conflicts,
-    warnings,
 }: DashboardProps) {
     const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
         projects[0]?.id ?? null,
@@ -148,7 +122,7 @@ export default function AdminPemkotDashboard({
             return (
                 p.nama.toLowerCase().includes(q) ||
                 p.ruasJalan.toLowerCase().includes(q) ||
-                p.instansi.toLowerCase().includes(q)
+                labelInstansi(p.instansi).toLowerCase().includes(q)
             );
         });
     }, [projects, filterTab, searchQuery]);
@@ -191,23 +165,23 @@ export default function AdminPemkotDashboard({
 
     return (
         <div className="dashboard-canvas relative isolate flex flex-1 flex-col overflow-hidden">
-            <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-7 px-4 py-5 pb-16 sm:px-8 sm:py-7">
+            <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 px-4 py-4 pb-16 sm:px-8 sm:py-5">
+                <PeringatanKonflik conflicts={conflicts} />
+
                 <DashboardHero
                     eyebrow="Pemkot Makassar · Koordinasi lintas instansi"
                     title={
                         <>
                             Dashboard{' '}
-                            <span className="bg-gradient-to-r from-[#ccdc41] via-[#9fe05c] to-[#1bab65] bg-clip-text text-transparent">
+                            <span className="text-[#ccdc41]">
                                 infrastruktur
                             </span>
                         </>
                     }
                     subtitle="Pantau rencana lintas instansi, konflik aktif, dan antrean validasi izin dalam satu layar yang tenang."
-                    roleLabel={roleLabel}
                     today={today}
                     accent="#ccdc41"
                     variant="brand"
-                    actionLabel="Rencana proyek"
                 />
 
                 <MetricStrip
@@ -291,7 +265,7 @@ export default function AdminPemkotDashboard({
                                             >
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span
-                                                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${tone?.soft ?? 'bg-[#f0f3ed] text-[#5f7468]'}`}
+                                                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone?.soft ?? 'bg-[#f0f3ed] text-[#54685d]'}`}
                                                     >
                                                         <span
                                                             className="size-1.5 rounded-full"
@@ -306,80 +280,20 @@ export default function AdminPemkotDashboard({
                                                     <ArrowUpRight className="size-3.5 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                                 </div>
                                                 <p className="text-sm font-bold text-[#12261f]">
-                                                    {conflict.instansiA} ×{' '}
-                                                    {conflict.instansiB}
+                                                    {labelInstansi(
+                                                        conflict.instansiA,
+                                                    )}{' '}
+                                                    ×{' '}
+                                                    {labelInstansi(
+                                                        conflict.instansiB,
+                                                    )}
                                                 </p>
-                                                <p className="text-[11px] leading-relaxed text-[#6d7f75]">
+                                                <p className="text-xs leading-relaxed text-[#54685d]">
                                                     {conflict.ruasJalan} · jarak{' '}
                                                     {conflict.jarakM} m
                                                     <br />
                                                     {conflict.ringkasanWaktu}
                                                 </p>
-                                            </Link>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </section>
-
-                        <section className="min-w-0 xl:col-span-2">
-                            <div className="flex items-end justify-between gap-3 px-1">
-                                <div>
-                                    <p className="dashboard-kicker">
-                                        Perlu perhatian
-                                    </p>
-                                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
-                                        Peringatan dini
-                                    </h2>
-                                </div>
-                                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-[#6d7f75]">
-                                    {warnings.length} item
-                                </span>
-                            </div>
-
-                            {warnings.length === 0 ? (
-                                <div className="dashboard-inset mt-3">
-                                    <DashboardEmpty
-                                        title="Semua terkendali"
-                                        description="Belum ada konflik atau antrean validasi izin."
-                                    />
-                                </div>
-                            ) : (
-                                <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-2">
-                                    {warnings.map((item) => {
-                                        const Icon = warningIcon(item);
-                                        const color = warningColor(item);
-                                        return (
-                                            <Link
-                                                key={item.id}
-                                                href={
-                                                    item.kind === 'KONFLIK'
-                                                        ? `/konflik/${item.id}`
-                                                        : `/proyek/${item.projectId}`
-                                                }
-                                                className="group flex h-full items-start gap-3 rounded-[22px] border border-[#e5ebdf]/70 bg-white/80 px-3.5 py-3 transition-all duration-300 hover:border-white hover:bg-white hover:shadow-[0_18px_40px_-28px_rgba(16,45,37,0.5)]"
-                                            >
-                                                <span
-                                                    className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl"
-                                                    style={{
-                                                        backgroundColor: `${color}16`,
-                                                        color,
-                                                    }}
-                                                >
-                                                    <Icon className="size-3.5" />
-                                                </span>
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="text-xs font-bold text-[#12261f]">
-                                                        {item.title}
-                                                    </p>
-                                                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#6d7f75]">
-                                                        {item.subtitle}
-                                                    </p>
-                                                    <p className="mt-1 text-[10.5px] font-medium text-[#8b9b92]">
-                                                        {item.meta}
-                                                    </p>
-                                                </div>
-                                                <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                             </Link>
                                         );
                                     })}
@@ -405,7 +319,7 @@ export default function AdminPemkotDashboard({
                             <div className="relative">
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-[11px] font-medium text-white/55">
+                                        <p className="text-xs font-medium text-white/75">
                                             Prioritas Admin
                                         </p>
                                         <h2
@@ -424,13 +338,13 @@ export default function AdminPemkotDashboard({
                                     <p className="bg-gradient-to-r from-[#ccdc41] to-[#7bd065] bg-clip-text text-4xl leading-none font-extrabold tracking-[-0.05em] text-transparent tabular-nums">
                                         {pendingCount}
                                     </p>
-                                    <p className="pb-1 text-xs text-white/60">
+                                    <p className="pb-1 text-xs text-white/75">
                                         proyek menunggu keputusan izin
                                     </p>
                                 </div>
 
                                 {pendingProjects.length === 0 ? (
-                                    <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.05] px-3.5 py-3 text-[11.5px] leading-relaxed text-white/65">
+                                    <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.05] px-3.5 py-3 text-xs leading-relaxed text-white/75">
                                         Tidak ada pengajuan izin yang menunggu.
                                         Semua antrean sudah ditinjau.
                                     </div>
@@ -453,10 +367,10 @@ export default function AdminPemkotDashboard({
                                                                         project.nama
                                                                     }
                                                                 </p>
-                                                                <p className="mt-0.5 text-[10.5px] text-white/55">
-                                                                    {
-                                                                        project.instansi
-                                                                    }{' '}
+                                                                <p className="mt-0.5 text-[11px] text-white/75">
+                                                                    {labelInstansi(
+                                                                        project.instansi,
+                                                                    )}{' '}
                                                                     ·{' '}
                                                                     {project.id}{' '}
                                                                     ·{' '}
@@ -466,19 +380,19 @@ export default function AdminPemkotDashboard({
                                                                 </p>
                                                             </div>
                                                             {project.izinBlockedReason ? (
-                                                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-200">
+                                                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-red-200">
                                                                     <Lock className="size-2.5" />
                                                                     Terkunci
                                                                 </span>
                                                             ) : (
-                                                                <span className="inline-flex shrink-0 items-center rounded-full bg-[#ccdc41]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e7ef8f]">
+                                                                <span className="inline-flex shrink-0 items-center rounded-full bg-[#ccdc41]/15 px-2 py-0.5 text-[11px] font-semibold text-[#e7ef8f]">
                                                                     Menunggu
                                                                 </span>
                                                             )}
                                                         </div>
 
                                                         {project.izinBlockedReason && (
-                                                            <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-red-100/80">
+                                                            <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-red-100/80">
                                                                 <AlertTriangle className="mt-0.5 size-3 shrink-0" />
                                                                 {
                                                                     project.izinBlockedReason
@@ -494,14 +408,14 @@ export default function AdminPemkotDashboard({
                                                                         project.id,
                                                                     )
                                                                 }
-                                                                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-3 text-[11px] font-bold text-[#081f18] transition-all duration-300 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#12261f] focus-visible:outline-none"
+                                                                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-3 text-xs font-bold text-[#081f18] transition-all duration-300 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#12261f] focus-visible:outline-none"
                                                             >
                                                                 <FileCheck2 className="size-3.5" />
                                                                 Tinjau izin
                                                             </button>
                                                             <Link
                                                                 href={`/proyek/${project.id}`}
-                                                                className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold text-white/65 transition-colors hover:bg-white/10 hover:text-white"
+                                                                className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
                                                             >
                                                                 Detail
                                                                 <ArrowUpRight className="size-3" />
@@ -509,7 +423,7 @@ export default function AdminPemkotDashboard({
                                                             {firstConflictId && (
                                                                 <Link
                                                                     href={`/konflik/${firstConflictId}`}
-                                                                    className="text-[10.5px] font-semibold text-[#e7ef8f] hover:underline"
+                                                                    className="text-[11px] font-semibold text-[#e7ef8f] hover:underline"
                                                                 >
                                                                     Lihat
                                                                     konflik
@@ -520,7 +434,7 @@ export default function AdminPemkotDashboard({
                                                 );
                                             })}
                                         {pendingProjects.length > 4 && (
-                                            <p className="text-[10.5px] text-white/50">
+                                            <p className="text-[11px] text-white/50">
                                                 +{pendingProjects.length - 4}{' '}
                                                 pengajuan lainnya
                                             </p>
@@ -530,7 +444,7 @@ export default function AdminPemkotDashboard({
 
                                 <Link
                                     href="/proyek"
-                                    className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-white/70 transition-colors hover:text-white"
+                                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-white/70 transition-colors hover:text-white"
                                 >
                                     Buka semua rencana proyek
                                     <ArrowUpRight className="size-3.5" />
@@ -578,10 +492,10 @@ export default function AdminPemkotDashboard({
                                     key={tab.key}
                                     type="button"
                                     onClick={() => setFilterTab(tab.key)}
-                                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition-all ${
+                                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                         filterTab === tab.key
                                             ? 'bg-white text-[#12261f] shadow-sm'
-                                            : 'text-[#6d7f75] hover:text-[#12261f]'
+                                            : 'text-[#54685d] hover:text-[#12261f]'
                                     }`}
                                 >
                                     {tab.label}
@@ -590,12 +504,12 @@ export default function AdminPemkotDashboard({
                         </div>
 
                         <div className="relative w-full sm:w-64">
-                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-[#7d8e84]" />
+                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-[#54685d]" />
                             <Input
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Cari ruas atau instansi..."
-                                className="h-10 rounded-full border-transparent bg-[#f2f5ed] pl-9 text-xs text-[#12261f] placeholder:text-[#8b9b92] focus-visible:border-[#1bab65] focus-visible:bg-white focus-visible:ring-[#1bab65]/20"
+                                className="h-10 rounded-full border-transparent bg-[#f2f5ed] pl-9 text-xs text-[#12261f] placeholder:text-[#54685d] focus-visible:border-[#1bab65] focus-visible:bg-white focus-visible:ring-[#1bab65]/20"
                             />
                         </div>
                     </div>
@@ -609,7 +523,7 @@ export default function AdminPemkotDashboard({
                         <div className="mt-3 overflow-x-auto">
                             <table className="w-full min-w-[720px] text-left text-xs">
                                 <thead>
-                                    <tr className="text-[11px] font-semibold text-[#8b9b92]">
+                                    <tr className="text-xs font-semibold text-[#54685d]">
                                         <th className="py-3 pr-4 pl-3 font-medium">
                                             Proyek
                                         </th>
@@ -660,21 +574,23 @@ export default function AdminPemkotDashboard({
                                                             />
                                                         )}
                                                     </div>
-                                                    <span className="text-[11px] text-[#8b9b92]">
+                                                    <span className="text-xs text-[#54685d]">
                                                         {project.id} ·{' '}
                                                         {project.jenisLabel}
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3.5 font-semibold text-[#35483e]">
-                                                    {project.instansi}
+                                                    {labelInstansi(
+                                                        project.instansi,
+                                                    )}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-[#35483e]">
                                                     <span className="inline-flex items-center gap-1">
-                                                        <MapPin className="size-3.5 text-[#8b9b92]" />
+                                                        <MapPin className="size-3.5 text-[#54685d]" />
                                                         {project.ruasJalan}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-3.5 whitespace-nowrap text-[#6d7f75]">
+                                                <td className="px-4 py-3.5 whitespace-nowrap text-[#54685d]">
                                                     {formatShortDate(
                                                         project.tanggalMulai,
                                                     )}{' '}
@@ -686,7 +602,7 @@ export default function AdminPemkotDashboard({
                                                 <td className="px-4 py-3.5">
                                                     {izin && (
                                                         <span
-                                                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${izin.bg} ${izin.text}`}
+                                                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${izin.bg} ${izin.text}`}
                                                         >
                                                             <span
                                                                 className="size-1.5 rounded-full"
@@ -719,7 +635,7 @@ export default function AdminPemkotDashboard({
                     )}
 
                     {filteredProjects.length > visibleProjects.length && (
-                        <div className="mt-4 flex items-center justify-between border-t border-[#eef2ea] pt-3 text-[11px] text-[#8b9b92]">
+                        <div className="mt-4 flex items-center justify-between border-t border-[#eef2ea] pt-3 text-xs text-[#54685d]">
                             <span>
                                 Menampilkan {visibleProjects.length} dari{' '}
                                 {filteredProjects.length} proyek
@@ -749,7 +665,9 @@ export default function AdminPemkotDashboard({
                                 <DialogHeader>
                                     <div className="flex items-center gap-2 text-xs font-semibold text-[#0f7a45]">
                                         <span>
-                                            {activeModalProject.instansi}
+                                            {labelInstansi(
+                                                activeModalProject.instansi,
+                                            )}
                                         </span>
                                         <span className="text-[#c4d0c8]">
                                             /
@@ -764,7 +682,7 @@ export default function AdminPemkotDashboard({
                                 <div className="space-y-4 text-xs">
                                     <div className="grid grid-cols-2 gap-3 rounded-2xl bg-[#f5f7f1] p-4">
                                         <div>
-                                            <span className="text-[11px] text-[#7d8e84]">
+                                            <span className="text-xs text-[#54685d]">
                                                 Ruas jalan
                                             </span>
                                             <p className="mt-0.5 font-semibold">
@@ -772,7 +690,7 @@ export default function AdminPemkotDashboard({
                                             </p>
                                         </div>
                                         <div>
-                                            <span className="text-[11px] text-[#7d8e84]">
+                                            <span className="text-xs text-[#54685d]">
                                                 Kelurahan
                                             </span>
                                             <p className="mt-0.5 font-semibold">
@@ -782,7 +700,7 @@ export default function AdminPemkotDashboard({
                                             </p>
                                         </div>
                                         <div>
-                                            <span className="text-[11px] text-[#7d8e84]">
+                                            <span className="text-xs text-[#54685d]">
                                                 Jadwal
                                             </span>
                                             <p className="mt-0.5 font-semibold">
@@ -796,7 +714,7 @@ export default function AdminPemkotDashboard({
                                             </p>
                                         </div>
                                         <div>
-                                            <span className="text-[11px] text-[#7d8e84]">
+                                            <span className="text-xs text-[#54685d]">
                                                 Dampak akses
                                             </span>
                                             <p className="mt-0.5 font-semibold">
@@ -808,13 +726,13 @@ export default function AdminPemkotDashboard({
 
                                     {activeModalProject.statusIzin && (
                                         <div>
-                                            <p className="text-[11px] font-medium text-[#7d8e84]">
+                                            <p className="text-xs font-medium text-[#54685d]">
                                                 Status izin (simulasi — sinkron
                                                 dari sistem perizinan)
                                             </p>
 
                                             {activeModalProject.izinBlockedReason && (
-                                                <div className="mt-2 flex items-start gap-2 rounded-2xl bg-red-50 px-3.5 py-3 text-[11px] font-medium text-red-700">
+                                                <div className="mt-2 flex items-start gap-2 rounded-2xl bg-red-50 px-3.5 py-3 text-xs font-medium text-red-700">
                                                     <Lock className="mt-0.5 size-3.5 shrink-0" />
                                                     <span>
                                                         Status{' '}
@@ -881,7 +799,7 @@ export default function AdminPemkotDashboard({
                                     <div className="flex items-center justify-between border-t border-[#eef2ea] pt-3">
                                         <span
                                             role="status"
-                                            className={`text-[11px] ${izinError ? 'font-semibold text-red-700' : 'text-[#6d7f75]'}`}
+                                            className={`text-xs ${izinError ? 'font-semibold text-red-700' : 'text-[#54685d]'}`}
                                         >
                                             {izinError ??
                                                 'Perubahan langsung tersimpan'}

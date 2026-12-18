@@ -5,7 +5,10 @@ import CorridorMap from '@/components/dashboard/corridor-map';
 import DashboardHero from '@/components/dashboard/dashboard-hero';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
 import MetricStrip from '@/components/dashboard/metric-strip';
+import PeringatanKonflik from '@/components/dashboard/peringatan-konflik';
+import ProgresLapangan from '@/components/dashboard/progres-lapangan';
 import TinjauanTeknisForm from '@/components/konflik/tinjauan-teknis-form';
+import { labelInstansi } from '@/lib/instansi';
 import type { DashboardProps } from '@/types/sipakainge';
 
 function formatShortDate(iso: string): string {
@@ -17,7 +20,7 @@ function formatShortDate(iso: string): string {
 
 const IZIN_STYLE: Record<string, string> = {
     BERIZIN: 'bg-[#e8f5ec] text-[#0f7a45]',
-    DALAM_PENGAJUAN: 'bg-[#f0f3ed] text-[#5f7468]',
+    DALAM_PENGAJUAN: 'bg-[#f0f3ed] text-[#54685d]',
     PERLU_REVISI: 'bg-amber-50 text-amber-700',
 };
 
@@ -29,14 +32,13 @@ const IZIN_TEXT: Record<string, string> = {
 
 export default function DinasPuDashboard({
     today,
-    roleLabel,
     metrics,
     projects,
     conflicts,
     roleInsights,
 }: DashboardProps) {
     const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
-        'S5',
+        projects.find((p) => !p.isZoneOnly)?.id ?? null,
     );
     const [activeTableTab, setActiveTableTab] = useState<'MILIK_PU' | 'ZONA'>(
         'MILIK_PU',
@@ -47,15 +49,15 @@ export default function DinasPuDashboard({
 
     return (
         <div className="dashboard-canvas relative isolate flex flex-1 flex-col overflow-hidden">
-            <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-7 px-4 py-5 pb-16 sm:px-8 sm:py-7">
+            <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 px-4 py-4 pb-16 sm:px-8 sm:py-5">
+                <PeringatanKonflik conflicts={conflicts} />
+
                 <DashboardHero
                     eyebrow="Jalan & drainase · Dinas PU Makassar"
                     title="Kendali aset jalan & tinjauan teknis"
                     subtitle="Jaga jendela proteksi pengaspalan, beri tinjauan teknis atas konflik, dan lihat rencana ruas dalam satu pandangan."
-                    roleLabel={roleLabel}
                     today={today}
                     accent="#f4b740"
-                    actionLabel="Rencana proyek"
                 />
 
                 <MetricStrip
@@ -66,25 +68,27 @@ export default function DinasPuDashboard({
                             hint: 'Drainase & pengaspalan',
                         },
                         {
-                            label: 'Konflik melibatkan PU',
+                            label: 'Konflik aktif',
                             value: metrics.potensiKonflik ?? 0,
                             dotColor: '#dc2626',
-                            hint: 'Aroepala & Penghibur',
+                            hint: 'Melibatkan proyek Dinas PU',
                         },
                         {
-                            label: 'Potensi gali-tutup-gali',
+                            label: 'Gali-tutup-gali',
                             value: metrics.galiTutupGali ?? 0,
                             dotColor: '#7c3aed',
                             hint: 'Masa tunggu aspal 90 hari',
                         },
                         {
-                            label: 'Menunggu tinjauan PU',
+                            label: 'Perlu tinjauan',
                             value: metrics.menungguTinjauan ?? 0,
                             dotColor: '#e28a24',
                             hint: `${reviewedCount} sudah ditanggapi`,
                         },
                     ]}
                 />
+
+                <ProgresLapangan projects={projects} />
 
                 {roleInsights.pavingWindows.length > 0 && (
                     <section
@@ -99,12 +103,12 @@ export default function DinasPuDashboard({
                                 <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
                                     Jendela proteksi 90 hari
                                 </h2>
-                                <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#6d7f75]">
+                                <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#54685d]">
                                     Pengawasan galian baru di sekitar ruas aspal
                                     yang baru dipulihkan (≤ 50 m).
                                 </p>
                             </div>
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-[11px] font-semibold text-violet-700">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700">
                                 <ShieldAlert className="size-3.5" />
                                 Pertimbangkan menunda atau menyinkronkan
                             </span>
@@ -137,7 +141,7 @@ export default function DinasPuDashboard({
                                                 {win.pavingName} ·{' '}
                                                 {win.ruasJalan}
                                             </p>
-                                            <span className="text-[11px] text-[#6d7f75]">
+                                            <span className="text-xs text-[#54685d]">
                                                 Aspal selesai{' '}
                                                 {formatShortDate(win.pavingEnd)}{' '}
                                                 • proteksi s.d.{' '}
@@ -171,7 +175,7 @@ export default function DinasPuDashboard({
                                                 return (
                                                     <span
                                                         key={ex.id}
-                                                        title={`${ex.instansi}: H+${ex.daysAfterPaving}`}
+                                                        title={`${labelInstansi(ex.instansi)}: H+${ex.daysAfterPaving}`}
                                                         className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-violet-600 shadow-[0_4px_10px_rgba(124,58,237,0.35)]"
                                                         style={{
                                                             left: `${pos}%`,
@@ -180,7 +184,7 @@ export default function DinasPuDashboard({
                                                 );
                                             })}
                                         </div>
-                                        <div className="flex justify-between text-[10px] font-medium text-[#8b9b92]">
+                                        <div className="flex justify-between text-[11px] font-medium text-[#54685d]">
                                             <span>H+0 pengaspalan</span>
                                             <span>H+90 batas proteksi</span>
                                         </div>
@@ -207,15 +211,15 @@ export default function DinasPuDashboard({
                                                             <span className="mt-1 size-2 shrink-0 rounded-full bg-violet-600" />
                                                             <div>
                                                                 <p className="font-bold text-[#12261f]">
-                                                                    {
-                                                                        ex.instansi
-                                                                    }{' '}
+                                                                    {labelInstansi(
+                                                                        ex.instansi,
+                                                                    )}{' '}
                                                                     ·{' '}
                                                                     {
                                                                         ex.jenisLabel
                                                                     }
                                                                 </p>
-                                                                <p className="mt-0.5 text-[11px] text-[#6d7f75]">
+                                                                <p className="mt-0.5 text-xs text-[#54685d]">
                                                                     Galian{' '}
                                                                     {formatShortDate(
                                                                         ex.tanggalMulai,
@@ -230,7 +234,7 @@ export default function DinasPuDashboard({
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-violet-700">
+                                                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-violet-700">
                                                             H+
                                                             {
                                                                 ex.daysAfterPaving
@@ -272,7 +276,7 @@ export default function DinasPuDashboard({
                                     Dinas PU
                                 </h2>
                             </div>
-                            <span className="text-[11px] text-[#7d8e84]">
+                            <span className="text-xs text-[#54685d]">
                                 Khusus pemilik ruas jalan
                             </span>
                         </div>
@@ -295,14 +299,19 @@ export default function DinasPuDashboard({
                                                     className="group inline-flex items-start gap-1 text-xs font-bold text-[#12261f] hover:text-[#0f7a45]"
                                                 >
                                                     <span>
-                                                        {conflict.instansiA} ×{' '}
-                                                        {conflict.instansiB} ·{' '}
-                                                        {conflict.ruasJalan}
+                                                        {labelInstansi(
+                                                            conflict.instansiA,
+                                                        )}{' '}
+                                                        ×{' '}
+                                                        {labelInstansi(
+                                                            conflict.instansiB,
+                                                        )}{' '}
+                                                        · {conflict.ruasJalan}
                                                     </span>
                                                     <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                                 </Link>
                                                 <span
-                                                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                                                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                                         conflict.tipe ===
                                                         'LOKASI_JADWAL'
                                                             ? 'bg-red-50 text-red-700'
@@ -315,7 +324,7 @@ export default function DinasPuDashboard({
                                                     {conflict.tipeLabel}
                                                 </span>
                                             </div>
-                                            <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                                            <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                                                 Jarak {conflict.jarakM} m •{' '}
                                                 {conflict.ringkasanWaktu}
                                             </p>
@@ -326,7 +335,7 @@ export default function DinasPuDashboard({
 
                                             <Link
                                                 href={`/rekomendasi/${conflict.id}`}
-                                                className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0f7a45] hover:underline"
+                                                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
                                             >
                                                 Lihat rekomendasi penanganan
                                                 <ArrowUpRight className="size-3" />
@@ -365,10 +374,10 @@ export default function DinasPuDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('MILIK_PU')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                 activeTableTab === 'MILIK_PU'
                                     ? 'bg-white text-[#12261f] shadow-sm'
-                                    : 'text-[#6d7f75] hover:text-[#12261f]'
+                                    : 'text-[#54685d] hover:text-[#12261f]'
                             }`}
                         >
                             Proyek Dinas PU ({ownProjects.length})
@@ -376,10 +385,10 @@ export default function DinasPuDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('ZONA')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                 activeTableTab === 'ZONA'
                                     ? 'bg-white text-[#12261f] shadow-sm'
-                                    : 'text-[#6d7f75] hover:text-[#12261f]'
+                                    : 'text-[#54685d] hover:text-[#12261f]'
                             }`}
                         >
                             Zona terpakai utilitas lain ({occupiedZones.length})
@@ -396,7 +405,7 @@ export default function DinasPuDashboard({
                             ) : (
                                 <table className="w-full min-w-[760px] text-left text-xs">
                                     <thead>
-                                        <tr className="text-[11px] font-medium text-[#8b9b92]">
+                                        <tr className="text-xs font-medium text-[#54685d]">
                                             <th className="py-3 pr-4 pl-2 font-medium">
                                                 Proyek
                                             </th>
@@ -440,16 +449,16 @@ export default function DinasPuDashboard({
                                                         {project.nama}
                                                     </Link>
                                                 </td>
-                                                <td className="px-4 py-3.5 text-[#6d7f75]">
+                                                <td className="px-4 py-3.5 text-[#54685d]">
                                                     {project.jenisLabel}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-[#35483e]">
                                                     <span className="inline-flex items-center gap-1">
-                                                        <MapPin className="size-3.5 text-[#8b9b92]" />
+                                                        <MapPin className="size-3.5 text-[#54685d]" />
                                                         {project.ruasJalan}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-3.5 whitespace-nowrap text-[#6d7f75]">
+                                                <td className="px-4 py-3.5 whitespace-nowrap text-[#54685d]">
                                                     {formatShortDate(
                                                         project.tanggalMulai,
                                                     )}{' '}
@@ -461,7 +470,7 @@ export default function DinasPuDashboard({
                                                 <td className="px-4 py-3.5">
                                                     {project.statusIzin ? (
                                                         <span
-                                                            className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${IZIN_STYLE[project.statusIzin]}`}
+                                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${IZIN_STYLE[project.statusIzin]}`}
                                                         >
                                                             {
                                                                 IZIN_TEXT[
@@ -471,7 +480,7 @@ export default function DinasPuDashboard({
                                                             }
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[#8b9b92]">
+                                                        <span className="text-[#54685d]">
                                                             —
                                                         </span>
                                                     )}
@@ -492,7 +501,7 @@ export default function DinasPuDashboard({
                         ) : (
                             <table className="w-full min-w-[660px] text-left text-xs">
                                 <thead>
-                                    <tr className="text-[11px] font-medium text-[#8b9b92]">
+                                    <tr className="text-xs font-medium text-[#54685d]">
                                         <th className="py-3 pr-4 pl-2 font-medium">
                                             Instansi
                                         </th>
@@ -517,15 +526,15 @@ export default function DinasPuDashboard({
                                             className="cursor-pointer border-t border-[#eef2ea] transition-colors hover:bg-[#f6f8f2]"
                                         >
                                             <td className="py-3.5 pr-4 pl-2 font-bold text-[#12261f]">
-                                                {zone.instansi}
+                                                {labelInstansi(zone.instansi)}
                                             </td>
-                                            <td className="px-4 py-3.5 text-[#6d7f75]">
+                                            <td className="px-4 py-3.5 text-[#54685d]">
                                                 {zone.jenisLabel}
                                             </td>
                                             <td className="px-4 py-3.5 text-[#35483e]">
                                                 {zone.ruasJalan}
                                             </td>
-                                            <td className="py-3.5 pr-2 pl-4 text-right whitespace-nowrap text-[#6d7f75]">
+                                            <td className="py-3.5 pr-2 pl-4 text-right whitespace-nowrap text-[#54685d]">
                                                 {formatShortDate(
                                                     zone.tanggalMulai,
                                                 )}{' '}

@@ -1,6 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { labelInstansi } from '@/lib/instansi';
+import { tataLabel } from '@/lib/tata-label';
 import type { ConflictItem, ProjectItem } from '@/types/sipakainge';
 
 type Props = {
@@ -72,6 +74,15 @@ const CITY_BLOCKS: {
     { x: 574, y: 144, w: 30, h: 20, depth: 13 },
 ];
 
+const LEBAR_PETA = 720;
+
+const NAMA_JALAN = [
+    { x: 96, y: 134, teks: 'Jl. Penghibur' },
+    { x: 276, y: 192, teks: 'Jl. Pengayoman' },
+    { x: 256, y: 342, teks: 'Jl. Aroepala' },
+    { x: 472, y: 86, teks: 'Jl. Perintis Kemerdekaan' },
+];
+
 const LEGEND_ITEMS = [
     { color: '#dc2626', label: 'Bentrok jadwal' },
     { color: '#7c3aed', label: 'Gali-tutup-gali' },
@@ -93,6 +104,67 @@ export default function CorridorMap({
     const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
     const [dayOffset, setDayOffset] = useState<number>(0);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+    const wadahRef = useRef<HTMLDivElement>(null);
+    const [lebarWadah, setLebarWadah] = useState(LEBAR_PETA);
+
+    useEffect(() => {
+        const wadah = wadahRef.current;
+
+        if (!wadah) {
+            return;
+        }
+
+        const pengamat = new ResizeObserver(([entri]) =>
+            setLebarWadah(entri.contentRect.width),
+        );
+        pengamat.observe(wadah);
+
+        return () => pengamat.disconnect();
+    }, []);
+
+    // SVG mengecil bersama layar, jadi huruf diperbesar agar tetap terbaca.
+    const ringkas = lebarWadah < 520;
+    const ukuranHuruf = Math.min(
+        22,
+        Math.max(12, (12 * LEBAR_PETA) / Math.max(lebarWadah, 1)),
+    );
+    const tinggiLabel = ukuranHuruf * 1.8;
+
+    const labelProyek = (project: ProjectItem): string => {
+        if (project.isZoneOnly) {
+            return labelInstansi(project.instansi);
+        }
+
+        return ringkas
+            ? project.id
+            : `${project.id} · ${labelInstansi(project.instansi)}`;
+    };
+
+    const posisiLabel = tataLabel(
+        [...projects]
+            .sort((a, b) => Number(a.isZoneOnly) - Number(b.isZoneOnly))
+            .map((project) => ({
+                id: project.id,
+                titik: projectToSvg(
+                    project.koridor[Math.floor(project.koridor.length / 2)],
+                ),
+                w:
+                    labelProyek(project).length * ukuranHuruf * 0.58 +
+                    ukuranHuruf * 2,
+                h: tinggiLabel,
+            })),
+        // Tepi peta terpotong saat miring, dan bagian atasnya dipakai tombol 3D/2D.
+        { x: 40, y: 64, w: LEBAR_PETA - 80, h: 312 },
+        ringkas
+            ? []
+            : NAMA_JALAN.map(({ x, y, teks }) => ({
+                  x,
+                  y: y - 11,
+                  w: teks.length * 6.6,
+                  h: 14,
+              })),
+    );
 
     const simDate = useMemo(
         () => addDays(today, dayOffset),
@@ -273,7 +345,10 @@ export default function CorridorMap({
             id="peta-infrastruktur"
             className="overflow-hidden rounded-[30px] border border-white/80 bg-white shadow-[0_36px_90px_-46px_rgba(16,45,37,0.42)]"
         >
-            <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#e9f1e4] sm:aspect-auto sm:h-[420px] xl:h-[460px]">
+            <div
+                ref={wadahRef}
+                className="relative aspect-[5/4] w-full overflow-hidden bg-[#e9f1e4] sm:aspect-auto sm:h-[420px] xl:h-[460px]"
+            >
                 <div
                     className="h-full w-full transition-transform duration-700 ease-out"
                     style={{
@@ -520,15 +595,12 @@ export default function CorridorMap({
                                 !focusInstansi ||
                                 focusInstansi === 'PEMKOT' ||
                                 project.instansi === focusInstansi;
-                            const label = project.isZoneOnly
-                                ? project.instansi
-                                : `${project.id} · ${project.instansi}`;
-                            const pillWidth = label.length * 5.8 + 22;
-                            const pillX = Math.min(
-                                mid[0] + 12,
-                                704 - pillWidth,
-                            );
-                            const pillY = Math.max(24, mid[1] - 30);
+                            const label = labelProyek(project);
+                            const {
+                                x: pillX,
+                                y: pillY,
+                                w: pillWidth,
+                            } = posisiLabel[project.id];
 
                             return (
                                 <g
@@ -602,15 +674,31 @@ export default function CorridorMap({
                                             />
                                         </>
                                     )}
+                                    <line
+                                        x1={mid[0]}
+                                        y1={mid[1]}
+                                        x2={Math.min(
+                                            Math.max(mid[0], pillX + 8),
+                                            pillX + pillWidth - 8,
+                                        )}
+                                        y2={
+                                            pillY > mid[1]
+                                                ? pillY
+                                                : pillY + tinggiLabel
+                                        }
+                                        stroke={state.color}
+                                        strokeWidth="1.2"
+                                        opacity="0.7"
+                                    />
                                     <rect
                                         x={pillX}
                                         y={pillY}
                                         width={pillWidth}
-                                        height={21}
-                                        rx="10.5"
+                                        height={tinggiLabel}
+                                        rx={tinggiLabel / 2}
                                         fill="#ffffff"
                                         fillOpacity={
-                                            isSelected || isOwn ? 0.94 : 0.78
+                                            isSelected || isOwn ? 1 : 0.92
                                         }
                                         stroke={
                                             isSelected ? state.color : '#dce6d8'
@@ -618,17 +706,18 @@ export default function CorridorMap({
                                         strokeWidth={isSelected ? 1.4 : 1}
                                     />
                                     <circle
-                                        cx={pillX + 10}
-                                        cy={pillY + 10.5}
+                                        cx={pillX + ukuranHuruf * 0.85}
+                                        cy={pillY + tinggiLabel / 2}
                                         r="3"
                                         fill={state.color}
                                     />
                                     <text
-                                        x={pillX + 17}
-                                        y={pillY + 14}
-                                        fontSize="10.5"
+                                        x={pillX + ukuranHuruf * 1.4}
+                                        y={pillY + tinggiLabel / 2}
+                                        dominantBaseline="central"
+                                        fontSize={ukuranHuruf}
                                         fontWeight="700"
-                                        fill={isOwn ? '#12261f' : '#52675c'}
+                                        fill={isOwn ? '#12261f' : '#35483e'}
                                     >
                                         {label}
                                     </text>
@@ -636,29 +725,19 @@ export default function CorridorMap({
                             );
                         })}
 
-                        <g
-                            fontSize="10"
-                            fontWeight="600"
-                            fill="#4f6459"
-                            opacity="0.78"
-                        >
-                            <text x="96" y="134">
-                                Jl. Penghibur
-                            </text>
-                            <text x="276" y="192">
-                                Jl. Pengayoman
-                            </text>
-                            <text x="256" y="342">
-                                Jl. Aroepala
-                            </text>
-                            <text x="472" y="86">
-                                Jl. Perintis Kemerdekaan
-                            </text>
-                        </g>
+                        {!ringkas && (
+                            <g fontSize="12" fontWeight="600" fill="#35483e">
+                                {NAMA_JALAN.map(({ x, y, teks }) => (
+                                    <text key={teks} x={x} y={y}>
+                                        {teks}
+                                    </text>
+                                ))}
+                            </g>
+                        )}
                     </svg>
                 </div>
 
-                <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-3.5 py-1.5 text-[11px] font-semibold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md">
+                <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md">
                     <span className="relative flex size-2">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1bab65] opacity-50 motion-reduce:animate-none" />
                         <span className="relative inline-flex size-2 rounded-full bg-[#0f7a45]" />
@@ -686,10 +765,10 @@ export default function CorridorMap({
                         type="button"
                         onClick={() => setViewMode('3d')}
                         aria-pressed={viewMode === '3d'}
-                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all ${
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                             viewMode === '3d'
                                 ? 'bg-[#12261f] text-white shadow-sm'
-                                : 'text-[#5f7468] hover:text-[#12261f]'
+                                : 'text-[#54685d] hover:text-[#12261f]'
                         }`}
                     >
                         3D
@@ -698,10 +777,10 @@ export default function CorridorMap({
                         type="button"
                         onClick={() => setViewMode('2d')}
                         aria-pressed={viewMode === '2d'}
-                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all ${
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                             viewMode === '2d'
                                 ? 'bg-[#12261f] text-white shadow-sm'
-                                : 'text-[#5f7468] hover:text-[#12261f]'
+                                : 'text-[#54685d] hover:text-[#12261f]'
                         }`}
                     >
                         2D
@@ -720,11 +799,11 @@ export default function CorridorMap({
                                 />
                                 <p className="truncate text-xs font-bold text-[#12261f]">
                                     {selectedProject.isZoneOnly
-                                        ? `${selectedProject.instansi} · zona terpakai`
+                                        ? `${labelInstansi(selectedProject.instansi)} · zona terpakai`
                                         : `${selectedProject.id} · ${selectedProject.nama}`}
                                 </p>
                             </div>
-                            <p className="mt-1 truncate text-[11px] text-[#6d7f75]">
+                            <p className="mt-1 truncate text-xs text-[#54685d]">
                                 {selectedProject.ruasJalan}
                                 {remainingDays !== null &&
                                     (remainingDays >= 0
@@ -733,13 +812,13 @@ export default function CorridorMap({
                             </p>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
-                            <span className="rounded-full bg-[#f0f4ea] px-2 py-0.5 text-[10px] font-semibold text-[#42574c]">
+                            <span className="rounded-full bg-[#f0f4ea] px-2 py-0.5 text-[11px] font-semibold text-[#42574c]">
                                 {selectedState.label}
                             </span>
                             {!selectedProject.isZoneOnly && (
                                 <Link
                                     href={`/proyek/${selectedProject.id}`}
-                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0f7a45] hover:underline"
+                                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0f7a45] hover:underline"
                                 >
                                     Detail
                                     <ArrowUpRight className="size-3" />
@@ -772,7 +851,7 @@ export default function CorridorMap({
                         <p className="dashboard-kicker">Simulasi jadwal</p>
                         <p className="text-sm font-bold text-[#12261f]">
                             {formatDateId(simDate)}{' '}
-                            <span className="text-xs font-medium text-[#6d7f75]">
+                            <span className="text-xs font-medium text-[#54685d]">
                                 {dayOffset === 0
                                     ? '· hari ini'
                                     : `· ${dayOffset > 0 ? `+${dayOffset}` : dayOffset} hari`}
@@ -786,7 +865,7 @@ export default function CorridorMap({
                                 setIsPlaying(false);
                                 setDayOffset(0);
                             }}
-                            className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f0f4ea] px-3 py-1.5 text-[11px] font-semibold text-[#0f7a45] transition-colors hover:bg-[#e6eedd]"
+                            className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f0f4ea] px-3 py-1.5 text-xs font-semibold text-[#0f7a45] transition-colors hover:bg-[#e6eedd]"
                         >
                             <RotateCcw className="size-3" />
                             Kembali ke hari ini
@@ -795,7 +874,7 @@ export default function CorridorMap({
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-semibold text-[#7d8e84] tabular-nums">
+                    <span className="text-[11px] font-semibold text-[#54685d] tabular-nums">
                         H-10
                     </span>
                     <input
@@ -810,7 +889,7 @@ export default function CorridorMap({
                         aria-label="Penggeser tanggal simulasi jadwal"
                         className="dash-range h-5 w-full flex-1 cursor-pointer"
                     />
-                    <span className="text-[10px] font-semibold text-[#7d8e84] tabular-nums">
+                    <span className="text-[11px] font-semibold text-[#54685d] tabular-nums">
                         H+45
                     </span>
                 </div>
@@ -820,7 +899,7 @@ export default function CorridorMap({
                         {LEGEND_ITEMS.map((item) => (
                             <span
                                 key={item.label}
-                                className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[#6d7f75]"
+                                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#54685d]"
                             >
                                 <span
                                     className="size-1.5 rounded-full"
@@ -830,7 +909,7 @@ export default function CorridorMap({
                             </span>
                         ))}
                     </div>
-                    <p className="text-[10px] text-[#8b9b92]">
+                    <p className="text-[11px] text-[#54685d]">
                         Atribusi: BIG & OpenStreetMap (simulasi)
                     </p>
                 </div>
