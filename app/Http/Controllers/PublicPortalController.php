@@ -85,7 +85,7 @@ class PublicPortalController extends Controller
 
     private function tanggal(string $tanggal): string
     {
-        return CarbonImmutable::parse($tanggal)->settings(['locale' => 'id'])->translatedFormat('j F Y');
+        return CarbonImmutable::parse($tanggal)->translatedFormat('j F Y');
     }
 
     private function halaman(Request $request): Response

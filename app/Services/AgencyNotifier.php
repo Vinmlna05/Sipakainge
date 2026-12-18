@@ -49,7 +49,7 @@ final class AgencyNotifier
                 'id' => (string) $n->id,
                 'tipe' => $n->tipe,
                 'pesan' => $n->pesan,
-                'waktu' => $n->created_at->settings(['locale' => 'id'])->diffForHumans(),
+                'waktu' => $n->created_at->diffForHumans(),
                 'unread' => ! $n->getAttribute('terbaca'),
             ])
             ->all());
@@ -73,7 +73,7 @@ final class AgencyNotifier
                 'tipe' => $n->tipe,
                 'pesan' => $n->pesan,
                 'waktu' => $n->created_at->toIso8601String(),
-                'waktuLabel' => $n->created_at->timezone('Asia/Makassar')->settings(['locale' => 'id'])->translatedFormat('d M Y, H:i').' WITA',
+                'waktuLabel' => $n->created_at->timezone('Asia/Makassar')->translatedFormat('d M Y, H:i').' WITA',
             ])
             ->all());
     }

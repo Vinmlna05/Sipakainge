@@ -13,6 +13,15 @@ class GeminiRecommendationService
 {
     private const CACHE_PREFIX = 'sipakainge.gemini.';
 
+    /** Batas tunggu satu panggilan, dalam detik. */
+    private const BATAS_PANGGILAN = 20;
+
+    /** Dua percobaan ditambah jeda. Kunci dilepas sendiri bila prosesnya mati. */
+    private const BATAS_KUNCI = 50;
+
+    /** Setelah gagal, permintaan lain tidak mencoba lagi selama sekian detik. */
+    private const JEDA_SETELAH_GAGAL = 30;
+
     private const PERSPECTIVE_ROLES = [
         'PEMKOT' => 'Pemkot sebagai fasilitator',
         'DINAS_PU' => 'Pemilik ruas jalan',
@@ -20,6 +29,38 @@ class GeminiRecommendationService
         'PLN' => 'Jaringan kabel dan keselamatan kerja',
         'ISP' => 'Fiber optik dan peluang berbagi galian',
     ];
+
+    /**
+     * Rekomendasi yang sudah tersimpan untuk masukan ini, tanpa memanggil Gemini.
+     *
+     * @param  array<string, mixed>  $conflict
+     * @param  array<string, mixed>  $projectA
+     * @param  array<string, mixed>  $projectB
+     * @param  list<array<string, mixed>>  $projects
+     * @return array<string, mixed>|null
+     */
+    public function coreTersimpan(array $conflict, array $projectA, array $projectB, array $projects, string $today): ?array
+    {
+        $detector = new ConflictDetector;
+        $context = $this->coreContext(
+            $conflict,
+            $projectA,
+            $projectB,
+            $detector->safeDateSuggestions($projectA, $projects, $today),
+            $detector->safeDateSuggestions($projectB, $projects, $today),
+            $today,
+        );
+
+        return $this->dariCache($this->kunciInti($this->sidik($context)));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function perspectiveTersimpan(string $role, string $recommendationHash): ?array
+    {
+        return $this->dariCache($this->kunciSudutPandang($role, $recommendationHash));
+    }
 
     /**
      * @param  array<string, mixed>  $conflict
@@ -41,11 +82,11 @@ class GeminiRecommendationService
         $suggestionsB = $detector->safeDateSuggestions($projectB, $projects, $today);
 
         $context = $this->coreContext($conflict, $projectA, $projectB, $suggestionsA, $suggestionsB, $today);
-        $inputHash = hash('sha256', (string) json_encode($context));
-        $cacheKey = self::CACHE_PREFIX.'core.'.$inputHash;
-        $previous = Cache::get($cacheKey);
+        $inputHash = $this->sidik($context);
+        $cacheKey = $this->kunciInti($inputHash);
+        $previous = $this->dariCache($cacheKey);
 
-        if (! $force && is_array($previous)) {
+        if (! $force && $previous !== null) {
             return $previous;
         }
 
@@ -66,12 +107,15 @@ class GeminiRecommendationService
             return $result;
         }
 
-        try {
-            $data = $this->validateCore($this->callGemini(
-                $this->coreSystemPrompt(),
-                $context,
-            ), [$projectA['instansi'], $projectB['instansi']]);
+        $latestKey = $this->kunciTerakhir($conflict, $projectA, $projectB);
 
+        $result = $this->panggilSekali($cacheKey, $force, function () use (
+            $context, $projectA, $projectB, $projects, $suggestionsA, $suggestionsB, $generatedAt, $inputHash, $latestKey,
+        ): array {
+            $data = $this->validateCore(
+                $this->callGemini($this->coreSystemPrompt(), $context),
+                [$projectA['instansi'], $projectB['instansi']],
+            );
             $this->assertDatesFromSuggestions($data, $projectA, $projectB, $suggestionsA, $suggestionsB);
 
             $result = $this->buildResult(
@@ -82,54 +126,58 @@ class GeminiRecommendationService
                 $generatedAt,
                 $inputHash,
             );
-
-            Cache::forever($cacheKey, $result);
+            Cache::forever($latestKey, $result);
 
             return $result;
-        } catch (Throwable $exception) {
-            report($exception);
+        });
 
-            if (is_array($previous)) {
-                return [
-                    ...$previous,
-                    'stale' => true,
-                    'error' => 'Gemini sedang tidak dapat dihubungi. Menampilkan rekomendasi tersimpan sebelumnya.',
-                ];
-            }
+        if ($result !== null) {
+            return $result;
+        }
 
+        $previous ??= $this->dariCache($latestKey);
+
+        if ($previous !== null) {
             return [
-                'source' => 'error',
-                'model' => (string) config('services.sumopod.model'),
-                'generatedAt' => $generatedAt,
-                'inputHash' => $inputHash,
-                'data' => null,
-                'validasiAlgoritma' => null,
-                'stale' => false,
-                'error' => 'Gemini sedang tidak dapat dihubungi. Coba buat ulang beberapa saat lagi.',
+                ...$previous,
+                // Keadaan proyek lain bisa sudah berubah sejak hasil ini dibuat.
+                'validasiAlgoritma' => $this->validateProposedSchedule($previous['data'], $projectA, $projectB, $projects),
+                'stale' => true,
+                'error' => 'Gemini sedang tidak dapat dihubungi. Menampilkan rekomendasi tersimpan sebelumnya.',
             ];
         }
+
+        return [
+            'source' => 'error',
+            'model' => (string) config('services.sumopod.model'),
+            'generatedAt' => $generatedAt,
+            'inputHash' => $inputHash,
+            'data' => null,
+            'validasiAlgoritma' => null,
+            'stale' => false,
+            'error' => 'Gemini sedang tidak dapat dihubungi. Coba buat ulang beberapa saat lagi.',
+        ];
     }
 
     /**
      * @param  array<string, mixed>  $conflict
      * @param  array<string, mixed>  $projectA
      * @param  array<string, mixed>  $projectB
-     * @param  array<string, mixed>  $core
+     * @param  array<string, mixed>  $core  Hasil `core()`.
      * @return array<string, mixed>
      */
     public function perspective(
         string $role,
-        string $recommendationHash,
+        array $core,
         array $conflict,
         array $projectA,
         array $projectB,
-        array $core,
     ): array {
         $perspectiveRole = array_key_exists($role, self::PERSPECTIVE_ROLES) ? $role : 'PEMKOT';
-        $cacheKey = self::CACHE_PREFIX.'perspective.'.$role.'.'.$recommendationHash;
-        $previous = Cache::get($cacheKey);
+        $cacheKey = $this->kunciSudutPandang($role, (string) $core['inputHash']);
+        $previous = $this->dariCache($cacheKey);
 
-        if (is_array($previous)) {
+        if ($previous !== null) {
             return $previous;
         }
 
@@ -154,16 +202,13 @@ class GeminiRecommendationService
         $context = [
             'peran' => $perspectiveRole,
             'konflik' => $this->coreContext($conflict, $projectA, $projectB, [], [], ''),
-            'rekomendasiInti' => $core,
+            'rekomendasiInti' => $core['data'],
         ];
 
-        try {
-            $data = $this->validatePerspective($this->callGemini(
-                $this->perspectiveSystemPrompt(),
-                $context,
-            ), $perspectiveRole);
-
-            $result = [
+        // Bila rekomendasi inti saja gagal, Gemini sedang bermasalah: jangan menunggu dua kali.
+        $result = $core['data'] === null || $core['stale']
+            ? null
+            : $this->panggilSekali($cacheKey, false, fn (): array => [
                 'role' => $perspectiveRole,
                 'roleLabel' => $this->perspectiveRoleLabel($perspectiveRole),
                 'source' => 'gemini',
@@ -171,25 +216,123 @@ class GeminiRecommendationService
                 'generatedAt' => $generatedAt,
                 'available' => true,
                 'error' => null,
-                'data' => $data,
-            ];
-            Cache::forever($cacheKey, $result);
+                'data' => $this->validatePerspective(
+                    $this->callGemini($this->perspectiveSystemPrompt(), $context),
+                ),
+            ]);
 
-            return $result;
+        return $result ?? [
+            'role' => $perspectiveRole,
+            'roleLabel' => $this->perspectiveRoleLabel($perspectiveRole),
+            'source' => 'error',
+            'model' => (string) config('services.sumopod.model'),
+            'generatedAt' => $generatedAt,
+            'available' => false,
+            'error' => 'Sudut pandang belum tersedia.',
+            'data' => null,
+        ];
+    }
+
+    /**
+     * Jalankan panggilan Gemini satu kali untuk semua yang memintanya bersamaan,
+     * misalnya dua instansi yang membuka konflik yang sama. Yang lain menunggu,
+     * lalu memakai hasil yang tersimpan.
+     *
+     * @param  callable(): array<string, mixed>  $panggilan
+     * @return array<string, mixed>|null Null bila Gemini gagal.
+     */
+    private function panggilSekali(string $cacheKey, bool $force, callable $panggilan): ?array
+    {
+        $this->longgarkanBatasWaktu();
+
+        try {
+            return Cache::lock($cacheKey.'.kunci', self::BATAS_KUNCI)->block(
+                self::BATAS_KUNCI,
+                function () use ($cacheKey, $force, $panggilan): ?array {
+                    if (! $force) {
+                        $tersimpan = $this->dariCache($cacheKey);
+
+                        if ($tersimpan !== null || Cache::has($cacheKey.'.gagal')) {
+                            return $tersimpan;
+                        }
+                    }
+
+                    try {
+                        $hasil = retry(2, $panggilan, 150);
+                    } catch (Throwable $exception) {
+                        Cache::put($cacheKey.'.gagal', true, self::JEDA_SETELAH_GAGAL);
+
+                        throw $exception;
+                    }
+
+                    Cache::forever($cacheKey, $hasil);
+
+                    return $hasil;
+                },
+            );
         } catch (Throwable $exception) {
             report($exception);
 
-            return [
-                'role' => $perspectiveRole,
-                'roleLabel' => $this->perspectiveRoleLabel($perspectiveRole),
-                'source' => 'error',
-                'model' => (string) config('services.sumopod.model'),
-                'generatedAt' => $generatedAt,
-                'available' => false,
-                'error' => 'Sudut pandang belum tersedia.',
-                'data' => null,
-            ];
+            return null;
         }
+    }
+
+    /**
+     * Batas bawaan PHP di web 30 detik, lebih pendek daripada dua percobaan.
+     */
+    private function longgarkanBatasWaktu(): void
+    {
+        $batas = 2 * self::BATAS_KUNCI + 20;
+
+        if ((int) ini_get('max_execution_time') > 0) {
+            set_time_limit($batas);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function dariCache(string $kunci): ?array
+    {
+        $nilai = Cache::get($kunci);
+
+        return is_array($nilai) ? $nilai : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function sidik(array $context): string
+    {
+        return hash('sha256', (string) json_encode($context));
+    }
+
+    private function kunciInti(string $inputHash): string
+    {
+        return self::CACHE_PREFIX.'core.'.$inputHash;
+    }
+
+    private function kunciSudutPandang(string $role, string $inputHash): string
+    {
+        return self::CACHE_PREFIX.'perspective.'.$role.'.'.$inputHash;
+    }
+
+    /**
+     * Hasil terakhir untuk pasangan proyek yang sama, apa pun tanggal dan statusnya.
+     * Nama proyek ikut dihitung karena kode seperti S9 dipakai lagi setelah reset data.
+     *
+     * @param  array<string, mixed>  $conflict
+     * @param  array<string, mixed>  $projectA
+     * @param  array<string, mixed>  $projectB
+     */
+    private function kunciTerakhir(array $conflict, array $projectA, array $projectB): string
+    {
+        return self::CACHE_PREFIX.'terakhir.'.$this->sidik([
+            'konflik' => $conflict['id'],
+            'tipe' => $conflict['tipe'],
+            'proyekA' => [$projectA['instansi'], $projectA['nama']],
+            'proyekB' => [$projectB['instansi'], $projectB['nama']],
+        ]);
     }
 
     /**
@@ -264,10 +407,10 @@ class GeminiRecommendationService
             'Anda adalah asisten koordinasi infrastruktur kota Makassar.',
             'Keluarkan HANYA JSON valid sesuai skema, tanpa markdown dan tanpa teks tambahan.',
             'Jangan menentukan ada atau tidaknya konflik; konflik sudah diberikan oleh detektor.',
-            'Jangan mengarang fakta, instansi, atau tanggal. Tanggal usulan hanya boleh diambil persis dari saran tanggal aman yang diberikan.',
+            'Jangan mengarang fakta, instansi, atau tanggal. Tanggal usulan hanya boleh diambil persis dari saran tanggal aman yang diberikan, atau jadwal proyek saat ini bila proyek itu tidak bergeser.',
             'Jangan membuat keputusan final dan gunakan bahasa Indonesia yang lugas.',
             'Skema: {"ringkasan":string,"opsi1":{"judul":string,"uraian":string,"langkah":string[],"syarat":string[]},"opsi2":{"judul":string,"uraian":string,"urutanKerja":[{"instansi":string,"mulai":"YYYY-MM-DD","selesai":"YYYY-MM-DD","catatan":string}]},"pertimbangan":[{"aspek":string,"catatan":string}]}.',
-            'Untuk opsi2, urutanKerja hanya boleh berisi instansi yang terlibat dan tanggal yang ada di saranTanggalAman. Opsi1 tidak wajib mengubah tanggal.',
+            'Untuk opsi2, urutanKerja hanya boleh berisi instansi yang terlibat dan tanggal yang ada di saranTanggalAman milik instansi itu; minimal satu instansi bergeser, sedangkan yang tidak bergeser memakai tanggalMulai dan tanggalSelesai saat ini. Opsi1 tidak wajib mengubah tanggal.',
             'Pertimbangan wajib mencakup Kesiapan izin, Kebutuhan teknis, Akses warga, dan Ketersediaan tim.',
         ]);
     }
@@ -292,8 +435,7 @@ class GeminiRecommendationService
     {
         $response = Http::withToken((string) config('services.sumopod.key'))
             ->acceptJson()
-            ->timeout(20)
-            ->retry(2, 150, throw: false)
+            ->timeout(self::BATAS_PANGGILAN)
             ->post((string) config('services.sumopod.url'), [
                 'model' => (string) config('services.sumopod.model'),
                 'messages' => [
@@ -301,6 +443,8 @@ class GeminiRecommendationService
                     ['role' => 'user', 'content' => json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
                 ],
                 'temperature' => 0.3,
+                // Tanpa ini model berpikir dulu dan waktu tunggunya kira-kira dua kali lipat.
+                'reasoning_effort' => 'low',
                 'response_format' => ['type' => 'json_object'],
             ]);
 
@@ -419,24 +563,43 @@ class GeminiRecommendationService
         array $suggestionsA,
         array $suggestionsB,
     ): void {
-        $allowedByInstansi = [
-            $projectA['instansi'] => array_map(
-                fn (array $item): string => $item['tanggalMulai'].'|'.$item['tanggalSelesai'],
-                $suggestionsA,
-            ),
-            $projectB['instansi'] => array_map(
-                fn (array $item): string => $item['tanggalMulai'].'|'.$item['tanggalSelesai'],
-                $suggestionsB,
-            ),
+        $saran = [
+            $projectA['instansi'] => $this->rentang($suggestionsA),
+            $projectB['instansi'] => $this->rentang($suggestionsB),
         ];
+        // Salah satu pihak boleh tetap pada jadwalnya selama pihak lain bergeser.
+        $tetap = [
+            $projectA['instansi'] => $this->rentang([$projectA]),
+            $projectB['instansi'] => $this->rentang([$projectB]),
+        ];
+        $adaYangBergeser = false;
 
         foreach ($data['opsi2']['urutanKerja'] as $item) {
-            $key = $item['mulai'].'|'.$item['selesai'];
+            $rentang = $item['mulai'].'|'.$item['selesai'];
+            $bergeser = in_array($rentang, $saran[$item['instansi']] ?? [], true);
 
-            if (! in_array($key, $allowedByInstansi[$item['instansi']] ?? [], true)) {
+            if (! $bergeser && ! in_array($rentang, $tetap[$item['instansi']] ?? [], true)) {
                 throw new RuntimeException('Gemini proposed dates outside the safe date suggestions.');
             }
+
+            $adaYangBergeser = $adaYangBergeser || $bergeser;
         }
+
+        if ($data['opsi2']['urutanKerja'] !== [] && ! $adaYangBergeser) {
+            throw new RuntimeException('Gemini proposed a schedule that changes nothing.');
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $jadwal
+     * @return list<string>
+     */
+    private function rentang(array $jadwal): array
+    {
+        return array_map(
+            fn (array $item): string => $item['tanggalMulai'].'|'.$item['tanggalSelesai'],
+            $jadwal,
+        );
     }
 
     /**
@@ -688,7 +851,7 @@ class GeminiRecommendationService
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function validatePerspective(array $data, string $role): array
+    private function validatePerspective(array $data): array
     {
         return [
             'sudutPandang' => $this->requiredString($data['sudutPandang'] ?? null, 'sudutPandang'),
@@ -787,7 +950,6 @@ class GeminiRecommendationService
     private function formatDateId(string $date): string
     {
         return CarbonImmutable::parse($date, 'Asia/Makassar')
-            ->settings(['locale' => 'id'])
             ->translatedFormat('d M Y');
     }
 }

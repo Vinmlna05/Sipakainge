@@ -542,6 +542,8 @@ FAQ yang disarankan:
 
 **Peta `Tentukan koridor pekerjaan`:** klik peta menambah titik → garis koridor; tombol `Hapus titik terakhir` dan `Ulangi`; menampilkan panjang koridor (m); minimal 1 titik (proyek titik), disarankan ≥ 2; maksimal 30 titik. Saat menggambar, kamera dibuat tegak lurus dari atas agar klik akurat, lalu kembali ke 3D.
 
+Peta menampilkan koridor proyek lain yang belum selesai sebagai zona terpakai (hanya instansi, ruas jalan, tanggal, dan garisnya). Saat ruas jalan dipilih, peta mendekat ke zona di ruas itu dan menggambar pita 50 m, karena pada tampilan seluruh kota jarak 50 m terlalu kecil untuk diklik. Setelah disimpan, halaman langsung menuju hasil cek konflik.
+
 **Tombol `Simpan & cek konflik`:**
 
 1. Validasi form → simpan ke `projects`.
@@ -919,7 +921,7 @@ Contoh seed: proyek ISP di koridor A (`+8 → +18`) mendapat pilihan 1 = mulai *
 - **Dipanggil dari server** (Laravel HTTP client) ke **SumoPod** `https://ai.sumopod.com/v1/chat/completions` (format kompatibel OpenAI), terautentikasi peran internal, dengan pembatasan laju per pengguna. Kunci hanya di `.env` server: `SECRET_SUMO_POD_API_KEY`.
 - **Model:** isi lewat variabel `GEMINI_MODEL` dengan model Gemini yang tersedia di SumoPod. Saat dicek 18 Desember 2026 tersedia antara lain `gemini/gemini-3.8-flash` dan `gemini/gemini-3.5-flash-lite`. **Hanya model Gemini** yang dipakai agar label "Disusun oleh Gemini" tetap benar.
 - **Masukan (hanya data terstruktur dari konflik):** jenis konflik, tingkat, tanggal hari ini; untuk tiap proyek: instansi, jenis pekerjaan, ruas jalan, tanggal mulai-selesai, status izin, status pelaksanaan, progres, dampak akses; jarak koridor (m), irisan hari atau gap hari; saran tanggal aman dari algoritma (9.8). **Dilarang:** nama/kontak PIC, email, UID.
-- **System prompt (Bahasa Indonesia):** berperan sebagai asisten koordinasi infrastruktur kota; keluarkan **hanya JSON** sesuai skema; tidak menentukan ada/tidaknya konflik (itu sudah diberikan); tidak mengarang fakta atau instansi; tanggal usulan **hanya** boleh diambil dari saran tanggal aman yang diberikan; tidak membuat keputusan final; gunakan bahasa lugas.
+- **System prompt (Bahasa Indonesia):** berperan sebagai asisten koordinasi infrastruktur kota; keluarkan **hanya JSON** sesuai skema; tidak menentukan ada/tidaknya konflik (itu sudah diberikan); tidak mengarang fakta atau instansi; tanggal usulan **hanya** boleh diambil dari saran tanggal aman yang diberikan, atau jadwal saat ini untuk pihak yang tidak bergeser (minimal satu pihak bergeser); tidak membuat keputusan final; gunakan bahasa lugas.
 - **Skema keluaran (validasi di server; gunakan mode keluaran JSON bila tersedia, suhu rendah ±0.3):**
 
 ```json
@@ -954,7 +956,8 @@ Contoh seed: proyek ISP di koridor A (`+8 → +18`) mendapat pilihan 1 = mulai *
 
 - **Setelah respons:** validasi skema; bila `opsi2.urutanKerja` berisi tanggal, tolak tanggal yang bukan dari saran 9.8, lalu jalankan detektor pada jadwal usulan (proyek lain tetap) → simpan `validasiAlgoritma: { konflikBaru: boolean, rincian: string[] }`.
 - **Penyimpanan dan cache:** tabel `recommendations` berisi keluaran, `input_hash`, `model`, dan waktu. Rekomendasi dibuat ulang otomatis hanya bila `input_hash` berubah, atau lewat tombol `Buat ulang rekomendasi`.
-- **Kegagalan:** timeout 20 detik, 1 kali coba ulang. Bila tetap gagal, tampilkan pesan jelas dan hasil tersimpan sebelumnya (berlabel waktu pembuatannya). **Jangan** menyajikan teks tulisan tangan sebagai keluaran Gemini. Untuk antisipasi jaringan demo: **pra-hasilkan** rekomendasi nyata untuk konflik seed sebelum demo dan simpan sebagai cache (tetap berlabel `Disusun oleh Gemini • {waktu asli}`).
+- **Waktu tunggu (diperbarui 19 Desember 2026):** halaman tampil dulu, lalu hasil Gemini menyusul (Inertia deferred props). Panggilan memakai `reasoning_effort: low`. Bila dua instansi membuka konflik yang sama bersamaan, Gemini cukup dipanggil sekali.
+- **Kegagalan:** timeout 20 detik, 1 kali coba ulang (juga bila jawabannya tidak lolos validasi), lalu jeda 30 detik sebelum dicoba lagi. Bila tetap gagal, tampilkan pesan jelas dan hasil tersimpan sebelumnya untuk pasangan proyek yang sama (berlabel waktu pembuatannya). Opsi 2 dari hasil cadangan tidak bisa diajukan karena tanggalnya mungkin sudah tidak aman. **Jangan** menyajikan teks tulisan tangan sebagai keluaran Gemini. Untuk antisipasi jaringan demo: **pra-hasilkan** rekomendasi nyata untuk konflik seed sebelum demo dan simpan sebagai cache (tetap berlabel `Disusun oleh Gemini • {waktu asli}`).
 
 ### 10.1A Sudut pandang per peran (v2.1, P2)
 
@@ -1209,6 +1212,8 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 8. ISP mengubah jadwal ke tanggal "bebas semua konflik" (`+35 → +45`) → kedua konflik menjadi `Terselesaikan` dan metrik Admin menjadi 9 / 2 / 3 / 6 tanpa muat ulang. Izin tetap `Berizin`, tetapi proyek tidak lagi tampil ke warga karena mulainya lebih dari 30 hari lagi.
 9. **Laporan per peran (P2):** Dinas PU, PDAM, dan ISP membuka `/konflik`: tiga halaman berbeda (judul, KPI, modul khas). Opsi 1/2 Gemini identik untuk konflik yang sama; Dinas PU dapat menyimpan Tinjauan teknis.
 10. **Super Admin (P2):** `/superadmin/aktivitas-login` menampilkan login barusan; mengubah peran satu pengguna berlaku setelah login ulang dan tercatat di `role_audits`; Super Admin yang membuka `/dashboard` atau `/proyek` mendapat 403.
+
+**Uji otomatis:** `npm run uji:demo` menjalankan langkah 1–10 dua kali dengan server dan database sementara, memakai Gemini asli, lalu mengulang rekomendasi dengan Gemini dimatikan. Tampilan peta dan ponsel tetap diperiksa manual.
 
 **Uji cadangan:** blokir akses ke server BIG di browser dan pastikan langkah 1–8 tetap berjalan dengan peta 2D.
 

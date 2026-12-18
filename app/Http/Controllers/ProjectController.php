@@ -487,9 +487,33 @@ class ProjectController extends Controller
             'kelurahanGroups' => Kelurahan::GRUP,
             'roadSuggestions' => self::ROAD_SUGGESTIONS,
             'roadKelurahanSuggestions' => self::ROAD_KELURAHAN_SUGGESTIONS,
+            'zonaTerpakai' => $this->zonaTerpakai($initial['id']),
             'today' => $today->format('Y-m-d'),
             'conflictReport' => $request->session()->get('projectConflictReport'),
         ];
+    }
+
+    /**
+     * Koridor proyek lain yang belum selesai untuk peta form, tanpa nama, PIC, izin, maupun progres.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function zonaTerpakai(?string $kecualiId): array
+    {
+        $lain = array_filter(
+            $this->registry->projects(),
+            fn (array $project): bool => $project['id'] !== $kecualiId
+                && $project['statusPelaksanaan'] !== 'SELESAI',
+        );
+
+        return array_values(array_map(fn (array $project): array => [
+            'id' => $project['id'],
+            'instansi' => $project['instansi'],
+            'ruasJalan' => $project['ruasJalan'],
+            'tanggalMulai' => $project['tanggalMulai'],
+            'tanggalSelesai' => $project['tanggalSelesai'],
+            'koridor' => $project['koridor'],
+        ], $lain));
     }
 
     /**

@@ -12,7 +12,8 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "types:check": "tsc --noEmit"
+        "types:check": "tsc --noEmit",
+        "uji:demo": "node scripts/uji-alur-demo.mjs"
     },
     "dependencies": {
         "@inertiajs/react": "^3.0.0",
