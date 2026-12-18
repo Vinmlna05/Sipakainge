@@ -19,6 +19,7 @@ import {
     X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { labelInstansi } from '@/lib/instansi';
 import type { FormEvent, ReactNode } from 'react';
 import CorridorPicker from '@/components/proyek/corridor-picker';
 import RevealTitle from '@/components/reveal-title';
@@ -277,8 +278,13 @@ function ConflictReportPanel({
                                                 </span>
                                             </div>
                                             <p className="mt-1.5 text-[11px] font-semibold text-[#35483e]">
-                                                {conflict.instansiA} ×{' '}
-                                                {conflict.instansiB}
+                                                {labelInstansi(
+                                                    conflict.instansiA,
+                                                )}{' '}
+                                                ×{' '}
+                                                {labelInstansi(
+                                                    conflict.instansiB,
+                                                )}
                                             </p>
                                             <p className="mt-0.5 text-[10.5px] text-[#6d7f75]">
                                                 {conflict.ruasJalan}

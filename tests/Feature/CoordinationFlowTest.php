@@ -261,3 +261,34 @@ test('polling halaman rekomendasi tidak memanggil Gemini', function () {
 
     Http::assertNothingSent();
 });
+
+test('dashboard mengurutkan konflik dari yang paling mendesak dan menyembunyikan yang selesai', function () {
+    $admin = pengguna(UserRole::ADMIN_PEMKOT);
+    $urutan = function () use ($admin): array {
+        $props = $this->actingAs($admin)->get(route('dashboard'))->viewData('page')['props'];
+
+        return array_column($props['conflicts'], 'id');
+    };
+
+    // Merah, ungu, lalu kuning.
+    expect($urutan())->toBe(['S1__S2', 'S5__S6', 'S3__S4']);
+
+    // Yang sudah disepakati turun ke bawah.
+    $this->actingAs(pengguna(UserRole::PDAM))->post(route('rekomendasi.ajukan', 'S1__S2'), ['option' => 1]);
+    $this->actingAs(pengguna(UserRole::DINAS_PU))->post(route('rekomendasi.setujui', 'S1__S2'));
+    expect($urutan())->toBe(['S5__S6', 'S3__S4', 'S1__S2']);
+
+    // Yang terselesaikan tidak lagi menjadi peringatan.
+    $this->actingAs($admin)->patch(route('proyek.pelaksanaan', 'S1'), ['statusPelaksanaan' => 'SELESAI', 'progres' => 100]);
+    expect($urutan())->toBe(['S5__S6', 'S3__S4']);
+});
+
+test('dashboard instansi hanya berisi konflik miliknya dan progres terbaru', function () {
+    $pdam = pengguna(UserRole::PDAM);
+    $this->actingAs($pdam)->patch(route('proyek.pelaksanaan', 'S1'), ['statusPelaksanaan' => 'SEDANG_BERJALAN', 'progres' => 62]);
+
+    $props = $this->actingAs($pdam)->get(route('dashboard'))->viewData('page')['props'];
+
+    expect(array_column($props['conflicts'], 'id'))->toBe(['S1__S2'])
+        ->and(collect($props['projects'])->firstWhere('id', 'S1')['progres'])->toBe(62);
+});

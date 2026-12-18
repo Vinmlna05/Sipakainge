@@ -477,6 +477,14 @@ FAQ yang disarankan:
 
 **Tujuan:** gambaran lintas instansi dalam satu layar. **Akses:** semua peran internal; data menyesuaikan peran. Semua halaman internal memakai layout sidebar + header yang sama (lihat Bagian 8.1).
 
+**Susunan bersama semua peran (diperbarui 19 Desember 2026):**
+
+- **Peringatan dini paling atas**, di atas judul: maksimal 3 konflik aktif dengan pasangan instansi, ruas jalan, lama bentrok, status, dan tombol `Lihat rekomendasi`. Urutan: belum disepakati, tingkat (merah, ungu, kuning), lalu jadwal terdekat. Konflik aktif harus terlihat tanpa menggulir.
+- Kotak judul ringkas, lalu 4 kartu metrik.
+- `Sedang dikerjakan` (instansi): penggeser progres proyek berjalan yang tersimpan ke server.
+
+**Isi boleh berbeda per peran.** Metrik dan panel khusus: Admin → antrean validasi izin dan matriks konflik; Dinas PU → jendela proteksi pengaspalan dan tinjauan teknis; PDAM/PLN → aktivitas pihak lain di sekitar; ISP → peluang menumpang galian. Daftar periksa kesiapan dihapus karena tidak tersimpan. Antrean verifikasi Admin tampil di panelnya sendiri, bukan di Peringatan dini. Daftar di bawah berlaku untuk Admin.
+
 **Isi:**
 
 1. Judul `Dashboard infrastruktur`, tombol `+ Rencana proyek` → `/proyek/tambah`.
@@ -490,7 +498,7 @@ FAQ yang disarankan:
 | `Perlu koordinasi` | Jumlah **proyek unik** yang terlibat dalam konflik aktif (cakupan sama).                     |
 
 3. **Peta proyek lintas instansi** (3D default, tombol 2D): semua koridor dari semua proyek; warna: **merah** = konflik lokasi & jadwal, **kuning** = jadwal berdekatan, **ungu** = potensi gali-tutup-gali, **biru** = tanpa konflik, **abu** = selesai. Koridor instansi lain tampil sebagai zona terpakai (tanpa detail sensitif). Legenda tampil.
-4. **Panel `Peringatan dini`** (maks. 5, urut: tingkat lalu irisan terdekat): jenis (`Konflik lokasi & jadwal`, `Jadwal berdekatan`, `Potensi gali-tutup-gali`), pasangan instansi + ruas, dan untuk Admin juga `Perlu verifikasi` (proyek `Dalam pengajuan` yang belum divalidasi). Klik → `/konflik/:id` (atau `/proyek/:id` untuk Perlu verifikasi).
+4. **Matriks konflik**: semua pasangan instansi dengan jenis, ruas, jarak, dan waktu. Klik → `/konflik/:id`.
 5. **Tabel `Rencana proyek terbaru`** (5 baris): nama, instansi, ruas, tanggal, status izin (badge). Klik baris pemilik → `/proyek/:id`.
 6. Label `Mode demo • Data simulasi` (sidebar).
 
