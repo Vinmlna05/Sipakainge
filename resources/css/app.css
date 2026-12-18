@@ -255,7 +255,95 @@ input[type='range'].dash-range::-moz-range-thumb {
 
 @media (prefers-reduced-motion: reduce) {
     .dash-rise,
-    .map-pulse {
+    .map-pulse,
+    .skeleton-shimmer {
         animation: none !important;
     }
+}
+
+:root {
+    --skeleton-base: #e4ece0;
+    --skeleton-highlight: #f7faf3;
+}
+
+.dark {
+    --skeleton-base: oklch(0.269 0 0);
+    --skeleton-highlight: oklch(0.36 0 0);
+}
+
+@keyframes skeletonShimmer {
+    0% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0 50%;
+    }
+}
+
+@keyframes pageSkeletonIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.skeleton-shimmer {
+    background-color: var(--skeleton-base);
+    background-image: linear-gradient(
+        90deg,
+        var(--skeleton-base) 25%,
+        var(--skeleton-highlight) 37%,
+        var(--skeleton-base) 63%
+    );
+    background-size: 400% 100%;
+    animation: skeletonShimmer 1.5s ease infinite;
+}
+
+.page-loading-overlay {
+    animation: pageSkeletonIn 180ms ease-out both;
+    overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-loading-overlay {
+        animation: none;
+    }
+}
+
+.reveal-word {
+    display: inline-block;
+    overflow: hidden;
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+    padding-inline: 0.02em;
+    margin-inline: -0.02em;
+    vertical-align: bottom;
+}
+
+.reveal-word-inner {
+    display: inline-block;
+    will-change: transform, opacity;
+}
+
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+    pointer-events: none;
 }

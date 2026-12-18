@@ -7,6 +7,7 @@ import {
     FileText,
     Layers,
 } from 'lucide-react';
+import RevealTitle from '@/components/reveal-title';
 
 type Props = {
     title: string;
@@ -91,9 +92,12 @@ export default function Placeholder({ title, description }: Props) {
                                 <span className="size-1.5 rounded-full bg-[#d8e45b]" />
                                 Segera hadir · Tahap berikutnya
                             </span>
-                            <h1 className="mt-5 text-[30px] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance sm:text-[42px]">
+                            <RevealTitle
+                                as="h1"
+                                className="mt-5 text-[30px] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance sm:text-[42px]"
+                            >
                                 {title}
-                            </h1>
+                            </RevealTitle>
                             <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-[15px]">
                                 {description}
                             </p>

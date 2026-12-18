@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import RevealTitle from '@/components/reveal-title';
 import {
     Dialog,
     DialogContent,
@@ -455,9 +456,12 @@ export default function RekomendasiShow({
                                         {conflict.statusLabel}
                                     </span>
                                 </div>
-                                <h1 className="mt-4 text-[28px] leading-[1.06] font-extrabold tracking-[-0.045em] text-balance sm:text-[38px]">
+                                <RevealTitle
+                                    as="h1"
+                                    className="mt-4 text-[28px] leading-[1.06] font-extrabold tracking-[-0.045em] text-balance sm:text-[38px]"
+                                >
                                     Rekomendasi koordinasi
-                                </h1>
+                                </RevealTitle>
                                 <div className="mt-3 rounded-[20px] border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur">
                                     <p className="text-[10px] font-bold tracking-[0.08em] text-white/45 uppercase">
                                         Konflik terpilih

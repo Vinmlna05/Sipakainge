@@ -14,6 +14,8 @@ import {
 import { useMemo, useState } from 'react';
 import MetricStrip from '@/components/dashboard/metric-strip';
 import InputError from '@/components/input-error';
+import Pagination from '@/components/pagination';
+import RevealTitle from '@/components/reveal-title';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -49,6 +51,9 @@ const SECTION_TABS: { key: SuperAdminSection; label: string; href: string }[] =
             href: '/superadmin/peran',
         },
     ];
+
+const USERS_PAGE_SIZE = 5;
+const EVENTS_PAGE_SIZE = 5;
 
 const ACCESS_MATRIX: {
     capability: string;
@@ -114,8 +119,10 @@ export default function SuperAdminDashboard({
 
     const [userSearch, setUserSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState<string>('SEMUA');
+    const [userPage, setUserPage] = useState(1);
     const [eventRoleFilter, setEventRoleFilter] = useState<string>('SEMUA');
     const [eventStatusFilter, setEventStatusFilter] = useState<string>('SEMUA');
+    const [eventPage, setEventPage] = useState(1);
 
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [editingUser, setEditingUser] = useState<ManagedUserItem | null>(
@@ -164,6 +171,34 @@ export default function SuperAdminDashboard({
             return true;
         });
     }, [loginEvents, eventRoleFilter, eventStatusFilter]);
+
+    const totalUserPages = Math.max(
+        1,
+        Math.ceil(filteredUsers.length / USERS_PAGE_SIZE),
+    );
+    const safeUserPage = Math.min(userPage, totalUserPages);
+    const pagedUsers = useMemo(
+        () =>
+            filteredUsers.slice(
+                (safeUserPage - 1) * USERS_PAGE_SIZE,
+                safeUserPage * USERS_PAGE_SIZE,
+            ),
+        [filteredUsers, safeUserPage],
+    );
+
+    const totalEventPages = Math.max(
+        1,
+        Math.ceil(filteredEvents.length / EVENTS_PAGE_SIZE),
+    );
+    const safeEventPage = Math.min(eventPage, totalEventPages);
+    const pagedEvents = useMemo(
+        () =>
+            filteredEvents.slice(
+                (safeEventPage - 1) * EVENTS_PAGE_SIZE,
+                safeEventPage * EVENTS_PAGE_SIZE,
+            ),
+        [filteredEvents, safeEventPage],
+    );
 
     const openEditModal = (u: ManagedUserItem) => {
         setEditingUser(u);
@@ -235,9 +270,12 @@ export default function SuperAdminDashboard({
                                 Pemisahan Tugas • Tanpa Akses Data Proyek
                             </span>
                         </div>
-                        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#102d25] sm:text-[28px]">
+                        <RevealTitle
+                            as="h1"
+                            className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#102d25] sm:text-[28px]"
+                        >
                             Tata kelola pengguna & keamanan akses
-                        </h1>
+                        </RevealTitle>
                     </div>
 
                     <Button
@@ -358,9 +396,10 @@ export default function SuperAdminDashboard({
                             <div className="flex flex-wrap items-center gap-2.5">
                                 <select
                                     value={roleFilter}
-                                    onChange={(e) =>
-                                        setRoleFilter(e.target.value)
-                                    }
+                                    onChange={(e) => {
+                                        setRoleFilter(e.target.value);
+                                        setUserPage(1);
+                                    }}
                                     aria-label="Filter peran pengguna"
                                     className="h-9 rounded-full border border-[#dce5d9] bg-white px-3.5 text-xs font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                                 >
@@ -376,9 +415,10 @@ export default function SuperAdminDashboard({
                                     <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#566b61]" />
                                     <Input
                                         value={userSearch}
-                                        onChange={(e) =>
-                                            setUserSearch(e.target.value)
-                                        }
+                                        onChange={(e) => {
+                                            setUserSearch(e.target.value);
+                                            setUserPage(1);
+                                        }}
                                         placeholder="Cari nama atau email..."
                                         className="h-9 rounded-full border-[#dce5d9] bg-[#f6f8f1] pl-8 text-xs text-[#102d25] placeholder:text-[#566b61] focus-visible:border-[#1bab65] focus-visible:bg-white focus-visible:ring-[#1bab65]/20"
                                     />
@@ -403,7 +443,7 @@ export default function SuperAdminDashboard({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-[#ebf1e8]">
-                                    {filteredUsers.map((u) => {
+                                    {pagedUsers.map((u) => {
                                         const isSelf = u.id === currentUserId;
                                         return (
                                             <tr
@@ -472,6 +512,14 @@ export default function SuperAdminDashboard({
                                 </tbody>
                             </table>
                         </div>
+
+                        <Pagination
+                            page={safeUserPage}
+                            pageSize={USERS_PAGE_SIZE}
+                            total={filteredUsers.length}
+                            onPageChange={setUserPage}
+                            itemLabel="pengguna"
+                        />
                     </section>
                 )}
 
@@ -490,9 +538,10 @@ export default function SuperAdminDashboard({
                                 <div className="flex flex-wrap items-center gap-2">
                                     <select
                                         value={eventRoleFilter}
-                                        onChange={(e) =>
-                                            setEventRoleFilter(e.target.value)
-                                        }
+                                        onChange={(e) => {
+                                            setEventRoleFilter(e.target.value);
+                                            setEventPage(1);
+                                        }}
                                         aria-label="Filter peran aktivitas login"
                                         className="h-8 rounded-full border border-[#dce5d9] bg-white px-3 text-xs font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                                     >
@@ -510,9 +559,12 @@ export default function SuperAdminDashboard({
                                     </select>
                                     <select
                                         value={eventStatusFilter}
-                                        onChange={(e) =>
-                                            setEventStatusFilter(e.target.value)
-                                        }
+                                        onChange={(e) => {
+                                            setEventStatusFilter(
+                                                e.target.value,
+                                            );
+                                            setEventPage(1);
+                                        }}
                                         aria-label="Filter status login"
                                         className="h-8 rounded-full border border-[#dce5d9] bg-white px-3 text-xs font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                                     >
@@ -547,7 +599,7 @@ export default function SuperAdminDashboard({
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-[#ebf1e8]">
-                                        {filteredEvents.map((ev) => (
+                                        {pagedEvents.map((ev) => (
                                             <tr
                                                 key={ev.id}
                                                 className="hover:bg-[#f6f8f1]/70"
@@ -605,6 +657,14 @@ export default function SuperAdminDashboard({
                                     </tbody>
                                 </table>
                             </div>
+
+                            <Pagination
+                                page={safeEventPage}
+                                pageSize={EVENTS_PAGE_SIZE}
+                                total={filteredEvents.length}
+                                onPageChange={setEventPage}
+                                itemLabel="aktivitas login"
+                            />
                         </div>
 
                         {/* Audit Trail Perubahan Peran */}

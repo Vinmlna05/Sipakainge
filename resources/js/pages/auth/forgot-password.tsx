@@ -1,6 +1,5 @@
 // Components
 import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -42,10 +41,14 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                 <Button
                                     className="w-full"
                                     disabled={processing}
+                                    aria-busy={processing}
                                     data-test="email-password-reset-link-button"
                                 >
                                     {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                                        <span
+                                            aria-hidden="true"
+                                            className="skeleton-shimmer size-4 rounded-full"
+                                        />
                                     )}
                                     Email password reset link
                                 </Button>

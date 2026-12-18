@@ -3,11 +3,11 @@ import { ArrowLeft, Layers } from 'lucide-react';
 import InputError from '@/components/input-error';
 import LoginIllustration from '@/components/login-illustration';
 import PasswordInput from '@/components/password-input';
+import RevealTitle from '@/components/reveal-title';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { home } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
@@ -41,9 +41,12 @@ export default function Login({ status, canResetPassword }: Props) {
                             </span>
                         </Link>
 
-                        <h1 className="mb-7 text-center text-3xl font-bold tracking-tight text-slate-900">
+                        <RevealTitle
+                            as="h1"
+                            className="mb-7 text-center text-3xl font-bold tracking-tight text-slate-900"
+                        >
                             Masuk
-                        </h1>
+                        </RevealTitle>
 
                         {status && (
                             <div className="mb-5 rounded-full border border-[#1bab65]/30 bg-[#1bab65]/10 px-4 py-2 text-center text-xs font-medium text-[#117745]">
@@ -135,10 +138,23 @@ export default function Login({ status, canResetPassword }: Props) {
                                         type="submit"
                                         tabIndex={4}
                                         disabled={processing}
+                                        aria-busy={processing}
                                         data-test="login-button"
                                         className="mt-2 h-11 w-full cursor-pointer rounded-full border-0 bg-gradient-to-r from-[#ccdc41] to-[#1bab65] font-semibold text-slate-950 shadow-md shadow-[#1bab65]/25 transition-all hover:brightness-[0.97] active:scale-[0.99]"
                                     >
-                                        {processing ? <Spinner /> : 'Masuk'}
+                                        {processing ? (
+                                            <>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="skeleton-shimmer h-3.5 w-20 rounded-full"
+                                                />
+                                                <span className="sr-only">
+                                                    Memuat…
+                                                </span>
+                                            </>
+                                        ) : (
+                                            'Masuk'
+                                        )}
                                     </Button>
                                 </>
                             )}

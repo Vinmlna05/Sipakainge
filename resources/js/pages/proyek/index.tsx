@@ -16,6 +16,7 @@ import {
 import { useMemo, useState } from 'react';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
 import MetricStrip from '@/components/dashboard/metric-strip';
+import RevealTitle from '@/components/reveal-title';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -508,12 +509,15 @@ export default function ProjectIndex({
                                     <span className="text-white/30">/</span>
                                     <span>{formatHeroDate(today)} · WITA</span>
                                 </div>
-                                <h1 className="mt-5 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]">
+                                <RevealTitle
+                                    as="h1"
+                                    className="mt-5 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]"
+                                >
                                     Rencana proyek{' '}
                                     <span className="bg-gradient-to-r from-[#ccdc41] via-[#9fe05c] to-[#1bab65] bg-clip-text text-transparent">
                                         infrastruktur
                                     </span>
-                                </h1>
+                                </RevealTitle>
                                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-[15px]">
                                     {isAdmin
                                         ? 'Telusuri seluruh rencana proyek lintas instansi, saring berdasarkan izin dan status pelaksanaan, lalu buka detail tiap pekerjaan.'

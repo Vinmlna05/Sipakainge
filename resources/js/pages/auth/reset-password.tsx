@@ -4,7 +4,6 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { update } from '@/routes/password';
 
 type Props = {
@@ -78,9 +77,15 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             type="submit"
                             className="mt-4 w-full"
                             disabled={processing}
+                            aria-busy={processing}
                             data-test="reset-password-button"
                         >
-                            {processing && <Spinner />}
+                            {processing && (
+                                <span
+                                    aria-hidden="true"
+                                    className="skeleton-shimmer size-4 rounded-full"
+                                />
+                            )}
                             Reset password
                         </Button>
                     </div>

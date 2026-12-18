@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
+import RevealTitle from '@/components/reveal-title';
 
 type Props = {
     eyebrow: string;
@@ -145,9 +146,12 @@ export default function DashboardHero({
                         <span className="text-white/30">/</span>
                         <span>{formatHeroDate(today)} · WITA</span>
                     </div>
-                    <h1 className="mt-5 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]">
+                    <RevealTitle
+                        as="h1"
+                        className="mt-5 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]"
+                    >
                         {title}
-                    </h1>
+                    </RevealTitle>
                     <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-[15px]">
                         {subtitle}
                     </p>

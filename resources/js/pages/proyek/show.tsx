@@ -25,6 +25,7 @@ import { useState } from 'react';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
 import CorridorMap from '@/components/dashboard/corridor-map';
 import FieldWorkPanel from '@/components/proyek/field-work-panel';
+import RevealTitle from '@/components/reveal-title';
 import { useSessionState } from '@/hooks/use-session-state';
 import type {
     ConflictItem,
@@ -1119,9 +1120,12 @@ export default function ProjectShow({
                                         )}
                                     </div>
 
-                                    <h1 className="mt-4 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]">
+                                    <RevealTitle
+                                        as="h1"
+                                        className="mt-4 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]"
+                                    >
                                         {project.nama}
-                                    </h1>
+                                    </RevealTitle>
                                     <p className="mt-3 flex items-center gap-1.5 text-sm text-white/65">
                                         <MapPin className="size-4 shrink-0 text-[#ccdc41]" />
                                         {project.ruasJalan}

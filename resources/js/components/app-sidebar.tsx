@@ -27,7 +27,7 @@ import type { NavItem, User } from '@/types';
 
 const OPERATIONAL_NAV: NavItem[] = [
     {
-        title: 'Ringkasan',
+        title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },

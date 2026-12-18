@@ -211,9 +211,14 @@ function choose(id) {
         updatePicker();
         requestAnimationFrame(() => {
             $('#results-title').focus({ preventScroll: true });
-            $('#results').scrollIntoView({
-                behavior: motion() ? 'instant' : 'smooth',
-            });
+            if (window.__sipakaingeLenis)
+                window.__sipakaingeLenis.scrollTo('#results', {
+                    duration: 1.15,
+                });
+            else
+                $('#results').scrollIntoView({
+                    behavior: motion() ? 'instant' : 'smooth',
+                });
         });
     } else if (page === 'portal') {
         chosen = '';
@@ -272,9 +277,12 @@ function renderLanding() {
                             <span class="atlas-label"><i></i> Portal warga Makassar</span>
                             <h1 id="journey-title">Jalan kota,<br><em>lebih jelas.</em></h1>
                             <p>Cek galian dan perbaikan jalan di kelurahanmu, dari lokasi sampai estimasi selesai.</p>
-                            <button class="atlas-action" type="button" data-picker aria-haspopup="dialog">
-                                ${icon('pin', 19)} Pilih kelurahan ${icon('arrow', 19)}
-                            </button>
+                            <div class="atlas-actions">
+                                <button class="atlas-action" type="button" data-picker aria-haspopup="dialog">
+                                    ${icon('pin', 19)} Pilih kelurahan ${icon('arrow', 19)}
+                                </button>
+                                <a class="atlas-login" href="/login" ${preview ? 'data-preview-login' : ''}>${icon('shield', 19)} Login Petugas</a>
+                            </div>
                         </div>
                         <div class="atlas-foreground" aria-hidden="true">
                             <img src="/sipakainge/images/petugas-lapangan.webp" alt="" width="701" height="1080" fetchpriority="high">
@@ -491,10 +499,11 @@ function selectProject(id) {
     mapController?.select(id);
     renderMapList(filterProjects(selected, query));
     const el = document.querySelector(`[data-card-id="${id}"]`);
-    if (el && innerWidth <= 900)
+    if (el)
         el.scrollIntoView({
             behavior: motion() ? 'instant' : 'smooth',
             block: 'nearest',
+            inline: 'nearest',
         });
 }
 function renderMapList(list) {
@@ -503,7 +512,7 @@ function renderMapList(list) {
     root.innerHTML =
         `<h2>${list.length} pekerjaan ditemukan</h2>` +
         (list.length
-            ? list.map((p) => card(p, true)).join('')
+            ? `<div class="map-list-track">${list.map((p) => card(p, true)).join('')}</div>`
             : empty(
                   'Tidak ada hasil',
                   'Ubah pencarian atau filter kelurahan.',

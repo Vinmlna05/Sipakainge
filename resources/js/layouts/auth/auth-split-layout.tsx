@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import RevealTitle from '@/components/reveal-title';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -31,7 +32,9 @@ export default function AuthSplitLayout({
                         <AppLogoIcon className="h-10 fill-current text-black sm:h-12" />
                     </Link>
                     <div className="flex flex-col items-start gap-2 text-left sm:items-center sm:text-center">
-                        <h1 className="text-xl font-medium">{title}</h1>
+                        <RevealTitle as="h1" className="text-xl font-medium">
+                            {title}
+                        </RevealTitle>
                         <p className="text-sm text-balance text-muted-foreground">
                             {description}
                         </p>

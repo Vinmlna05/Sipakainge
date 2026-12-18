@@ -232,18 +232,20 @@ export default function AdminPemkotDashboard({
                 />
 
                 <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.85fr)]">
-                    <div className="min-w-0 space-y-6">
-                        <CorridorMap
-                            today={today}
-                            projects={projects}
-                            conflicts={conflicts}
-                            selectedProjectId={selectedProjectId}
-                            onSelectProject={(project) =>
-                                setSelectedProjectId(project.id)
-                            }
-                        />
+                    <div className="contents">
+                        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+                            <CorridorMap
+                                today={today}
+                                projects={projects}
+                                conflicts={conflicts}
+                                selectedProjectId={selectedProjectId}
+                                onSelectProject={(project) =>
+                                    setSelectedProjectId(project.id)
+                                }
+                            />
+                        </div>
 
-                        <section>
+                        <section className="min-w-0 xl:col-span-2">
                             <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                                 <div>
                                     <p className="dashboard-kicker">
@@ -270,7 +272,7 @@ export default function AdminPemkotDashboard({
                                     />
                                 </div>
                             ) : (
-                                <div className="dashboard-surface grid divide-y divide-[#eef2ea] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                                <div className="dashboard-surface grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3 p-3">
                                     {conflicts.map((conflict) => {
                                         const tone =
                                             CONFLICT_TONE[conflict.tipe];
@@ -278,7 +280,7 @@ export default function AdminPemkotDashboard({
                                             <Link
                                                 key={conflict.id}
                                                 href={`/konflik/${conflict.id}`}
-                                                className="group flex flex-col gap-2 px-4 py-4 transition-colors hover:bg-[#f7f9f3]"
+                                                className="group flex flex-col gap-2 rounded-[20px] border border-[#eef2ea] bg-white px-4 py-4 transition-colors hover:bg-[#f7f9f3]"
                                             >
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span
@@ -312,9 +314,74 @@ export default function AdminPemkotDashboard({
                                 </div>
                             )}
                         </section>
+
+                        <section className="min-w-0 xl:col-span-2">
+                            <div className="flex items-end justify-between gap-3 px-1">
+                                <div>
+                                    <p className="dashboard-kicker">
+                                        Perlu perhatian
+                                    </p>
+                                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                        Peringatan dini
+                                    </h2>
+                                </div>
+                                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-[#6d7f75]">
+                                    {warnings.length} item
+                                </span>
+                            </div>
+
+                            {warnings.length === 0 ? (
+                                <div className="dashboard-inset mt-3">
+                                    <DashboardEmpty
+                                        title="Semua terkendali"
+                                        description="Belum ada konflik atau antrean validasi izin."
+                                    />
+                                </div>
+                            ) : (
+                                <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-2">
+                                    {warnings.map((item) => {
+                                        const Icon = warningIcon(item);
+                                        const color = warningColor(item);
+                                        return (
+                                            <Link
+                                                key={item.id}
+                                                href={
+                                                    item.kind === 'KONFLIK'
+                                                        ? `/konflik/${item.id}`
+                                                        : `/proyek/${item.projectId}`
+                                                }
+                                                className="group flex h-full items-start gap-3 rounded-[22px] border border-[#e5ebdf]/70 bg-white/80 px-3.5 py-3 transition-all duration-300 hover:border-white hover:bg-white hover:shadow-[0_18px_40px_-28px_rgba(16,45,37,0.5)]"
+                                            >
+                                                <span
+                                                    className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl"
+                                                    style={{
+                                                        backgroundColor: `${color}16`,
+                                                        color,
+                                                    }}
+                                                >
+                                                    <Icon className="size-3.5" />
+                                                </span>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="text-xs font-bold text-[#12261f]">
+                                                        {item.title}
+                                                    </p>
+                                                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#6d7f75]">
+                                                        {item.subtitle}
+                                                    </p>
+                                                    <p className="mt-1 text-[10.5px] font-medium text-[#8b9b92]">
+                                                        {item.meta}
+                                                    </p>
+                                                </div>
+                                                <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </section>
                     </div>
 
-                    <aside className="flex min-w-0 flex-col gap-5">
+                    <aside className="flex min-w-0 flex-col gap-5 xl:col-start-2 xl:row-start-1">
                         <section
                             aria-labelledby="admin-permit-queue-title"
                             className="relative isolate overflow-hidden rounded-[28px] bg-[#12261f] p-5 text-white shadow-[0_28px_60px_-38px_rgba(18,38,31,0.85)]"
@@ -462,71 +529,6 @@ export default function AdminPemkotDashboard({
                                     <ArrowUpRight className="size-3.5" />
                                 </Link>
                             </div>
-                        </section>
-
-                        <section>
-                            <div className="flex items-end justify-between gap-3 px-1">
-                                <div>
-                                    <p className="dashboard-kicker">
-                                        Perlu perhatian
-                                    </p>
-                                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
-                                        Peringatan dini
-                                    </h2>
-                                </div>
-                                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-[#6d7f75]">
-                                    {warnings.length} item
-                                </span>
-                            </div>
-
-                            {warnings.length === 0 ? (
-                                <div className="dashboard-inset mt-3">
-                                    <DashboardEmpty
-                                        title="Semua terkendali"
-                                        description="Belum ada konflik atau antrean validasi izin."
-                                    />
-                                </div>
-                            ) : (
-                                <div className="mt-3 space-y-2">
-                                    {warnings.map((item) => {
-                                        const Icon = warningIcon(item);
-                                        const color = warningColor(item);
-                                        return (
-                                            <Link
-                                                key={item.id}
-                                                href={
-                                                    item.kind === 'KONFLIK'
-                                                        ? `/konflik/${item.id}`
-                                                        : `/proyek/${item.projectId}`
-                                                }
-                                                className="group flex items-start gap-3 rounded-[22px] border border-transparent bg-white/70 px-3.5 py-3 transition-all duration-300 hover:border-white hover:bg-white hover:shadow-[0_18px_40px_-28px_rgba(16,45,37,0.5)]"
-                                            >
-                                                <span
-                                                    className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl"
-                                                    style={{
-                                                        backgroundColor: `${color}16`,
-                                                        color,
-                                                    }}
-                                                >
-                                                    <Icon className="size-3.5" />
-                                                </span>
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="text-xs font-bold text-[#12261f]">
-                                                        {item.title}
-                                                    </p>
-                                                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#6d7f75]">
-                                                        {item.subtitle}
-                                                    </p>
-                                                    <p className="mt-1 text-[10.5px] font-medium text-[#8b9b92]">
-                                                        {item.meta}
-                                                    </p>
-                                                </div>
-                                                <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
-                                            </Link>
-                                        );
-                                    })}
-                                </div>
-                            )}
                         </section>
                     </aside>
                 </div>

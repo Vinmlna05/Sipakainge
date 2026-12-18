@@ -10,6 +10,35 @@ function loadScript(filename) {
     });
 }
 
+function splitHeadingWords(heading) {
+    if (heading.dataset.wordsSplit === 'true') return;
+    heading.dataset.wordsSplit = 'true';
+
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    nodes.forEach(node => {
+        const parts = node.nodeValue.split(/(\s+)/);
+        const fragment = document.createDocumentFragment();
+        parts.forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+                fragment.append(document.createTextNode(part));
+                return;
+            }
+            const word = document.createElement('span');
+            word.className = 'atlas-word';
+            const inner = document.createElement('span');
+            inner.className = 'atlas-word-inner';
+            inner.textContent = part;
+            word.append(inner);
+            fragment.append(word);
+        });
+        node.replaceWith(fragment);
+    });
+}
+
 export async function startLandingMotion() {
     const atlas = document.querySelector('.atlas');
     const panels = [...atlas.querySelectorAll('.atlas-panel')];
@@ -33,8 +62,44 @@ export async function startLandingMotion() {
 
     await loadScript('gsap.min.js');
     await loadScript('ScrollTrigger.min.js');
-    const {gsap, ScrollTrigger} = window;
+    await loadScript('lenis.min.js');
+    const {gsap, ScrollTrigger, Lenis} = window;
     gsap.registerPlugin(ScrollTrigger);
+
+    let lenis = null;
+    const lenisTicker = time => lenis?.raf(time * 1000);
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        if (!Lenis) return;
+
+        lenis = new Lenis({smoothWheel: true, lerp: 0.1, wheelMultiplier: 0.9});
+        window.__sipakaingeLenis = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(lenisTicker);
+        gsap.ticker.lagSmoothing(0);
+
+        const onAnchorClick = e => {
+            const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+            if (!link) return;
+            const hash = link.getAttribute('href');
+            if (!hash || hash === '#') return;
+            const target = atlas.querySelector(hash) ?? document.querySelector(hash);
+            if (!target) return;
+            e.preventDefault();
+            lenis.scrollTo(target, {duration: 1.15});
+            history.replaceState(null, '', hash);
+        };
+        document.addEventListener('click', onAnchorClick);
+
+        return () => {
+            document.removeEventListener('click', onAnchorClick);
+            gsap.ticker.remove(lenisTicker);
+            gsap.ticker.lagSmoothing(500, 33);
+            lenis?.destroy();
+            lenis = null;
+            delete window.__sipakaingeLenis;
+        };
+    });
 
     gsap.matchMedia().add({
         motion: '(prefers-reduced-motion: no-preference)',
@@ -43,6 +108,25 @@ export async function startLandingMotion() {
         if (!conditions.motion) return;
 
         const wide = conditions.wide;
+
+        [...atlas.querySelectorAll('.atlas-opening h1, .atlas-results h2, .atlas-story h2')].forEach(heading => {
+            splitHeadingWords(heading);
+            const words = [...heading.querySelectorAll('.atlas-word-inner')];
+            if (!words.length) return;
+            gsap.fromTo(words, {yPercent: 115, opacity: 0}, {
+                yPercent: 0,
+                opacity: 1,
+                duration: 0.85,
+                ease: 'power3.out',
+                stagger: 0.055,
+                scrollTrigger: {
+                    trigger: heading,
+                    start: 'top 88%',
+                    toggleActions: 'play none none reverse',
+                },
+            });
+        });
+
         const camera = {yaw: -0.11, pitch: -0.04, roll: -0.05, lens: wide ? 0.96 : 0.85};
         const panorama = mountPanorama(backdrop.querySelector('canvas'), camera);
         const setFallbackX = gsap.quickSetter(fallback, 'xPercent');

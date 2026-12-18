@@ -588,7 +588,7 @@ svg {
 }
 .map-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     align-items: start;
 }
@@ -702,10 +702,24 @@ svg {
 .map-list {
     display: grid;
     gap: 10px;
+    min-width: 0;
 }
 .map-list > h2 {
     font-size: 15px;
     margin: 2px 0 4px;
+}
+.map-list-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80vw, 300px);
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+}
+.map-list-track .project {
+    scroll-snap-align: start;
 }
 .map-list .project {
     padding: 15px;
@@ -836,12 +850,6 @@ svg {
     .map-layout {
         grid-template-columns: 1fr;
     }
-    .map-list {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-    }
-    .map-list > h2 {
-        grid-column: 1/-1;
-    }
     .map-stack {
         height: 430px;
     }
@@ -933,8 +941,8 @@ svg {
     .map-stack {
         height: 360px;
     }
-    .map-list {
-        grid-template-columns: 1fr;
+    .map-list-track {
+        grid-auto-columns: min(82vw, 270px);
     }
     .map-toolbar {
         padding: 10px;

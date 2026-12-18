@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
+import RevealTitle from '@/components/reveal-title';
 import { Button } from '@/components/ui/button';
 
 type Props = {
@@ -18,9 +19,12 @@ export default function Forbidden403({ homeUrl, role }: Props) {
                 <p className="text-xs font-bold tracking-widest text-[#566b61] uppercase">
                     403 • Akses Terbatas
                 </p>
-                <h1 className="mt-2 text-3xl font-extrabold tracking-tight">
+                <RevealTitle
+                    as="h1"
+                    className="mt-2 text-3xl font-extrabold tracking-tight"
+                >
                     Kamu tidak punya akses ke halaman ini
-                </h1>
+                </RevealTitle>
                 <p className="mt-2 max-w-md text-sm text-[#566b61]">
                     {role
                         ? `Peran ${role} dipisahkan hak aksesnya untuk menjaga pemisahan tugas dan keamanan data.`

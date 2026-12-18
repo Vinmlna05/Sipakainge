@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import RevealTitle from '@/components/reveal-title';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -24,7 +25,12 @@ export default function AuthSimpleLayout({
                         </Link>
 
                         <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
+                            <RevealTitle
+                                as="h1"
+                                className="text-xl font-medium"
+                            >
+                                {title}
+                            </RevealTitle>
                             <p className="text-center text-sm text-muted-foreground">
                                 {description}
                             </p>

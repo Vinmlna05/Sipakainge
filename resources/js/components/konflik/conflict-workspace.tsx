@@ -22,6 +22,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
 import ConflictOverlapMap from '@/components/konflik/conflict-overlap-map';
+import RevealTitle from '@/components/reveal-title';
 import GanttTimeline from '@/components/konflik/gantt-timeline';
 import {
     Select,
@@ -337,9 +338,12 @@ export default function ConflictWorkspace({
                                         </span>
                                     )}
                                 </div>
-                                <h1 className="mt-4 text-[28px] leading-[1.06] font-extrabold tracking-[-0.045em] text-balance sm:text-[38px]">
+                                <RevealTitle
+                                    as="h1"
+                                    className="mt-4 text-[28px] leading-[1.06] font-extrabold tracking-[-0.045em] text-balance sm:text-[38px]"
+                                >
                                     {roleVariant.title}
-                                </h1>
+                                </RevealTitle>
                                 <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-white/65 sm:text-sm">
                                     {roleVariant.subtitle}
                                 </p>
@@ -509,7 +513,10 @@ export default function ConflictWorkspace({
                                     </div>
                                 )}
 
-                                <div className="mt-3 max-h-[650px] space-y-2 overflow-y-auto pr-0.5">
+                                <div
+                                    data-lenis-prevent
+                                    className="mt-3 max-h-[650px] space-y-2 overflow-y-auto pr-0.5"
+                                >
                                     {filteredConflicts.length === 0 ? (
                                         <DashboardEmpty
                                             title="Tidak ada konflik yang cocok"

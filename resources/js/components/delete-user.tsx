@@ -103,8 +103,16 @@ export default function DeleteUser() {
                                         >
                                             <button
                                                 type="submit"
+                                                disabled={processing}
+                                                aria-busy={processing}
                                                 data-test="confirm-delete-user-button"
                                             >
+                                                {processing && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="skeleton-shimmer inline-block size-4 rounded-full"
+                                                    />
+                                                )}
                                                 Delete account
                                             </button>
                                         </Button>

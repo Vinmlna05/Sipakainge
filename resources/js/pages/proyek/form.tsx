@@ -10,7 +10,6 @@ import {
     ChevronDown,
     CircleAlert,
     FileText,
-    Loader2,
     LockKeyhole,
     MapPin,
     Save,
@@ -22,6 +21,7 @@ import {
 import { useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import CorridorPicker from '@/components/proyek/corridor-picker';
+import RevealTitle from '@/components/reveal-title';
 import type {
     ConflictItem,
     ProjectConflictReport,
@@ -608,11 +608,14 @@ export default function ProjectForm({
                                             {roleLabel}
                                         </span>
                                     </div>
-                                    <h1 className="mt-4 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[42px]">
+                                    <RevealTitle
+                                        as="h1"
+                                        className="mt-4 text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] text-balance sm:text-[42px]"
+                                    >
                                         {isEdit
                                             ? 'Edit proyek'
                                             : 'Tambah rencana proyek'}
-                                    </h1>
+                                    </RevealTitle>
                                     <p className="mt-3 text-sm leading-relaxed text-white/65">
                                         {isEdit
                                             ? 'Perbarui informasi, jadwal, atau koridor pekerjaan. Sistem akan memeriksa ulang potensi konflik setelah disimpan.'
@@ -1121,7 +1124,10 @@ export default function ProjectForm({
                                         <p className="text-[11px] font-semibold text-[#35483e]">
                                             Kelurahan di {activeKecamatan}
                                         </p>
-                                        <div className="mt-1.5 grid max-h-44 gap-1.5 overflow-y-auto rounded-2xl border border-[#e4ece0] bg-white p-2 sm:grid-cols-2 lg:grid-cols-3">
+                                        <div
+                                            data-lenis-prevent
+                                            className="mt-1.5 grid max-h-44 gap-1.5 overflow-y-auto rounded-2xl border border-[#e4ece0] bg-white p-2 sm:grid-cols-2 lg:grid-cols-3"
+                                        >
                                             {activeGroup?.kelurahan.map(
                                                 (name) => {
                                                     const selected =
@@ -1286,16 +1292,25 @@ export default function ProjectForm({
                                     <button
                                         type="submit"
                                         disabled={processing}
+                                        aria-busy={processing}
                                         className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-5 text-xs font-extrabold text-[#0e251e] shadow-[0_16px_34px_-22px_rgba(27,171,101,0.9)] transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-65"
                                     >
                                         {processing ? (
-                                            <Loader2 className="size-4 animate-spin" />
+                                            <>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="skeleton-shimmer h-3.5 w-36 rounded-full"
+                                                />
+                                                <span className="sr-only">
+                                                    Memeriksa konflik…
+                                                </span>
+                                            </>
                                         ) : (
-                                            <Save className="size-4" />
+                                            <>
+                                                <Save className="size-4" />
+                                                Simpan &amp; cek konflik
+                                            </>
                                         )}
-                                        {processing
-                                            ? 'Memeriksa konflik...'
-                                            : 'Simpan & cek konflik'}
                                     </button>
                                 </div>
                             </div>
