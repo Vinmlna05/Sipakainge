@@ -7,12 +7,14 @@ import {
     useState,
     type CSSProperties,
 } from 'react';
+import { CekKelurahan } from '@/components/landing/cek-kelurahan';
 import {
     BAGIAN,
     CERITA,
     INSTANSI,
-    PEKERJAAN,
     tanggalDari,
+    type Kelurahan,
+    type Pekerjaan,
 } from '@/components/landing/landing-data';
 import {
     Cap,
@@ -29,11 +31,6 @@ import { scrollToTarget, setScrollLocked } from '@/lib/motion';
 import { login } from '@/routes';
 
 const JUMLAH_BAGIAN = 4;
-
-const SPANDUK = [
-    { kecil: 'Untuk warga', besar: 'Galian di dekatmu', ke: '/publik' },
-    { kecil: 'Untuk instansi', besar: 'Daftarkan rencana', ke: login().url },
-];
 
 function Nav({ onPilih }: { onPilih: (id: string) => void }) {
     return (
@@ -54,14 +51,17 @@ function Nav({ onPilih }: { onPilih: (id: string) => void }) {
             <li>
                 <a href="/publik">Peta</a>
             </li>
-            <li>
-                <Link href={login()}>Masuk</Link>
-            </li>
         </>
     );
 }
 
-export default function Landing() {
+export default function Landing({
+    kelurahan,
+    pekerjaan,
+}: {
+    kelurahan: Kelurahan[];
+    pekerjaan: Pekerjaan[];
+}) {
     const akar = useRef<HTMLDivElement>(null);
     const tombolMenu = useRef<HTMLButtonElement>(null);
     const aktif = useDunia(akar);
@@ -123,11 +123,6 @@ export default function Landing() {
                     <div className="ld-dunia" data-dunia="putar" />
                 </div>
                 <div className="ld-bayang" />
-                <div className="ld-pembuka" data-dunia="pembuka">
-                    <div className="ld-zoom" data-dunia-zoom>
-                        <img src="/landing/petugas.webp" alt="" />
-                    </div>
-                </div>
                 <img
                     className="ld-tokoh ld-tokoh--a"
                     data-tokoh="a"
@@ -196,16 +191,18 @@ export default function Landing() {
                         <Nav onPilih={keBagian} />
                     </ul>
                 </div>
-                <a
-                    className="ld-menu__kabar"
-                    href={`/publik/proyek/${PEKERJAAN[0].id}`}
-                >
-                    <b>Kabar jalan</b>
-                    <span>
-                        {PEKERJAAN[0].nama}, {PEKERJAAN[0].ruas}
-                    </span>
-                    <Panah />
-                </a>
+                {pekerjaan[0] && (
+                    <a
+                        className="ld-menu__kabar"
+                        href={`/publik/proyek/${pekerjaan[0].id}`}
+                    >
+                        <b>Kabar jalan</b>
+                        <span>
+                            {pekerjaan[0].nama}, {pekerjaan[0].ruas}
+                        </span>
+                        <Panah />
+                    </a>
+                )}
             </nav>
 
             <main className="ld-isi">
@@ -235,27 +232,12 @@ export default function Landing() {
                         <Panah />
                     </a>
 
-                    <div className="ld-spanduk" data-awal>
-                        {SPANDUK.map((s) => (
-                            <a key={s.besar} href={s.ke}>
-                                <small>{s.kecil}</small>
-                                <b>{s.besar}</b>
-                            </a>
-                        ))}
+                    <div className="ld-cek-tempat" data-awal>
+                        <CekKelurahan
+                            kelurahan={kelurahan}
+                            pekerjaan={pekerjaan}
+                        />
                     </div>
-
-                    <a
-                        href={`/publik/proyek/${PEKERJAAN[1].id}`}
-                        className="ld-sorot"
-                        data-awal
-                    >
-                        <img src="/landing/petugas-catat.webp" alt="" />
-                        <span>
-                            <small>{PEKERJAAN[1].status}</small>
-                            <b>{PEKERJAAN[1].ruas}</b>
-                            {PEKERJAAN[1].nama}
-                        </span>
-                    </a>
                 </section>
 
                 <section
@@ -266,7 +248,7 @@ export default function Landing() {
                     <Terlihat className="ld-kabar">
                         <Cap teks="Kabar jalan ★ Kabar jalan ★ " />
                         <ul>
-                            {PEKERJAAN.map((p) => {
+                            {pekerjaan.slice(0, 3).map((p) => {
                                 const t = tanggalDari(p.mulai);
                                 return (
                                     <li key={p.id}>
@@ -281,7 +263,10 @@ export default function Landing() {
                                                     {p.nama}, {p.ruas}
                                                 </b>
                                                 <small>
-                                                    {p.instansi} · {p.status}
+                                                    {p.instansi} ·{' '}
+                                                    {p.berjalan
+                                                        ? 'Sedang berjalan'
+                                                        : 'Segera dimulai'}
                                                 </small>
                                             </span>
                                         </a>
@@ -293,7 +278,9 @@ export default function Landing() {
                             Lihat semua
                             <Panah />
                         </a>
-                        <p className="ld-simulasi">Data simulasi</p>
+                        <p className="ld-simulasi">
+                            Data simulasi bukan informasi aktual
+                        </p>
                     </Terlihat>
                 </section>
 
@@ -339,10 +326,17 @@ export default function Landing() {
                 >
                     <div>
                         <TumpukanKartu />
-                        <Link href={login()} className="ld-tombol is-gelap">
-                            Mulai koordinasi
+                        <a
+                            href="#beranda"
+                            className="ld-tombol is-utama"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                keBagian('beranda');
+                            }}
+                        >
+                            Cek kelurahanmu
                             <Panah />
-                        </Link>
+                        </a>
                     </div>
                 </section>
 
@@ -407,10 +401,13 @@ export default function Landing() {
                             <a href="/publik">Peta publik</a>
                         </li>
                         <li>
-                            <Link href={login()}>Masuk instansi</Link>
+                            <Link href={login()}>Petugas instansi</Link>
                         </li>
                     </ul>
-                    <p>Makassar Hackathon 2026 · Data simulasi</p>
+                    <p>
+                        Makassar Hackathon 2026 · Data simulasi bukan informasi
+                        aktual
+                    </p>
                 </div>
             </footer>
 

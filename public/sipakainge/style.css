@@ -1,3 +1,11 @@
+/* Satoshi (ITF Free Font License), diunduh oleh scripts/ambil-font.mjs */
+@font-face {
+    font-family: Satoshi;
+    src: url('/fonts/satoshi-variable.woff2') format('woff2');
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+}
 :root {
     --lime: #ccdc41;
     --green: #1bab65;
@@ -7,7 +15,7 @@
     --line: #dce5d9;
     --grad: linear-gradient(112deg, #ccdc41 0%, #1bab65 100%);
     font-family:
-        Inter,
+        Satoshi,
         ui-sans-serif,
         system-ui,
         -apple-system,

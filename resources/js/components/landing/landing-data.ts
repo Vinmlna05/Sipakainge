@@ -14,45 +14,23 @@ export const BAGIAN: Bagian[] = [
     { id: 'penutup', nama: 'Penutup', keterangan: 'Sampai jumpa di jalan' },
 ];
 
+export type Kelurahan = { id: string; nama: string; kecamatan: string };
+
+/** Dikirim `LandingController`: hanya pekerjaan berizin, tanpa data internal. */
 export type Pekerjaan = {
     id: string;
     nama: string;
     ruas: string;
     instansi: string;
-    status: string;
-    mulai: number;
+    jenis: string;
+    kelurahan: string[];
+    berjalan: boolean;
+    mulai: string;
+    selesai: string;
+    progres: number;
+    dampak: string;
+    dampakLabel: string;
 };
-
-/**
- * Data simulasi, sama dengan portal publik (`public/sipakainge/data.js`).
- * `mulai` adalah selisih hari dari hari ini.
- */
-export const PEKERJAAN: Pekerjaan[] = [
-    {
-        id: 'S8',
-        nama: 'Perbaikan jaringan listrik',
-        ruas: 'Jl. Perintis Kemerdekaan',
-        instansi: 'PLN',
-        status: 'Sedang berjalan',
-        mulai: -10,
-    },
-    {
-        id: 'S1',
-        nama: 'Peremajaan pipa air',
-        ruas: 'Jl. Aroepala',
-        instansi: 'PDAM',
-        status: 'Sedang berjalan',
-        mulai: -3,
-    },
-    {
-        id: 'S3',
-        nama: 'Penataan kabel listrik',
-        ruas: 'Jl. Pengayoman',
-        instansi: 'PLN',
-        status: 'Segera dimulai',
-        mulai: 2,
-    },
-];
 
 export const CERITA: string[][] = [
     [
@@ -160,15 +138,16 @@ export const INSTANSI: Instansi[] = [
     },
 ];
 
-export function tanggalDari(selisihHari: number): {
-    atas: string;
-    bawah: string;
-} {
-    const d = new Date();
-    d.setDate(d.getDate() + selisihHari);
-    const dua = (n: number) => String(n).padStart(2, '0');
-    return {
-        atas: `${d.getFullYear()}.`,
-        bawah: `${dua(d.getMonth() + 1)}.${dua(d.getDate())}`,
-    };
+/** `2026-12-19` menjadi dua baris: `2026.` dan `12.19`. */
+export function tanggalDari(iso: string): { atas: string; bawah: string } {
+    const [tahun, bulan, hari] = iso.split('-');
+    return { atas: `${tahun}.`, bawah: `${bulan}.${hari}` };
+}
+
+export function tanggalPanjang(iso: string): string {
+    return new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date(`${iso}T12:00:00`));
 }

@@ -16,7 +16,7 @@ const groups = {
     Rappocini:
         'Buakana,Banta-Bantaeng,Balla Parang,Bonto Makkio,Gunung Sari,Minasa Upa,Karunrung,Kassi-Kassi,Mappala,Rappocini,Tidung',
     Tamalate:
-        'Bongaya,Balang Baru,Barombong,Jongaya,Mangasa,Manuruki,Macini Sombala,Parang Tambung,Bonto Duri,Pa’Baeng-Baeng,Tanjung Mardeka',
+        'Bongaya,Balang Baru,Barombong,Jongaya,Mangasa,Manuruki,Maccini Sombala,Parang Tambung,Bonto Duri,Pa’Baeng-Baeng,Tanjung Mardeka',
     Tallo: 'Buloa,Bunga Ejaya Beru,Kaluku Bodoa,Kalukuang,Lembo,Lakkang,La’latang,Pannampu,Rappojawa,Rappokalling,Suangga,Tallo,Tammua,Ujung Pandang Baru,Wala-walaya',
     'Ujung Pandang':
         'Bulo Gading,Baru,Lajangiru,Lae-Lae,Maloku,Losari,Mangkura,Sawerigading,Pisang Utara,Pisang Selatan',

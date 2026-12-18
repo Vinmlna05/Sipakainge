@@ -23,29 +23,30 @@ Makassar Hackathon 2026 • Powered by Lontara+ x DevFest • Kategori E-Governa
 
 ### Perubahan dari spesifikasi sebelumnya
 
-| #         | Perubahan                                                                                                                                                                                                                         | Alasan                                                                |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 1         | Landing `/` kini **khusus warga**: pilih **kelurahan** → muncul pekerjaan yang sedang dikerjakan → penjelasan singkat → footer. Tidak ada tombol "Masuk Portal Instansi" di hero.                                                 | Keputusan produk terbaru.                                             |
-| 2         | **Parallax scrolling hanya di `/`.** Halaman lain tanpa parallax.                                                                                                                                                                 | Keputusan produk terbaru.                                             |
-| 3         | Data proyek mendapat dimensi wilayah: `kelurahanIds[]`. Form proyek punya field "Kelurahan terdampak". Portal publik bisa difilter per kelurahan.                                                                                 | Mendukung pemilihan kelurahan di landing.                             |
-| 4         | 14 halaman diringkas menjadi **11 halaman** (edit memakai form yang sama dengan tambah; tab Proyek & Info menjadi tab di `/publik`).                                                                                              | Lebih cepat dibangun.                                                 |
-| 5         | Aturan **gali-tutup-gali menjadi wajib** (sebelumnya opsional).                                                                                                                                                                   | Ini judul masalah di proposal.                                        |
-| 6         | Ditambahkan: notifikasi in-app antarinstansi, role switcher mode demo, toggle 2D/3D, siklus hidup konflik, validasi balik hasil Gemini oleh algoritma.                                                                            | Menutup celah proposal vs spesifikasi.                                |
-| 7         | Seed: **PLN × ISP dijadikan "jadwal berdekatan" (kuning)** agar sama dengan mockup slide 7. Merah tetap Dinas PU × PDAM.                                                                                                          | Konsistensi slide dan demo.                                           |
-| 8         | Semantik tombol "Ajukan koordinasi" didefinisikan ulang (lihat 7.11).                                                                                                                                                             | Spesifikasi lama ambigu.                                              |
-| 9 (v2.1)  | Bagian **pelaporan** (peringatan dini konflik + linimasa + rekomendasi AI + tinjauan instansi) punya **halaman berbeda untuk tiap peran** (varian di `/konflik` dan `/rekomendasi/:id`; lihat 7.10A). Halaman lain tetap bersama. | Keputusan produk terbaru.                                             |
-| 10 (v2.1) | Peran baru **Super Admin** dengan 4 halaman: ringkasan, pengguna, peran & akses, aktivitas login (7.13–7.16). Dikeluarkan dari Out of Scope (versi minimal).                                                                      | Keputusan produk terbaru.                                             |
-| 11 (v2.1) | Gemini: **satu rekomendasi inti per konflik** + blok "Sudut pandang {peran}" (10.1A).                                                                                                                                             | Halaman berbeda tanpa rekomendasi yang saling bertentangan.           |
-| 12 (v2.2) | **Laravel 13 + Inertia React + MySQL** menggantikan Firebase seluruhnya (login, data, hak akses, fungsi server).                                                                                                                  | Starter kit dan hosting hPanel sudah tersedia. Lihat `docs/adr/0001`. |
-| 13 (v2.2) | **Peta 3D menjadi tampilan utama**, 2D opsional. Bangunan 3D dari Badan Informasi Geospasial (BIG), hanya area Makassar. Google Maps tidak dipakai.                                                                               | GIS 3D adalah daya tarik utama proposal. Lihat `docs/adr/0002`.       |
-| 14 (v2.2) | **Simulasi jadwal** di peta 3D: penggeser tanggal untuk melihat pekerjaan mulai, berjalan, bentrok, dan selesai (7.17).                                                                                                           | Instansi bisa mencoba jadwal sebelum menyimpannya.                    |
-| 15 (v2.2) | **Izin `Berizin` diblokir** selama konflik merah atau ungu belum `Disepakati`/`Terselesaikan` (5.3).                                                                                                                              | Menerbitkan izin saat masih bentrok bertentangan dengan inti produk.  |
-| 16 (v2.2) | **Saran tanggal aman** dihitung algoritma; Gemini hanya menjelaskan pilihannya (9.8).                                                                                                                                             | Tanggal dari AI tidak dijamin bebas konflik.                          |
-| 17 (v2.2) | Tombol **`Terapkan jadwal yang disepakati`** untuk pemilik proyek (7.11).                                                                                                                                                         | Jadwal tidak boleh berubah otomatis.                                  |
-| 18 (v2.2) | Landing menampilkan **dua bagian terbuka**: `Sedang dikerjakan` dan `Segera dimulai`.                                                                                                                                             | Proyek demo yang baru mulai H+8 tetap terlihat warga.                 |
-| 19 (v2.2) | Gemini dipanggil lewat **SumoPod**; pembaruan data memakai **polling 5 detik**.                                                                                                                                                   | Kunci sudah tersedia; shared hosting tidak cocok untuk WebSocket.     |
-| 20 (v2.2) | Identitas visual: hijau dari angka "1" pada logo 419 Tahun Kota Makassar, font **Satoshi**, gaya ramah seperti daisyUI (8.7).                                                                                                     | Keputusan produk terbaru.                                             |
-| 21 (v2.2) | **Kode QR** per proyek publik yang membuka halaman detailnya (7.3).                                                                                                                                                               | Warga di lokasi bisa langsung mengecek pekerjaan.                     |
+| #                | Perubahan                                                                                                                                                                                                                         | Alasan                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 1                | Landing `/` kini **khusus warga**: pilih **kelurahan** → muncul pekerjaan yang sedang dikerjakan → penjelasan singkat → footer. Tidak ada tombol "Masuk Portal Instansi" di hero.                                                 | Keputusan produk terbaru.                                             |
+| 2                | **Animasi gulir hanya di `/`** (sejak 19 Des 2026: "dunia Makassar" berputar, lihat #22). Halaman lain tanpa animasi gulir.                                                                                                       | Keputusan produk terbaru.                                             |
+| 3                | Data proyek mendapat dimensi wilayah: `kelurahanIds[]`. Form proyek punya field "Kelurahan terdampak". Portal publik bisa difilter per kelurahan.                                                                                 | Mendukung pemilihan kelurahan di landing.                             |
+| 4                | 14 halaman diringkas menjadi **11 halaman** (edit memakai form yang sama dengan tambah; tab Proyek & Info menjadi tab di `/publik`).                                                                                              | Lebih cepat dibangun.                                                 |
+| 5                | Aturan **gali-tutup-gali menjadi wajib** (sebelumnya opsional).                                                                                                                                                                   | Ini judul masalah di proposal.                                        |
+| 6                | Ditambahkan: notifikasi in-app antarinstansi, role switcher mode demo, toggle 2D/3D, siklus hidup konflik, validasi balik hasil Gemini oleh algoritma.                                                                            | Menutup celah proposal vs spesifikasi.                                |
+| 7                | Seed: **PLN × ISP dijadikan "jadwal berdekatan" (kuning)** agar sama dengan mockup slide 7. Merah tetap Dinas PU × PDAM.                                                                                                          | Konsistensi slide dan demo.                                           |
+| 8                | Semantik tombol "Ajukan koordinasi" didefinisikan ulang (lihat 7.11).                                                                                                                                                             | Spesifikasi lama ambigu.                                              |
+| 9 (v2.1)         | Bagian **pelaporan** (peringatan dini konflik + linimasa + rekomendasi AI + tinjauan instansi) punya **halaman berbeda untuk tiap peran** (varian di `/konflik` dan `/rekomendasi/:id`; lihat 7.10A). Halaman lain tetap bersama. | Keputusan produk terbaru.                                             |
+| 10 (v2.1)        | Peran baru **Super Admin** dengan 4 halaman: ringkasan, pengguna, peran & akses, aktivitas login (7.13–7.16). Dikeluarkan dari Out of Scope (versi minimal).                                                                      | Keputusan produk terbaru.                                             |
+| 11 (v2.1)        | Gemini: **satu rekomendasi inti per konflik** + blok "Sudut pandang {peran}" (10.1A).                                                                                                                                             | Halaman berbeda tanpa rekomendasi yang saling bertentangan.           |
+| 12 (v2.2)        | **Laravel 13 + Inertia React + MySQL** menggantikan Firebase seluruhnya (login, data, hak akses, fungsi server).                                                                                                                  | Starter kit dan hosting hPanel sudah tersedia. Lihat `docs/adr/0001`. |
+| 13 (v2.2)        | **Peta 3D menjadi tampilan utama**, 2D opsional. Bangunan 3D dari Badan Informasi Geospasial (BIG), hanya area Makassar. Google Maps tidak dipakai.                                                                               | GIS 3D adalah daya tarik utama proposal. Lihat `docs/adr/0002`.       |
+| 14 (v2.2)        | **Simulasi jadwal** di peta 3D: penggeser tanggal untuk melihat pekerjaan mulai, berjalan, bentrok, dan selesai (7.17).                                                                                                           | Instansi bisa mencoba jadwal sebelum menyimpannya.                    |
+| 15 (v2.2)        | **Izin `Berizin` diblokir** selama konflik merah atau ungu belum `Disepakati`/`Terselesaikan` (5.3).                                                                                                                              | Menerbitkan izin saat masih bentrok bertentangan dengan inti produk.  |
+| 16 (v2.2)        | **Saran tanggal aman** dihitung algoritma; Gemini hanya menjelaskan pilihannya (9.8).                                                                                                                                             | Tanggal dari AI tidak dijamin bebas konflik.                          |
+| 17 (v2.2)        | Tombol **`Terapkan jadwal yang disepakati`** untuk pemilik proyek (7.11).                                                                                                                                                         | Jadwal tidak boleh berubah otomatis.                                  |
+| 18 (v2.2)        | Landing menampilkan **dua bagian terbuka**: `Sedang dikerjakan` dan `Segera dimulai`.                                                                                                                                             | Proyek demo yang baru mulai H+8 tetap terlihat warga.                 |
+| 19 (v2.2)        | Gemini dipanggil lewat **SumoPod**; pembaruan data memakai **polling 5 detik**.                                                                                                                                                   | Kunci sudah tersedia; shared hosting tidak cocok untuk WebSocket.     |
+| 20 (v2.2)        | Identitas visual: hijau dari angka "1" pada logo 419 Tahun Kota Makassar, font **Satoshi**, gaya ramah seperti daisyUI (8.7).                                                                                                     | Keputusan produk terbaru.                                             |
+| 21 (v2.2)        | **Kode QR** per proyek publik yang membuka halaman detailnya (7.3).                                                                                                                                                               | Warga di lokasi bisa langsung mengecek pekerjaan.                     |
+| 22 (19 Des 2026) | Landing memakai gaya **"dunia Makassar"**, bukan hero parallax SVG. **Panel cek kelurahan** di tengah hero langsung menampilkan hasil; tautan login hanya di footer (7.1).                                                        | Keputusan produk terbaru.                                             |
 
 ---
 
@@ -146,7 +147,7 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 6. **Kunci API Gemini (SumoPod) tidak boleh ada di client.**
 7. **Selalu berlabel simulasi:** `Mode demo • Data simulasi` (sidebar internal) dan `Data simulasi bukan informasi aktual` (landing & portal publik).
 8. **Peta 3D adalah tampilan utama, tetapi tidak boleh menjadi titik gagal (v2.2).** Bila bangunan 3D dari BIG lambat atau gagal dimuat, peta otomatis pindah ke 2D dan semua fungsi tetap berjalan.
-9. **Parallax hanya di `/`**, wajib menghormati `prefers-reduced-motion`, dan tidak boleh mengganggu fungsi pemilih kelurahan.
+9. **Animasi gulir hanya di `/`**, wajib menghormati `prefers-reduced-motion`, dan tidak boleh mengganggu fungsi pemilih kelurahan.
 10. **Satu sumber rekomendasi, banyak sudut pandang (v2.1).** Halaman laporan tiap peran berbeda penyajiannya, tetapi fakta konflik dan Opsi 1/Opsi 2 Gemini **identik** untuk semua peran.
 11. **Pemisahan tugas (v2.1).** Super Admin mengelola akun, peran, dan akses, tetapi tidak membaca atau mengoperasikan data proyek. Perubahan peran hanya lewat **server** (policy Laravel), dan setiap perubahan dicatat.
 12. **Data login adalah data pribadi (v2.1).** IP dan perangkat disamarkan di UI, hanya terlihat Super Admin, disimpan terbatas (30 hari), dan tidak pernah dikirim ke Gemini.
@@ -188,7 +189,7 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 
 **Warga (komuter / pelaku UMKM)**
 
-1. Membuka `/` di ponsel → melihat hero parallax.
+1. Membuka `/` di ponsel → melihat panel cek kelurahan dengan contoh hasil.
 2. Mengetik atau memilih **kelurahan** → halaman menggulir ke bagian "Sedang dikerjakan di Kel. X".
 3. Melihat kartu proyek: nama, ruas jalan, instansi, progres %, estimasi selesai, dampak akses.
 4. Membuka detail (`/publik/proyek/:id`) atau "Lihat di peta" (`/publik?tab=peta&kel=…`).
@@ -255,7 +256,7 @@ Data warga dibaca dari tabel `projects` yang sama, tetapi **hanya** lewat scope 
 
 | #   | Rute                                        | Halaman                                                                     | Akses                                                               | Prioritas                         |
 | --- | ------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------- |
-| 1   | `/`                                         | Landing Warga (pilih kelurahan, parallax)                                   | Publik. Pengguna internal yang sedang login → redirect `/dashboard` | P1 (versi lengkap P2)             |
+| 1   | `/`                                         | Landing Warga (pilih kelurahan, hasil langsung)                             | Publik. Pengguna internal yang sedang login → redirect `/dashboard` | P1 (versi lengkap P2)             |
 | 2   | `/publik` (`?tab=peta\|proyek\|info&kel=…`) | Portal Publik 3 tab                                                         | Semua                                                               | P1 (Peta), P2 (Proyek), P3 (Info) |
 | 3   | `/publik/proyek/:id`                        | Detail Pekerjaan Jalan                                                      | Semua                                                               | P2                                |
 | 4   | `/login`                                    | Masuk + Mode Demo                                                           | Tamu                                                                | P1                                |
@@ -288,7 +289,7 @@ Format tiap halaman: **Tujuan • Akses • Isi • Perilaku • State • AC**.
 
 ---
 
-### 7.1 `/` — Landing Warga (parallax)
+### 7.1 `/` — Landing Warga
 
 **Tujuan:** pintu masuk tunggal untuk warga. Dalam ≤ 10 detik warga tahu pekerjaan jalan apa yang sedang berjalan di kelurahannya.
 
@@ -296,35 +297,38 @@ Format tiap halaman: **Tujuan • Akses • Isi • Perilaku • State • AC**.
 
 **Urutan bagian dari atas ke bawah**
 
-| Bagian                                            | Isi                                                                                                                                                                                                          |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A. Top bar                                        | Logo + nama SIPAKAINGE (kiri); chip `Data simulasi` (kanan). Transparan di atas hero, menjadi solid + sticky setelah hero terlewati; saat kelurahan sudah dipilih, muncul chip `Kel. X ▾` untuk ganti cepat. |
-| B. Hero parallax                                  | Headline, subjudul, **pemilih kelurahan** (satu-satunya kontrol), tombol "Gunakan lokasi saya" (P2), petunjuk gulir.                                                                                         |
-| C. Hasil "Sedang dikerjakan" dan "Segera dimulai" | Muncul setelah kelurahan dipilih.                                                                                                                                                                            |
-| D. Penjelasan singkat                             | "Apa itu SIPAKAINGE?"                                                                                                                                                                                        |
-| E. Footer                                         | Label simulasi, rujukan Lontara+, identitas acara, tautan "Petugas instansi".                                                                                                                                |
+| Bagian                           | Isi                                                                                                                                      |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Navigasi                      | Desktop: tautan bagian halaman dan `Peta`. Setelah hero, logo kecil dan tombol menu bulat tetap di atas. Tanpa tautan login.             |
+| B. Hero "dunia"                  | Slogan dan logo di kiri; **panel cek kelurahan** di tengah: judul, pemilih, pilihan cepat, dan **hasilnya langsung di panel yang sama**. |
+| C. Kabar jalan                   | Tiga pekerjaan teratas dan tautan ke `/publik`.                                                                                          |
+| D. Tentang, koordinasi, instansi | Arti Sipakainge, empat langkah kerja, dan pita lima instansi.                                                                            |
+| E. Footer                        | `Data simulasi bukan informasi aktual`, identitas acara, tautan `Peta publik` dan `Petugas instansi`.                                    |
 
 **Teks siap pakai (boleh disesuaikan nadanya)**
 
-- Headline: `Cek pekerjaan jalan di kelurahanmu.`
-- Subjudul: `Pilih kelurahan untuk melihat galian dan perbaikan jalan yang sedang dikerjakan: siapa pelaksananya dan kapan selesai.`
+- Slogan: `Sebelum jalan digali, kita saling mengingatkan!`
+- Judul panel: `Cek pekerjaan jalan di kelurahanmu`
+- Subjudul: `Lihat siapa yang mengerjakan dan kapan selesai.`
 - Placeholder pemilih: `Ketik nama kelurahan…`
 - Label di bawah pemilih: `Data simulasi bukan informasi aktual`
-- Prompt sebelum memilih: `Pilih kelurahan di atas untuk melihat pekerjaan jalan di sekitarmu.`
-- Judul hasil: `Sedang dikerjakan di Kel. {Kelurahan}, Kec. {Kecamatan}`
+- Sebelum memilih: contoh hasil dari kelurahan yang punya pekerjaan, dengan label `Contoh`
+- Judul hasil: `Kel. {Kelurahan}` + `Kec. {Kecamatan}`
 - Hasil kosong: `Tidak ada pekerjaan jalan berizin yang sedang berjalan di Kel. {Kelurahan}.`
-- Tautan di hasil kosong: `Lihat seluruh Makassar →` (ke `/publik`)
+- Tautan di hasil kosong: `Lihat seluruh Makassar` (ke `/publik`)
 
 #### 7.1.1 Komponen `KelurahanPicker`
 
 - **Data:** tabel `kelurahan` yang diisi dari layanan batas desa/kelurahan BIG: kode wilayah, nama, kecamatan, titik tengah, dan poligon. Saat dicek 18 Desember 2026, layanan itu memuat **152 kelurahan di 15 kecamatan**. Landing hanya menerima kode, nama, dan kecamatan agar ringan. **Semua** kelurahan harus bisa dipilih, termasuk yang tidak punya proyek (menghasilkan empty state).
 - **ID:** kode wilayah resmi dari BIG (contoh: `73.71.06.1008`).
-- **Bentuk:** combobox dengan pencarian (pola ARIA combobox). Opsi ditulis `Kelurahan — Kec. Kecamatan`. Pencarian tidak peka huruf besar/kecil dan abaikan tanda baca. Urutan hasil: awalan nama > mengandung nama > cocok kecamatan. Pada ponsel, memilih membuka _bottom sheet_ layar penuh dengan daftar yang dikelompokkan per kecamatan.
-- **Setelah memilih:** (1) simpan ke state, URL `?kel=<id>`, dan `localStorage` (`sipakainge.kel`, dibungkus try/catch); (2) ambil data; (3) gulir halus ke bagian C (instan bila reduced-motion); (4) umumkan lewat `aria-live`: "Menampilkan pekerjaan di Kel. X".
+- **Keadaan sementara:** sebelum tabel `kelurahan` ada, landing memakai 153 nama dari Perda Kota Makassar No. 3 Tahun 2015 dengan ID slug (`rappocini-gunung-sari`) yang sama dengan `/publik`.
+- **Bentuk:** combobox dengan pencarian (pola ARIA combobox). Opsi ditulis `Kelurahan — Kec. Kecamatan`. Pencarian tidak peka huruf besar/kecil dan abaikan tanda baca. Urutan hasil: awalan nama > mengandung nama > cocok kecamatan. Daftar terbuka di bawah kolom, juga pada ponsel.
+- **Setelah memilih:** (1) simpan ke URL `?kel=<id>` dan `localStorage` (`sipakainge.kel`, dibungkus try/catch); (2) hasil di bawah pemilih langsung berganti tanpa berpindah halaman atau menggulir; (3) perubahan diumumkan lewat `aria-live`.
+- **Pilihan cepat:** maksimal empat kelurahan yang sedang punya pekerjaan.
 - **Saat dibuka kembali:** bila `?kel=` ada, pakai itu; bila tidak ada tapi `localStorage` ada, pakai itu.
 - **"Gunakan lokasi saya" (P2):** `navigator.geolocation` → kelurahan yang poligonnya memuat titik itu → pilih otomatis dan tampilkan "Terdeteksi: Kel. X (ubah)". Lokasi **tidak** dikirim ke server dan tidak disimpan. Bila izin ditolak, tampilkan pesan netral dan tetap bisa mengetik. Pencocokan dilakukan di browser; poligon baru diunduh saat tombol ditekan. Bila titik di luar semua poligon → "Lokasimu di luar Kota Makassar".
 
-#### 7.1.2 Bagian C — Hasil "Sedang dikerjakan"
+#### 7.1.2 Hasil di panel hero: "Sedang dikerjakan" dan "Segera dimulai"
 
 - **Sumber data:** proyek publik (5.5) yang terhubung dengan kelurahan terpilih. Tidak butuh login.
 - **Utama:** proyek `statusPelaksanaan = Sedang berjalan`.
@@ -333,10 +337,11 @@ Format tiap halaman: **Tujuan • Akses • Isi • Perilaku • State • AC**.
 - **Kartu proyek:** nama pekerjaan, ruas jalan, badge instansi, jenis pekerjaan, bar progres + `%`, `Estimasi selesai: {tanggal}`, badge dampak akses (warna sesuai keparahan), tautan "Detail" → `/publik/proyek/:id`.
 - **Aksi bagian:** tombol `Lihat di peta` → `/publik?tab=peta&kel=<id>`.
 - **Ringkasan atas daftar:** `{N} sedang berjalan • {M} segera dimulai` + stempel `Data simulasi`.
-- **State:** _belum memilih_ → prompt satu baris (bagian tetap ada di layout agar tidak melompat); _loading_ → skeleton 2 kartu; _kosong_ → teks hasil kosong + tampilkan "Segera dimulai" bila ada; _error_ → "Gagal memuat data. Coba lagi" + tombol coba lagi.
-- Muncul dengan animasi fade-up ≤ 300 ms (bagian dari reveal, bukan parallax).
+- **Data dikirim bersama halaman** (`LandingController`), jadi tidak ada keadaan memuat atau galat saat memilih. Hanya pekerjaan berizin dan hanya kolom untuk warga.
+- **State:** _belum memilih_ → contoh hasil berlabel `Contoh`; _kosong_ → teks hasil kosong + "Segera dimulai" bila ada.
+- Muncul dengan animasi fade-up ≤ 300 ms.
 
-#### 7.1.3 Bagian D — Penjelasan singkat (maks. ±120 kata)
+#### 7.1.3 Penjelasan singkat (maks. ±120 kata)
 
 Judul: `Apa itu SIPAKAINGE?`
 
@@ -350,64 +355,44 @@ Di bawahnya: tombol sekunder `Lapor masalah di Lontara+` (konsep integrasi; liha
 
 Istilah teknis (mis. _dig once_) **dihindari** di landing; bila perlu pakai "gali sekali".
 
-#### 7.1.4 Spesifikasi Parallax (hanya `/`)
+#### 7.1.4 Gaya landing: "dunia Makassar" (hanya `/`)
 
-**Prinsip:** parallax menambah rasa, bukan menghalangi fungsi. Teks dan pemilih kelurahan **tidak ikut bergerak** (lapisan UI, `k = 0`).
+Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna, ilustrasi, teks, dan kodenya milik SIPAKAINGE.
 
-**Lapisan hero** (semua SVG orisinal buatan sendiri; **jangan menyalin ilustrasi dari slide proposal** karena hak ciptanya milik pihak lain). Palet acuan dari slide proposal (perkiraan): navy `#002060`, amber `#FBB03B`.
+**Prinsip:** gerak menambah rasa, bukan menghalangi fungsi. Panel cek kelurahan adalah pusat hero dan langsung bisa dipakai setelah layar pembuka.
 
-| Lapisan | Isi                                                                | Faktor `k`                   | Catatan                                                           |
-| ------- | ------------------------------------------------------------------ | ---------------------------- | ----------------------------------------------------------------- |
-| L0      | Langit gradasi navy → jingga senja, awan                           | 0.60                         | Awan boleh drift horizontal pelan                                 |
-| L1      | Siluet kota Makassar generik (gedung, menara, layar perahu pinisi) | 0.45                         |                                                                   |
-| L2      | Ruko dan pohon dekat                                               | 0.30                         |                                                                   |
-| L3      | Jalan + marka + alat berat (road roller / ekskavator) + cone       | 0.15                         | Alat berat boleh `translateX` mengikuti gulir ("masuk dari kiri") |
-| L4      | Strip barikade/cone di depan                                       | −0.10 (bergerak lebih cepat) | Dihilangkan pada layar sempit                                     |
-| UI      | Headline + pemilih                                                 | 0                            | `z-index` tertinggi                                               |
-
-**Rumus:** `translateY = scrollY × k` (px) untuk lapisan latar. Nilai `k` positif membuat lapisan tampak bergerak lebih lambat daripada konten.
-
-**Implementasi (urutan preferensi):**
-
-1. **CSS scroll-driven animations** (`animation-timeline: scroll(root)`) di dalam `@supports`.
-2. **Fallback JS:** satu _passive scroll listener_ + `requestAnimationFrame` yang menulis `--sy` (nilai `scrollY` yang dibatasi 0–tinggi hero) pada elemen hero; aktif hanya saat hero terlihat (IntersectionObserver).
-
-```css
-.hero-layer {
-    transform: translate3d(0, calc(var(--sy, 0) * var(--k) * 1px), 0);
-    will-change: transform; /* hanya pada ≤ 5 lapisan */
-}
-@media (prefers-reduced-motion: reduce) {
-    .hero-layer {
-        transform: none !important;
-        animation: none !important;
-    }
-}
-```
+| Unsur         | Aturan                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| Latar         | Satu ilustrasi Makassar melingkar yang menutup layar dan berputar 72° per bagian mengikuti gulir          |
+| Panel hero    | Gaya stiker: putih, garis tepi gelap, sudut 28 px, kepala bergradasi hijau                                |
+| Layar pembuka | Logo dan dua lingkaran warna; menunggu gambar utama, maksimal ±5 detik                                    |
+| Tokoh         | Petugas dan kerucut muncul di bagian setelah hero, bukan di hero                                          |
+| Font          | Satoshi untuk semua teks, termasuk logo                                                                   |
+| Warna         | Gradasi `#CCDC41` → `#1BAB65` untuk aksen; tombol utama `#0F7A45` dengan teks putih; teks gelap `#102D25` |
 
 **Aturan performa dan keamanan UX (MUST):**
 
-- Hanya animasikan `transform` dan `opacity`. Jangan menganimasikan `top/left/height`.
-- **Jangan** memakai `background-attachment: fixed` (rusak di iOS) dan **jangan** membajak gulir (tanpa scroll-snap paksa, tanpa mengubah kecepatan gulir bawaan).
-- Tinggi hero `100svh` (min 560 px). Pada ponsel: maksimal 3 lapisan bergerak, amplitudo lebih kecil.
-- Total aset hero ≤ 400 KB; tiap lapisan SVG ≤ 100 KB. Lapisan dekoratif `aria-hidden="true"`.
-- `prefers-reduced-motion: reduce` → semua lapisan statis, tanpa drift, tanpa translateX, scroll halus dimatikan.
-- Target 60 fps pada ponsel Android kelas menengah; bila turun, kurangi lapisan, jangan menambah kerumitan.
-- Bagian C dan D memakai _scroll-reveal_ sederhana (fade + translateY 24 px, 400 ms, sekali per elemen, via IntersectionObserver). Parallax ringan tambahan di bagian D (mis. marka jalan bergeser) **boleh**, tetapi tidak wajib.
-- Jangan memuat pustaka peta di `/` (tidak ada peta di landing).
+- Hanya animasikan `transform`, `opacity`, dan `clip-path` (layar pembuka).
+- **Jangan** memakai `background-attachment: fixed` dan **jangan** memaksa _scroll-snap_ vertikal. Gulir dihaluskan dengan Lenis; daftar di dalam panel tetap bergulir biasa.
+- Gambar dunia: ≤ 600 KB di desktop dan ≤ 250 KB di ponsel. Gambar dekoratif disembunyikan dari pembaca layar.
+- Layar ≤ 1024 px: judul dan panel bersusun, tinggi hero mengikuti isi (minimal `100svh`), tombol gulir disembunyikan di hero.
+- `prefers-reduced-motion: reduce` → latar dan tokoh tidak bergerak, gulir halus dimatikan.
+- Target 60 fps pada ponsel Android kelas menengah.
+- Jangan memuat pustaka peta di `/`.
 
 **Acceptance Criteria — `/`**
 
 - [P1] Tanpa login, halaman terbuka dan menampilkan pemilih kelurahan di dalam hero.
-- [P1] Mengetik potongan nama kelurahan menyaring daftar; memilih satu opsi menampilkan bagian C berisi proyek `Sedang berjalan` kelurahan itu dari data seed.
+- [P1] Sebelum memilih, panel menampilkan contoh hasil berlabel `Contoh`.
+- [P1] Mengetik potongan nama kelurahan menyaring daftar; memilih satu opsi langsung menampilkan di panel yang sama proyek `Sedang berjalan` kelurahan itu dari data seed.
 - [P1] Kelurahan tanpa proyek berjalan menampilkan empty state, bukan error.
 - [P1] Proyek berizin yang mulai ≤ 30 hari lagi tampil di bagian "Segera dimulai" (v2.2).
 - [P1] Proyek `Dalam pengajuan`/`Perlu revisi` tidak pernah tampil.
-- [P1] Bagian D dan footer tampil di bawah hasil; label `Data simulasi bukan informasi aktual` terlihat.
-- [P1] Parallax berjalan pada gulir; dengan `prefers-reduced-motion` semua lapisan statis.
+- [P1] Penjelasan dan footer tampil di bawah hero; label `Data simulasi bukan informasi aktual` terlihat.
+- [P1] Latar berputar mengikuti gulir; dengan `prefers-reduced-motion` latar statis.
+- [P1] Tautan login hanya ada di footer (`Petugas instansi`).
 - [P1] Pengguna internal yang login dan membuka `/` dialihkan ke `/dashboard`.
 - [P2] URL `/?kel=<id>` langsung menampilkan hasil; pilihan terakhir diingat.
-- [P2] Chip `Kel. X ▾` muncul di top bar sticky setelah hero.
 - [P2] "Gunakan lokasi saya" berfungsi dan menangani penolakan izin.
 - [P2] Pemilih bisa dioperasikan penuh dengan keyboard dan pembaca layar.
 
@@ -844,8 +829,7 @@ Setiap halaman yang membaca data punya: _loading_ (skeleton), _kosong_, _galat +
 
 - **Warna aksen:** gradasi angka "1" pada logo 419 Tahun Kota Makassar, `#CCDC41` → `#1BAB65`.
 - **Tombol utama dan tautan:** hijau tua `#0F7A45` dengan teks putih. Teks putih di atas `#1BAB65` kurang kontras untuk WCAG AA, jadi gradasi hanya dipakai untuk aksen dan dekorasi.
-- **Navy dan amber** dari proposal hanya dipakai di ilustrasi hero.
-- **Font:** Satoshi, disimpan di server sendiri.
+- **Font:** Satoshi untuk seluruh website, termasuk `/publik`, disimpan di server sendiri. Lisensi ITF FFL melarang file-nya disebarkan lewat repository, jadi file diunduh otomatis dari Fontshare saat `npm run dev`/`npm run build` (`scripts/ambil-font.mjs`).
 - **Logo:** logo teks SIPAKAINGE dengan Satoshi dan aksen gradasi hijau.
 - **Komponen:** shadcn/Radix dari starter kit, ditata dengan Tailwind. Gaya ramah seperti daisyUI: sudut membulat, warna jelas, bentuk sederhana. AffectUI dan paket daisyUI tidak dipasang.
 - Hijau juga berarti `Berizin` dan `Baru selesai`; badge status selalu memakai ikon dan teks agar tidak tertukar dengan warna merek.
@@ -1125,7 +1109,7 @@ Setelah satu pihak menekan `Ajukan koordinasi` pada konflik S1×S2, `Menunggu ta
 - **Bahasa:** UI seluruhnya Bahasa Indonesia; zona waktu WITA.
 - **Responsif:** _mobile-first_; landing dan `/publik` diuji di 360 px; halaman internal nyaman di layar ≥ 1024 px dan layak di tablet.
 - **Performa (target):** LCP ≤ 2,5 detik di 4G pada landing; pustaka peta hanya dimuat di halaman yang memerlukannya (_lazy_); deteksi konflik dan hasilnya ≤ 3 detik untuk puluhan proyek; hindari pustaka besar (Gantt, parallax, dll. dibuat ringan).
-- **Aksesibilitas:** kontras WCAG AA; seluruh kontrol bisa dioperasikan keyboard; label ARIA pada combobox kelurahan; fokus terlihat; lapisan parallax dekoratif disembunyikan dari pembaca layar; informasi tidak hanya lewat warna.
+- **Aksesibilitas:** kontras WCAG AA; seluruh kontrol bisa dioperasikan keyboard; label ARIA pada combobox kelurahan; fokus terlihat; gambar dekoratif disembunyikan dari pembaca layar; informasi tidak hanya lewat warna.
 - **Ketahanan demo:** semua panggilan jaringan (Gemini, peta BIG) punya _timeout_ dan pesan galat yang jelas; data seed dapat di-reset kapan saja.
 - **Privasi:** PIC tidak dipublikasikan atau dikirim ke Gemini; lokasi pengguna tidak disimpan. Data login (IP, perangkat) disamarkan, hanya untuk Super Admin, retensi 30 hari, dan mengacu pada ketentuan pelindungan data pribadi yang berlaku.
 
@@ -1169,13 +1153,13 @@ GLOSSARY.md                      # istilah baku
 0. **Prototipe peta 3D (P1, paling awal):** bangunan BIG + satu koridor Jl. Aroepala + tombol 2D. Hasilnya menentukan teknologi peta.
 1. **Fondasi (P1):** konstanta, enum, migrasi, detektor + saran tanggal aman beserta tesnya, seeder kelurahan/akun/proyek, login, policy.
 2. **Inti demo (P1):** `/login` Mode Demo → `/dashboard` → `/proyek/tambah` (**Simpan & cek konflik**) → `/konflik` → `/rekomendasi/:id` (Gemini nyata + **Ajukan koordinasi**) → **putar waktu di peta 3D** → **setujui usulan dan validasi izin dengan blokir konflik** → **`/publik` tab Peta** → **`/` versi dasar** (picker + hasil + penjelasan + footer, tanpa parallax).
-3. **Pelengkap (P2):** `/proyek`, `/proyek/:id` (progres, QR), edit proyek, tab Proyek dan detail publik, **parallax landing**, notifikasi, role switcher, reset demo, coba jadwal lain, terapkan jadwal yang disepakati, validasi algoritma atas usulan Gemini, geolokasi.
+3. **Pelengkap (P2):** `/proyek`, `/proyek/:id` (progres, QR), edit proyek, tab Proyek dan detail publik, notifikasi, role switcher, reset demo, coba jadwal lain, terapkan jadwal yang disepakati, validasi algoritma atas usulan Gemini, geolokasi.
 4. **Terakhir (P3):** tab Info, 403/404, rapikan landing, "Perlu update", polesan visual.
 5. **Deploy ke Hostinger**, setelah aplikasi berjalan di laptop. Sisakan waktu untuk menguji peta dan Gemini dari server sebelum code freeze 20 Desember.
 
 **Tambahan v2.1:** setelah inti demo (P1) selesai, kerjakan **P2**: lima varian halaman laporan (7.10A, berbasis konfigurasi dari blok bersama) dan halaman Super Admin (pengguna, peran baca saja, riwayat login). **P3**: blok sudut pandang Gemini per peran, daftar periksa, sesi aktif/paksa keluar, pencatatan login gagal, perkiraan lokasi dari IP.
 
-**Pembagian peran tim (acuan proposal 3H):** Hacker — detektor, Laravel, Gemini, peta 3D; Hipster — UI/UX, landing + parallax, peta; Hustler — seed data, naskah demo, validasi alur dan label.
+**Pembagian peran tim (acuan proposal 3H):** Hacker — detektor, Laravel, Gemini, peta 3D; Hipster — UI/UX, landing, peta; Hustler — seed data, naskah demo, validasi alur dan label.
 
 ---
 
@@ -1205,7 +1189,7 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 4. Membuka `/rekomendasi/:id` untuk kedua konflik: keluaran **nyata Gemini** tampil; klik **`Ajukan koordinasi`** (Opsi 1) → status berubah di database; label `Keputusan tetap pada manusia` terlihat.
 5. Sebagai Admin, `Berizin` untuk proyek ISP **masih terkunci** dengan alasan yang jelas.
 6. Ganti peran ke PDAM lalu Dinas PU: notifikasi terlihat, masing-masing `Setujui usulan` → kedua konflik `Disepakati`. `Minta penyesuaian` juga berfungsi dan tercatat.
-7. Admin mengubah proyek ISP ke **`Berizin`**; buka `/publik` (ponsel): proyek muncul di peta, daftar, dan pencarian. Buka **`/`**: hero parallax tampil; memilih kelurahannya menampilkan proyek ISP di **"Segera dimulai"** dan S1 di **"Sedang dikerjakan"**; kelurahan tanpa proyek menampilkan empty state.
+7. Admin mengubah proyek ISP ke **`Berizin`**; buka `/publik` (ponsel): proyek muncul di peta, daftar, dan pencarian. Buka **`/`**: panel cek kelurahan tampil; memilih kelurahannya menampilkan proyek ISP di **"Segera dimulai"** dan S1 di **"Sedang dikerjakan"**; kelurahan tanpa proyek menampilkan empty state.
 8. ISP mengubah jadwal ke tanggal "bebas semua konflik" (`+35 → +45`) → kedua konflik menjadi `Terselesaikan` dan metrik Admin menjadi 9 / 2 / 3 / 6 tanpa muat ulang. Izin tetap `Berizin`, tetapi proyek tidak lagi tampil ke warga karena mulainya lebih dari 30 hari lagi.
 9. **Laporan per peran (P2):** Dinas PU, PDAM, dan ISP membuka `/konflik`: tiga halaman berbeda (judul, KPI, modul khas). Opsi 1/2 Gemini identik untuk konflik yang sama; Dinas PU dapat menyimpan Tinjauan teknis.
 10. **Super Admin (P2):** `/superadmin/aktivitas-login` menampilkan login barusan; mengubah peran satu pengguna berlaku setelah login ulang dan tercatat di `role_audits`; Super Admin yang membuka `/dashboard` atau `/proyek` mendapat 403.
@@ -1227,7 +1211,7 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 | Masalah hosting baru ketahuan di akhir                                  | Sisakan waktu deploy sebelum code freeze; siapkan demo dari laptop sebagai cadangan                               |
 | SumoPod gangguan atau saldo habis                                       | Cek saldo sebelum demo; cache rekomendasi nyata                                                                   |
 | Proposal menyebut Firebase dan Google Maps                              | Perbarui slide arsitektur; jelaskan alasannya (ADR 0001 dan 0002)                                                 |
-| Parallax berat di ponsel kelas menengah                                 | Maksimal 3 lapisan di ponsel, hanya `transform`, bisa dimatikan; fungsi tidak bergantung pada animasi             |
+| Animasi landing berat di ponsel kelas menengah                          | Gambar dunia lebih kecil di ponsel, hanya `transform`, bisa dimatikan; fungsi tidak bergantung pada animasi       |
 | Koordinat seed melenceng dari jalan                                     | Tracing manual di peta; periksa visual sebelum demo                                                               |
 | Juri membandingkan angka slide dengan demo                              | Sebut mockup sebagai ilustrasi; KPI sebagai target                                                                |
 | Juri mempertanyakan peran Kominfo dalam izin                            | Label `Status izin (simulasi — sinkron dari sistem perizinan)`                                                    |

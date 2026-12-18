@@ -1,28 +1,12 @@
-@font-face {
-    font-family: Barlow Condensed;
-    src: url("./fonts/barlow-condensed-800.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 800;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: Manrope;
-    src: url("./fonts/manrope-variable.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 200 800;
-    font-display: swap;
-}
-
 .edition {
     --atlas-night: #102923;
     --atlas-paper: #fff7e9;
     --atlas-lime: #e0f881;
     --atlas-teal: #203f38;
-    --atlas-display: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
+    --atlas-display: Satoshi, system-ui, sans-serif;
     color: var(--atlas-paper);
     background: var(--atlas-night);
-    font-family: Manrope, Inter, system-ui, sans-serif;
+    font-family: Satoshi, system-ui, sans-serif;
 }
 
 .atlas {
