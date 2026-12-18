@@ -802,8 +802,8 @@ Setiap halaman yang membaca data punya: *loading* (skeleton), *kosong*, *galat +
 
 ### 8.7 Identitas visual (v2.2)
 
-- **Warna aksen:** gradasi angka "1" pada logo 419 Tahun Kota Makassar, kira-kira `#C7D847` → `#1CAE64` (diambil dari gambar; ganti bila kode warna resmi tersedia).
-- **Tombol utama dan tautan:** hijau tua `#0F7A45` dengan teks putih. Teks putih di atas `#1CAE64` kurang kontras untuk WCAG AA, jadi gradasi hanya dipakai untuk aksen dan dekorasi.
+- **Warna aksen:** gradasi angka "1" pada logo 419 Tahun Kota Makassar, `#CCDC41` → `#1BAB65`.
+- **Tombol utama dan tautan:** hijau tua `#0F7A45` dengan teks putih. Teks putih di atas `#1BAB65` kurang kontras untuk WCAG AA, jadi gradasi hanya dipakai untuk aksen dan dekorasi.
 - **Navy dan amber** dari proposal hanya dipakai di ilustrasi hero.
 - **Font:** Satoshi, disimpan di server sendiri.
 - **Logo:** logo teks SIPAKAINGE dengan Satoshi dan aksen gradasi hijau.
