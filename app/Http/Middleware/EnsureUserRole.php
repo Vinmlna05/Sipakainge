@@ -32,7 +32,7 @@ class EnsureUserRole
             ]);
         }
 
-        if (! $user->hasAnyRole($roles)) {
+        if (! $user->hasAnyRole(array_values($roles))) {
             if ($request->expectsJson() && ! $request->header('X-Inertia')) {
                 abort(403, 'Anda tidak memiliki akses ke halaman ini.');
             }

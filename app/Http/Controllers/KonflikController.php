@@ -8,7 +8,6 @@ use App\Support\ConflictDetector;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -303,7 +302,7 @@ class KonflikController extends Controller
 
     public function regenerateRecommendation(Request $request, string $konflikId): RedirectResponse
     {
-        [$roleEnum, $isAdmin] = $this->roleContext($request);
+        [$roleEnum, , $isAdmin] = $this->roleContext($request);
         $today = CarbonImmutable::now('Asia/Makassar')->startOfDay();
         $projects = $this->projects->allProjects($request, $today);
         $conflict = $this->resolveScopedConflict($this->projects->allConflicts($request, $today), $konflikId, $roleEnum, $isAdmin);
@@ -681,7 +680,7 @@ class KonflikController extends Controller
             'gapDays' => $gapDays,
             'rangeLabel' => $interval !== null
                 ? 'Irisan '.$interval['days'].' hari'
-                : ($gapDays !== null ? 'Jarak waktu '.$gapDays.' hari' : 'Tidak ada irisan'),
+                : 'Jarak waktu '.$gapDays.' hari',
             'tinjauanTeknis' => $conflict['tinjauanTeknis'] ?? null,
         ];
     }
@@ -867,7 +866,7 @@ class KonflikController extends Controller
                 }
 
                 $end = CarbonImmutable::parse($project['tanggalSelesai'].' 12:00:00', 'Asia/Makassar');
-                $daysElapsed = (int) round(($today->timestamp - $end->timestamp) / 86_400);
+                $daysElapsed = (int) round(($today->getTimestamp() - $end->getTimestamp()) / 86_400);
 
                 if ($project['statusPelaksanaan'] !== 'SELESAI' && $daysElapsed > 90) {
                     continue;
@@ -1019,6 +1018,7 @@ class KonflikController extends Controller
     }
 
     /**
+     * @param  array<string, mixed>  $conflict
      * @param  list<array<string, mixed>>  $projects
      */
     private function nearbyExcavationForRunning(array $conflict, string $instansi, array $projects): bool
@@ -1180,6 +1180,7 @@ class KonflikController extends Controller
     }
 
     /**
+     * @param  list<string>  $agencies
      * @return list<array{instansi: string, instansiLabel: string, status: string, statusLabel: string, alasan: string|null, waktu: string|null, waktuLabel: string|null}>
      */
     private function reviewsPayload(Request $request, string $konflikId, array $agencies): array
@@ -1189,16 +1190,16 @@ class KonflikController extends Controller
 
         foreach ($agencies as $agency) {
             $row = $stored[$agency] ?? ['status' => 'MENUNGGU', 'alasan' => null, 'waktu' => null];
-            $status = $row['status'] ?? 'MENUNGGU';
+            $status = $row['status'];
 
             $rows[] = [
                 'instansi' => $agency,
                 'instansiLabel' => $this->instansiLabel($agency),
                 'status' => $status,
                 'statusLabel' => self::REVIEW_LABEL[$status] ?? $status,
-                'alasan' => $row['alasan'] ?? null,
-                'waktu' => $row['waktu'] ?? null,
-                'waktuLabel' => $this->formatTimestamp($row['waktu'] ?? null),
+                'alasan' => $row['alasan'],
+                'waktu' => $row['waktu'],
+                'waktuLabel' => $this->formatTimestamp($row['waktu']),
             ];
         }
 
@@ -1222,7 +1223,7 @@ class KonflikController extends Controller
             'submittedBy' => $state['submittedBy'] ?? null,
             'submittedAt' => $state['submittedAt'] ?? null,
             'applied' => is_array($state['applied'] ?? null) ? $state['applied'] : [],
-            'sequence' => is_array($state['sequence'] ?? null) ? $state['sequence'] : [],
+            'sequence' => is_array($state['sequence'] ?? null) ? array_values($state['sequence']) : [],
         ];
     }
 
@@ -1261,6 +1262,7 @@ class KonflikController extends Controller
 
     /**
      * @param  array<string, mixed>  $conflict
+     * @param  array<string, mixed>  $changes
      */
     private function updateConflict(Request $request, array $conflict, array $changes): void
     {
@@ -1293,7 +1295,7 @@ class KonflikController extends Controller
     {
         $all = $request->session()->get(self::SESSION_NOTIFICATIONS, []);
 
-        return array_reverse(is_array($all[$konflikId] ?? null) ? $all[$konflikId] : []);
+        return array_reverse(is_array($all[$konflikId] ?? null) ? array_values($all[$konflikId]) : []);
     }
 
     /**
@@ -1352,8 +1354,8 @@ class KonflikController extends Controller
 
     private function formatDateId(string $date): string
     {
-        return CarbonImmutable::createFromFormat('Y-m-d', $date, 'Asia/Makassar')
-            ->locale('id')
+        return CarbonImmutable::parse($date, 'Asia/Makassar')
+            ->settings(['locale' => 'id'])
             ->translatedFormat('d M Y');
     }
 

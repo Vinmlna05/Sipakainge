@@ -238,7 +238,7 @@ class DashboardController extends Controller
             ? $conflicts
             : array_values(array_filter($conflicts, fn (array $c): bool => $c['instansiA'] === $instansi || $c['instansiB'] === $instansi));
 
-        $activeConflicts = array_values(array_filter($scopedConflicts, fn (array $c): bool => $c['status'] !== 'TERSELESAIKAN'));
+        $activeConflicts = array_values(array_filter($scopedConflicts, $this->isActiveConflict(...)));
 
         $conflictProjectIds = [];
         foreach ($activeConflicts as $conflict) {
@@ -397,7 +397,7 @@ class DashboardController extends Controller
                 'sedangBerjalan' => count(array_filter($scopedProjects, fn (array $p): bool => $p['statusPelaksanaan'] === 'SEDANG_BERJALAN')),
                 'potensiKonflik' => count($activeConflicts),
                 'galiTutupGali' => count(array_filter($activeConflicts, fn (array $c): bool => $c['tipe'] === 'GALI_TUTUP_GALI')),
-                'menungguTinjauan' => count(array_filter($activeConflicts, fn (array $c): bool => $c['tinjauanTeknis'] === null)),
+                'menungguTinjauan' => count(array_filter($activeConflicts, $this->awaitsTechnicalReview(...))),
                 'perluKoordinasi' => count($conflictProjectIds),
             ],
             UserRole::PDAM => [
@@ -532,5 +532,21 @@ class DashboardController extends Controller
             ],
             default => [],
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $conflict
+     */
+    private function isActiveConflict(array $conflict): bool
+    {
+        return $conflict['status'] !== 'TERSELESAIKAN';
+    }
+
+    /**
+     * @param  array<string, mixed>  $conflict
+     */
+    private function awaitsTechnicalReview(array $conflict): bool
+    {
+        return $conflict['tinjauanTeknis'] === null;
     }
 }

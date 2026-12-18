@@ -6,16 +6,16 @@ Revisi landing memakai satu panorama Makassar di belakang tiga bagian. ScrollTri
 
 ZIP ini berisi proyek hasil resolusi dari snapshot konflik. Simpan folder `.git` dan konfigurasi `.env` pada repo lokal. Salin sembilan file berikut dari ZIP ke path yang sama pada repo yang sedang merge.
 
-| File | Resolusi |
-| --- | --- |
-| `README-SIPAKAINGE.md` | Langkah menyelesaikan merge dan menjalankan demo |
-| `public/sipakainge/app.js` | Landing panorama, filter kelurahan, portal, dan detail publik |
-| `public/sipakainge/index.html` | Memuat stylesheet bersama dan stylesheet panorama |
-| `public/sipakainge/scene.js` | Renderer Canvas 2D yang dipakai uji geometri |
-| `public/sipakainge/style.css` | Gaya bersama untuk portal dan detail publik |
-| `routes/web.php` | Rute publik dan rute internal dengan middleware masing-masing |
-| `scripts/test-public.mjs` | Pengujian data publik dan geometri Canvas |
-| `database/seeders/RoleUsersSeeder.php` | Email riwayat demo sesuai akun kedua PDAM dan ISP |
+| File                                                | Resolusi                                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `README-SIPAKAINGE.md`                              | Langkah menyelesaikan merge dan menjalankan demo                                               |
+| `public/sipakainge/app.js`                          | Landing panorama, filter kelurahan, portal, dan detail publik                                  |
+| `public/sipakainge/index.html`                      | Memuat stylesheet bersama dan stylesheet panorama                                              |
+| `public/sipakainge/scene.js`                        | Renderer Canvas 2D yang dipakai uji geometri                                                   |
+| `public/sipakainge/style.css`                       | Gaya bersama untuk portal dan detail publik                                                    |
+| `routes/web.php`                                    | Rute publik dan rute internal dengan middleware masing-masing                                  |
+| `scripts/test-public.mjs`                           | Pengujian data publik dan geometri Canvas                                                      |
+| `database/seeders/RoleUsersSeeder.php`              | Email riwayat demo sesuai akun kedua PDAM dan ISP                                              |
 | `tests/Feature/RoleDashboardsAndGovernanceTest.php` | Login enam peran memakai email dari seeder. Uji akun nonaktif memeriksa pesan penolakan khusus |
 
 Jalankan perintah ini dari repo lokal.

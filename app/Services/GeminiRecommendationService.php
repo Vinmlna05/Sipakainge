@@ -677,10 +677,10 @@ class GeminiRecommendationService
         return [
             'sudutPandang' => $role,
             'ringkasan' => $roleContext['ringkasan'],
-            'prioritas' => array_values($roleContext['prioritas']),
-            'risiko' => array_values($roleContext['risiko']),
-            'langkahUntukPeran' => array_values($roleContext['langkahUntukPeran']),
-            'pertanyaanUntukPihakLain' => array_values($roleContext['pertanyaanUntukPihakLain']),
+            'prioritas' => $roleContext['prioritas'],
+            'risiko' => $roleContext['risiko'],
+            'langkahUntukPeran' => $roleContext['langkahUntukPeran'],
+            'pertanyaanUntukPihakLain' => $roleContext['pertanyaanUntukPihakLain'],
         ];
     }
 
@@ -739,7 +739,7 @@ class GeminiRecommendationService
 
         $date = CarbonImmutable::createFromFormat('Y-m-d', $value, 'Asia/Makassar');
 
-        if ($date === false || $date->format('Y-m-d') !== $value) {
+        if ($date === null || $date->format('Y-m-d') !== $value) {
             throw new RuntimeException('Invalid date in Gemini output.');
         }
 
@@ -786,8 +786,8 @@ class GeminiRecommendationService
 
     private function formatDateId(string $date): string
     {
-        return CarbonImmutable::createFromFormat('Y-m-d', $date, 'Asia/Makassar')
-            ->locale('id')
+        return CarbonImmutable::parse($date, 'Asia/Makassar')
+            ->settings(['locale' => 'id'])
             ->translatedFormat('d M Y');
     }
 }
