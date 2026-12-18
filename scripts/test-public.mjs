@@ -5,8 +5,74 @@ import {
     filterProjects,
     visible,
     normalize,
+    setProjects,
 } from '../public/sipakainge/data.js';
 import { mountCity } from '../public/sipakainge/scene.js';
+const hari = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const proyek = (id, ruas, kel, mulai, selesai, status, dampak) => ({
+    id,
+    nama: id,
+    ruas,
+    instansi: 'PDAM',
+    kelurahanIds: [kel],
+    tanggalMulai: hari(mulai),
+    tanggalSelesai: hari(selesai),
+    statusIzin: 'Berizin',
+    statusPelaksanaan: status,
+    dampak,
+});
+// Bentuknya sama dengan jawaban `/publik/data`.
+setProjects([
+    proyek(
+        'S1',
+        'Jl. Aroepala',
+        'rappocini-gunung-sari',
+        -3,
+        11,
+        'Sedang berjalan',
+        'Penyempitan lajur',
+    ),
+    proyek(
+        'S3',
+        'Jl. Pengayoman',
+        'panakkukang-masale',
+        2,
+        12,
+        'Direncanakan',
+        'Tidak ada',
+    ),
+    proyek(
+        'S5',
+        'Jl. Penghibur',
+        'ujung-pandang-losari',
+        -40,
+        -10,
+        'Selesai',
+        'Tidak ada',
+    ),
+    proyek(
+        'S7',
+        'Jl. Perintis Kemerdekaan',
+        'tamalanrea-tamalanrea',
+        15,
+        45,
+        'Direncanakan',
+        'Tidak ada',
+    ),
+    proyek(
+        'S8',
+        'Jl. Perintis Kemerdekaan',
+        'biringkanaya-daya',
+        -10,
+        5,
+        'Sedang berjalan',
+        'Penutupan sebagian',
+    ),
+]);
 assert.equal(kelurahan.length, 153);
 assert.equal(new Set(kelurahan.map((k) => k.id)).size, 153);
 assert.equal(new Set(kelurahan.map((k) => k.kecamatan)).size, 15);

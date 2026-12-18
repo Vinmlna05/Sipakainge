@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowUpRight,
-    Check,
     CheckSquare,
     Droplets,
     GitMerge,
@@ -12,8 +11,8 @@ import {
     Square,
     Zap,
 } from 'lucide-react';
-import { useState } from 'react';
 import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
+import TinjauanTeknisForm from '@/components/konflik/tinjauan-teknis-form';
 import { useSessionState } from '@/hooks/use-session-state';
 import type {
     ConflictItem,
@@ -25,14 +24,6 @@ type Props = {
     panel: ProjectFieldPanel;
     conflicts: ConflictItem[];
     projectId: string;
-};
-
-type Stance = 'MENDUKUNG' | 'MENDUKUNG_DENGAN_SYARAT' | 'KEBERATAN';
-
-const STANCE_LABEL: Record<Stance, string> = {
-    MENDUKUNG: 'Mendukung',
-    MENDUKUNG_DENGAN_SYARAT: 'Dengan syarat',
-    KEBERATAN: 'Keberatan',
 };
 
 const PDAM_CHECKLIST = [
@@ -189,16 +180,6 @@ function Checklist({
 }
 
 function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
-    const [stances, setStances] = useSessionState<Record<string, Stance>>(
-        'sipakainge.dashboard.pu.stances',
-        {},
-    );
-    const [notes, setNotes] = useSessionState<Record<string, string>>(
-        'sipakainge.dashboard.pu.notes',
-        {},
-    );
-    const [savedFeedback, setSavedFeedback] = useState<string | null>(null);
-
     return (
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
             <div className="rounded-[24px] bg-[#f7f9f3] p-4 sm:p-5">
@@ -346,9 +327,6 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                 ) : (
                     <div className="mt-3 space-y-3">
                         {panel.technicalReviews.map((conflict) => {
-                            const currentStance = stances[conflict.id];
-                            const currentNote = notes[conflict.id] ?? '';
-
                             return (
                                 <div
                                     key={conflict.id}
@@ -385,77 +363,7 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                         {conflict.ringkasanWaktu}
                                     </p>
 
-                                    <div className="mt-3 flex flex-wrap gap-1.5">
-                                        {(
-                                            Object.keys(
-                                                STANCE_LABEL,
-                                            ) as Stance[]
-                                        ).map((stanceKey) => {
-                                            const active =
-                                                currentStance === stanceKey;
-                                            return (
-                                                <button
-                                                    key={stanceKey}
-                                                    type="button"
-                                                    aria-pressed={active}
-                                                    onClick={() => {
-                                                        setStances(
-                                                            (
-                                                                prev: Record<
-                                                                    string,
-                                                                    Stance
-                                                                >,
-                                                            ) => ({
-                                                                ...prev,
-                                                                [conflict.id]:
-                                                                    stanceKey,
-                                                            }),
-                                                        );
-                                                        setSavedFeedback(
-                                                            conflict.id,
-                                                        );
-                                                    }}
-                                                    className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${
-                                                        active
-                                                            ? 'bg-[#0f7a45] text-white shadow-[0_14px_28px_-16px_rgba(15,122,69,0.9)]'
-                                                            : 'border border-[#dfe8da] bg-white text-[#35483e] hover:bg-[#f4f8f0]'
-                                                    }`}
-                                                >
-                                                    {STANCE_LABEL[stanceKey]}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-
-                                    <div className="mt-2.5 flex items-center gap-2">
-                                        <input
-                                            type="text"
-                                            value={currentNote}
-                                            onChange={(e) =>
-                                                setNotes(
-                                                    (
-                                                        prev: Record<
-                                                            string,
-                                                            string
-                                                        >,
-                                                    ) => ({
-                                                        ...prev,
-                                                        [conflict.id]:
-                                                            e.target.value,
-                                                    }),
-                                                )
-                                            }
-                                            aria-label={`Catatan teknis untuk konflik ${conflict.instansiA} dan ${conflict.instansiB}`}
-                                            placeholder="Catatan teknis pemulihan/pengaspalan..."
-                                            className="h-9 min-w-0 flex-1 rounded-full border border-transparent bg-[#f2f5ed] px-3.5 text-xs text-[#12261f] placeholder:text-[#8b9b92] focus:border-[#1bab65] focus:bg-white focus:outline-none"
-                                        />
-                                        {savedFeedback === conflict.id && (
-                                            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#0f7a45]">
-                                                <Check className="size-3" />
-                                                Tercatat
-                                            </span>
-                                        )}
-                                    </div>
+                                    <TinjauanTeknisForm conflict={conflict} />
 
                                     <Link
                                         href={`/rekomendasi/${conflict.id}`}
@@ -466,7 +374,7 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                     </Link>
                                     <p className="mt-2 text-[10px] text-[#8b9b92]">
                                         Tinjauan hanya dapat ditulis oleh Dinas
-                                        PU dan tersimpan di sesi demo.
+                                        PU dan terlihat oleh instansi terkait.
                                     </p>
                                 </div>
                             );

@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Activity,
     AlertTriangle,
@@ -26,7 +26,10 @@ import { DashboardEmpty } from '@/components/dashboard/dashboard-state';
 import CorridorMap from '@/components/dashboard/corridor-map';
 import FieldWorkPanel from '@/components/proyek/field-work-panel';
 import RevealTitle from '@/components/reveal-title';
-import { useSessionState } from '@/hooks/use-session-state';
+import {
+    izin as simpanIzin,
+    pelaksanaan as simpanPelaksanaan,
+} from '@/routes/proyek';
 import type {
     ConflictItem,
     ProjectDetailItem,
@@ -442,9 +445,6 @@ function PermitValidationPanel({
                 <CheckCircle2 className="size-4" />
                 Simpan keputusan izin
             </button>
-            <p className="mt-2 text-center text-[10px] leading-relaxed text-[#8b9b92]">
-                Perubahan tersimpan pada sesi demo browser ini.
-            </p>
         </section>
     );
 }
@@ -668,7 +668,7 @@ function QrPanel({
     const unavailableDescription = !approved
         ? 'QR hanya dapat dibagikan setelah status izin efektif Berizin.'
         : !publicDetailAvailable
-          ? 'Proyek ini sudah berizin pada sesi lokal, tetapi belum termasuk data publik demo. Sinkronkan status publik terlebih dahulu.'
+          ? 'Pekerjaan ini sudah lama selesai sehingga tidak lagi tampil di portal publik.'
           : 'Gagal membuat gambar QR. Coba muat ulang halaman.';
 
     return (
@@ -839,29 +839,12 @@ export default function ProjectShow({
     const fullAccess = access === 'full';
     const instansiMeta = INSTANSI_META[project.instansi];
 
-    const [izinOverrides, setIzinOverrides] = useSessionState<
-        Record<string, IzinStatus>
-    >('sipakainge.dashboard.admin.izin', {});
-    const [permitNotes, setPermitNotes] = useSessionState<
-        Record<string, string>
-    >('sipakainge.proyek.izinCatatan', {});
-    const [progressOverrides, setProgressOverrides] = useSessionState<
-        Record<string, number>
-    >('sipakainge.proyek.progres', {});
-    const [pelaksanaanOverrides, setPelaksanaanOverrides] = useSessionState<
-        Record<string, PelaksanaanStatus>
-    >('sipakainge.proyek.pelaksanaan', {});
-
-    const effectiveIzin: IzinStatus | null =
-        izinOverrides[project.id] ?? project.statusIzin;
-    const adminNote = permitNotes[project.id] ?? project.catatanAdmin ?? '';
+    const effectiveIzin: IzinStatus | null = project.statusIzin;
+    const [adminNote, setAdminNote] = useState(project.catatanAdmin ?? '');
     const effectivePelaksanaan: PelaksanaanStatus =
-        pelaksanaanOverrides[project.id] ??
-        project.statusPelaksanaan ??
-        'DIRENCANAKAN';
-    const effectiveProgress = clampPercent(
-        progressOverrides[project.id] ?? project.progres ?? 0,
-    );
+        project.statusPelaksanaan ?? 'DIRENCANAKAN';
+    const effectiveProgress = clampPercent(project.progres ?? 0);
+    const [saving, setSaving] = useState(false);
 
     const [pendingIzin, setPendingIzin] = useState<IzinStatus>(
         effectiveIzin ?? 'DALAM_PENGAJUAN',
@@ -877,6 +860,41 @@ export default function ProjectShow({
         null,
     );
 
+    const kirim = (
+        url: string,
+        data: Record<string, string | number>,
+        onError: (message: string | null) => void,
+        onSaved: () => void,
+    ) => {
+        if (saving) {
+            return;
+        }
+
+        setPermitFeedback(null);
+        setProgressFeedback(null);
+        onError(null);
+        router.patch(url, data, {
+            preserveScroll: true,
+            preserveState: true,
+            onStart: () => setSaving(true),
+            onFinish: () => setSaving(false),
+            onError: (errors) => onError(Object.values(errors)[0] ?? null),
+            onSuccess: (page) => {
+                // Aturan bisnis bisa menolak di server, misalnya konflik baru muncul.
+                const ditolak = (page.props.flash as { error?: string | null })
+                    ?.error;
+
+                if (ditolak) {
+                    onError(ditolak);
+
+                    return;
+                }
+
+                onSaved();
+            },
+        });
+    };
+
     const handleSelectIzin = (status: IzinStatus) => {
         setPendingIzin(status);
         setPermitError(null);
@@ -884,10 +902,7 @@ export default function ProjectShow({
     };
 
     const handlePermitNoteChange = (value: string) => {
-        setPermitNotes((prev: Record<string, string>) => ({
-            ...prev,
-            [project.id]: value,
-        }));
+        setAdminNote(value);
         setPermitError(null);
         setPermitFeedback(null);
     };
@@ -909,17 +924,18 @@ export default function ProjectShow({
             return;
         }
 
-        setIzinOverrides((prev: Record<string, IzinStatus>) => ({
-            ...prev,
-            [project.id]: pendingIzin,
-        }));
-        setPermitError(null);
-        setPermitFeedback(
-            pendingIzin === 'BERIZIN'
-                ? 'Izin disetujui. QR dan indikator publik mengikuti status Berizin.'
-                : pendingIzin === 'PERLU_REVISI'
-                  ? 'Pengajuan dikembalikan ke pemilik dengan catatan revisi.'
-                  : 'Status izin dikembalikan ke Dalam pengajuan.',
+        kirim(
+            simpanIzin(project.id).url,
+            { statusIzin: pendingIzin, catatan: adminNote.trim() },
+            setPermitError,
+            () =>
+                setPermitFeedback(
+                    pendingIzin === 'BERIZIN'
+                        ? 'Izin disetujui. Proyek tampil di portal publik.'
+                        : pendingIzin === 'PERLU_REVISI'
+                          ? 'Pengajuan dikembalikan ke pemilik dengan catatan revisi.'
+                          : 'Status izin dikembalikan ke Dalam pengajuan.',
+                ),
         );
     };
 
@@ -967,18 +983,15 @@ export default function ProjectShow({
                 ? 100
                 : Math.min(95, Math.max(0, pendingProgress));
 
-        setProgressOverrides((prev: Record<string, number>) => ({
-            ...prev,
-            [project.id]: finalProgress,
-        }));
-        setPelaksanaanOverrides((prev: Record<string, PelaksanaanStatus>) => ({
-            ...prev,
-            [project.id]: pendingPelaksanaan,
-        }));
         setPendingProgress(finalProgress);
-        setProgressError(null);
-        setProgressFeedback(
-            `Pelaksanaan diperbarui menjadi ${PELAKSANAAN_META[pendingPelaksanaan].label} dengan progres ${finalProgress}%.`,
+        kirim(
+            simpanPelaksanaan(project.id).url,
+            { statusPelaksanaan: pendingPelaksanaan, progres: finalProgress },
+            setProgressError,
+            () =>
+                setProgressFeedback(
+                    `Pelaksanaan diperbarui menjadi ${PELAKSANAAN_META[pendingPelaksanaan].label} dengan progres ${finalProgress}%.`,
+                ),
         );
     };
 

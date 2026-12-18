@@ -1,9 +1,10 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePoll } from '@inertiajs/react';
 import AdminPemkotDashboard from '@/components/dashboards/admin-pemkot-dashboard';
 import DinasPuDashboard from '@/components/dashboards/dinas-pu-dashboard';
 import IspDashboard from '@/components/dashboards/isp-dashboard';
 import PdamDashboard from '@/components/dashboards/pdam-dashboard';
 import PlnDashboard from '@/components/dashboards/pln-dashboard';
+import { JEDA_POLLING } from '@/lib/polling';
 import { dashboard } from '@/routes';
 import type { DashboardProps } from '@/types/sipakainge';
 
@@ -16,6 +17,7 @@ const PAGE_TITLES: Record<string, string> = {
 };
 
 export default function Dashboard(props: DashboardProps) {
+    usePoll(JEDA_POLLING, {}, { background: 'pause' });
     const title = PAGE_TITLES[props.role] ?? 'Dashboard infrastruktur';
 
     const renderRoleView = () => {

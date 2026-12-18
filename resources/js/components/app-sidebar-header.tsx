@@ -1,6 +1,5 @@
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
-import { useState } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import {
     DropdownMenu,
@@ -8,6 +7,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { terbaca as tandaiTerbaca } from '@/routes/notifikasi';
 import type { BreadcrumbItem as BreadcrumbItemType, User } from '@/types';
 import type { NotificationItem } from '@/types/sipakainge';
 
@@ -40,13 +40,7 @@ export function AppSidebarHeader({
     }>();
     const role = page.props.auth?.user?.role ?? 'ADMIN_PEMKOT';
     const isSuperAdmin = role === 'SUPER_ADMIN';
-    const initialNotifications = page.props.notifications ?? [];
-    const [readIds, setReadIds] = useState<string[]>([]);
-
-    const notifications = initialNotifications.map((n) => ({
-        ...n,
-        unread: n.unread && !readIds.includes(n.id),
-    }));
+    const notifications = page.props.notifications ?? [];
     const unreadCount = notifications.filter((n) => n.unread).length;
 
     return (
@@ -92,8 +86,15 @@ export function AppSidebarHeader({
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            setReadIds(
-                                                notifications.map((n) => n.id),
+                                            router.post(
+                                                tandaiTerbaca().url,
+                                                {},
+                                                {
+                                                    preserveScroll: true,
+                                                    preserveState: true,
+                                                    async: true,
+                                                    only: ['notifications'],
+                                                },
                                             )
                                         }
                                         className="cursor-pointer text-[11px] font-semibold text-[#0f7a45] hover:underline"

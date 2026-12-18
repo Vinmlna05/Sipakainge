@@ -58,130 +58,18 @@ export const fmt = (d) =>
         month: 'long',
         year: 'numeric',
     }).format(new Date(d + 'T12:00:00'));
-// Hanya seed publik berizin; koridor dan kelurahan proyek adalah ilustrasi demo, bukan hasil survei/tracing resmi.
-const make = (
-    id,
-    nama,
-    ruas,
-    instansi,
-    jenis,
-    kelurahanIds,
-    start,
-    end,
-    statusPelaksanaan,
-    progres,
-    dampak,
-    koridor,
-    ringkasanWarga,
-) => ({
-    id,
-    nama,
-    ruas,
-    instansi,
-    jenis,
-    kelurahanIds,
-    tanggalMulai: day(start),
-    tanggalSelesai: day(end),
-    statusIzin: 'Berizin',
-    statusPelaksanaan,
-    progres,
-    dampak,
-    koridor,
-    ringkasanWarga,
-});
-export const publicProjects = [
-    make(
-        'S1',
-        'Peremajaan pipa air',
-        'Jl. Aroepala',
-        'PDAM',
-        'Pipa air',
-        ['rappocini-gunung-sari', 'rappocini-karunrung'],
-        -3,
-        11,
-        'Sedang berjalan',
-        35,
-        'Penyempitan lajur',
-        [
-            [119.4464, -5.1855],
-            [119.4481, -5.1858],
-            [119.4497, -5.186],
-        ],
-        'Penggantian pipa air dilakukan bertahap. Ruang kendaraan berkurang di sekitar area pekerjaan.',
-    ),
-    make(
-        'S3',
-        'Penataan kabel listrik',
-        'Jl. Pengayoman',
-        'PLN',
-        'Kabel listrik',
-        ['panakkukang-masale'],
-        2,
-        12,
-        'Direncanakan',
-        0,
-        'Tidak ada',
-        [
-            [119.4442, -5.1542],
-            [119.4462, -5.1545],
-        ],
-        'Penataan jaringan listrik direncanakan berlangsung tanpa penutupan lajur pada simulasi ini.',
-    ),
-    make(
-        'S5',
-        'Pengaspalan jalan',
-        'Jl. Penghibur',
-        'Dinas PU',
-        'Pengaspalan',
-        ['ujung-pandang-losari'],
-        -40,
-        -10,
-        'Selesai',
-        100,
-        'Tidak ada',
-        [
-            [119.407, -5.144],
-            [119.4075, -5.1456],
-        ],
-        'Pekerjaan pengaspalan telah selesai dalam skenario demo.',
-    ),
-    make(
-        'S7',
-        'Pemasangan jaringan air',
-        'Jl. Perintis Kemerdekaan',
-        'PDAM',
-        'Pipa air',
-        ['tamalanrea-tamalanrea'],
-        15,
-        45,
-        'Direncanakan',
-        0,
-        'Tidak ada',
-        [
-            [119.4876, -5.1286],
-            [119.4899, -5.1283],
-        ],
-        'Jaringan pipa air direncanakan diperluas di koridor ini.',
-    ),
-    make(
-        'S8',
-        'Perbaikan jaringan listrik',
-        'Jl. Perintis Kemerdekaan',
-        'PLN',
-        'Kabel listrik',
-        ['biringkanaya-daya'],
-        -10,
-        5,
-        'Sedang berjalan',
-        70,
-        'Penutupan sebagian',
-        [
-            [119.5125, -5.1125],
-            [119.5146, -5.1119],
-        ],
-        'Sebagian area jalan digunakan untuk pekerjaan jaringan listrik. Warga perlu memperhatikan pengaturan akses setempat.',
-    ),
-];
+// Server hanya mengirim pekerjaan yang boleh dilihat warga.
+export let publicProjects = [];
+export const setProjects = (projects) => {
+    publicProjects = projects;
+};
+export const loadProjects = async () => {
+    const response = await fetch('/publik/data', {
+        headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error(`Data publik gagal dimuat (${response.status})`);
+    setProjects(await response.json());
+};
 export const labels = {
     'Sedang berjalan': { text: 'Sedang berjalan', color: '#e28a24' },
     Direncanakan: { text: 'Segera dimulai', color: '#3178cc' },

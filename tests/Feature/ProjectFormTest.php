@@ -2,7 +2,10 @@
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Database\Seeders\ProjectSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(fn () => $this->seed(ProjectSeeder::class));
 
 function projectFormPayload(array $overrides = []): array
 {

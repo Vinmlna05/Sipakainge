@@ -1001,6 +1001,14 @@ Nama kolom memakai `snake_case`. Nama `camelCase` di bagian lain PRD merujuk ke 
 | `login_events`                | `user_id`, `role`, `instansi`, `status`, `metode`, `ua` (JSON), `ua_hash`, `ip_masked`, waktu. Retensi 30 hari.                                                                                                                                                                                   |
 | `role_audits`                 | `oleh`, `target`, `field`, `dari`, `ke`, waktu                                                                                                                                                                                                                                                    |
 
+**Catatan penerapan (19 Desember 2026):**
+
+- Kelurahan terdampak disimpan sebagai JSON `projects.kelurahan` (daftar nama). Tabel `kelurahan` dan `kelurahan_project` belum dibuat; daftar resminya ada di `App\Support\Kelurahan`.
+- Tabel `notifications` bernama `agency_notifications`, karena `notifications` adalah nama bawaan Laravel.
+- `conflicts` menyimpan `ringkasan_waktu`, `pusat`, `diajukan_pada`, dan `jadwal_diterapkan`, menggantikan `irisan_mulai`, `irisan_selesai`, dan `gap_hari`.
+- Pengajuan `PERLU_REVISI` yang diperbaiki pemiliknya kembali ke `DALAM_PENGAJUAN`.
+- Ringkasan warga (10.2) memakai templat deterministik; versi Gemini belum dibuat.
+
 **Zona terpakai** bukan tabel: server mengirim proyek instansi lain lewat `OccupiedZoneResource` (instansi, jenis, ruas, tanggal, koridor) tanpa nama, PIC, dan status izin.
 
 ### 11.2 Enum
