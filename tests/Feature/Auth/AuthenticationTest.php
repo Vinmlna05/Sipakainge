@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\AdminSeeder;
 use Illuminate\Support\Facades\RateLimiter;
 
 test('login screen can be rendered', function () {
@@ -53,4 +54,16 @@ test('users are rate limited', function () {
     ]);
 
     $response->assertTooManyRequests();
+});
+
+test('seeded admin can authenticate with default credentials', function () {
+    $this->seed(AdminSeeder::class);
+
+    $response = $this->post(route('login.store'), [
+        'email' => 'alvin@gmail.com',
+        'password' => '12345678',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
 });
