@@ -68,12 +68,11 @@ export function useDunia(akar: RefObject<HTMLDivElement | null>): number {
         const cari = (q: string) => el.querySelector<HTMLElement>(q);
         const putar = cari('[data-dunia="putar"]');
         const zoom = [...el.querySelectorAll<HTMLElement>('[data-dunia-zoom]')];
-        const pembuka = cari('[data-dunia="pembuka"]');
         const isiAwal = [...el.querySelectorAll<HTMLElement>('[data-awal]')];
         const pita = cari('[data-pita]');
         const bingkai = cari('[data-pita-bingkai]');
         const bagian = BAGIAN.map((b) => cari(`#${b.id}`));
-        if (!putar || !pembuka || bagian.some((b) => !b)) return;
+        if (!putar || bagian.some((b) => !b)) return;
 
         const tenang = window.matchMedia(
             '(prefers-reduced-motion: reduce)',
@@ -89,7 +88,6 @@ export function useDunia(akar: RefObject<HTMLDivElement | null>): number {
         const kePutar = halus(putar, 'rotation', lama);
         const keZoomX = halus(zoom, 'scaleX', lama);
         const keZoomY = halus(zoom, 'scaleY', lama);
-        const kePembuka = halus(pembuka, 'opacity', lama);
         const keAwal = halus(isiAwal, 'opacity', lama);
         const keAwalY = halus(isiAwal, 'y', lama);
         const tokoh = TOKOH.flatMap((t) => {
@@ -144,7 +142,6 @@ export function useDunia(akar: RefObject<HTMLDivElement | null>): number {
                 keZoomX(1 + z * (besar - 1));
                 keZoomY(1 + z * (besar - 1));
             }
-            kePembuka(1 - maju(0, 0.835, 0.6, y));
             const a = maju(0, 0.885, 0.65, y);
             keAwal(1 - a);
             if (!tenang) keAwalY(-0.5 * vh * a);
@@ -186,14 +183,23 @@ export function useDunia(akar: RefObject<HTMLDivElement | null>): number {
             segarkan();
         });
         ScrollTrigger.addEventListener('refresh', segarkan);
+        // Di HP tinggi beranda mengikuti jumlah hasil kelurahan.
+        let tinggi = bagian[0]?.offsetHeight ?? 0;
+        const pengamat = new ResizeObserver(() => {
+            const baru = bagian[0]?.offsetHeight ?? 0;
+            if (baru === tinggi) return;
+            tinggi = baru;
+            ScrollTrigger.refresh();
+        });
+        if (bagian[0]) pengamat.observe(bagian[0]);
 
         return () => {
             cancelAnimationFrame(bingkaiAwal);
+            pengamat.disconnect();
             ScrollTrigger.removeEventListener('refresh', segarkan);
             pemicu.kill();
             gsap.killTweensOf([
                 putar,
-                pembuka,
                 ...zoom,
                 ...isiAwal,
                 ...el.querySelectorAll('[data-tokoh]'),

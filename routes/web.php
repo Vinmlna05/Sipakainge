@@ -2,19 +2,14 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KonflikController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function (Request $request) {
-    if ($user = $request->user()) {
-        return redirect()->route($user->homeRouteName());
-    }
-
-    return Inertia::render('landing');
-})->name('home');
+Route::get('/', LandingController::class)->name('home');
 
 Route::get('/publik', function (Request $request) {
     if ($request->header('X-Inertia')) {

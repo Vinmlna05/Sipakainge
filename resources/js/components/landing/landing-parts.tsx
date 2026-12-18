@@ -13,7 +13,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
     const id = useId();
     return (
         <svg
-            viewBox="0 0 620 190"
+            viewBox="0 0 620 206"
             role="img"
             aria-label="Sipakainge Makassar"
             className={className}
@@ -26,7 +26,8 @@ export function Wordmark({ className = '' }: { className?: string }) {
                 <path id={`${id}-busur`} d="M 296 60 Q 462 16 612 84" />
             </defs>
             <g
-                fontFamily="Righteous"
+                fontFamily="Satoshi"
+                fontWeight="900"
                 fontSize="104"
                 textAnchor="middle"
                 strokeLinejoin="round"
@@ -50,7 +51,8 @@ export function Wordmark({ className = '' }: { className?: string }) {
                 ))}
             </g>
             <g
-                fontFamily="Righteous"
+                fontFamily="Satoshi"
+                fontWeight="900"
                 fontSize="24"
                 letterSpacing="1"
                 strokeLinejoin="round"
@@ -164,20 +166,12 @@ export function Pemuat({ onSelesai }: { onSelesai: () => void }) {
         let batal = false;
         const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms));
         const kecil = window.matchMedia('(max-width: 768px)').matches;
-        const gambar = [
-            kecil ? '/landing/dunia-kecil.webp' : '/landing/dunia.webp',
-            '/landing/petugas.webp',
-        ].map((src) => {
-            const i = new Image();
-            i.src = src;
-            return i.decode().catch(() => undefined);
-        });
+        const dunia = new Image();
+        dunia.src = kecil ? '/landing/dunia-kecil.webp' : '/landing/dunia.webp';
+        const gambar = dunia.decode().catch(() => undefined);
 
         // Tunggu gambar utama, tetapi tidak pernah lebih dari 5 detik.
-        void Promise.all([
-            jeda(1300),
-            Promise.race([Promise.all(gambar), jeda(5000)]),
-        ])
+        void Promise.all([jeda(1300), Promise.race([gambar, jeda(5000)])])
             .then(() => {
                 if (!batal) setTahap('buka');
                 return jeda(1750);
@@ -312,7 +306,7 @@ export function Kursor() {
             el.classList.toggle(
                 'is-tautan',
                 e.target instanceof Element &&
-                    e.target.closest('a, button') !== null,
+                    e.target.closest('a, button, [role="option"]') !== null,
             );
             if (!id) id = requestAnimationFrame(langkah);
         };

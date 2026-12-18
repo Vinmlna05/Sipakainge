@@ -3,8 +3,12 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "font": "node scripts/ambil-font.mjs",
+        "prebuild": "npm run font",
         "build": "vp build",
+        "prebuild:ssr": "npm run font",
         "build:ssr": "vp build && vp build --ssr",
+        "predev": "npm run font",
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
