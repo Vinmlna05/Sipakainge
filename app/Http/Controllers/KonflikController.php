@@ -178,8 +178,8 @@ class KonflikController extends Controller
             true,
         );
 
-        if ($result['source'] === 'error') {
-            return back()->with('error', (string) ($result['error'] ?? 'Rekomendasi belum dapat dibuat ulang.'));
+        if ($result['error'] !== null) {
+            return back()->with('error', (string) $result['error']);
         }
 
         return back()->with('success', $result['source'] === 'gemini'
@@ -263,9 +263,13 @@ class KonflikController extends Controller
             $this->registry->projects(),
             $this->registry->hariIni()->format('Y-m-d'),
         );
-        $sequence = $core['data']['opsi2']['urutanKerja'] ?? null;
 
-        return is_array($sequence) ? array_values($sequence) : [];
+        // Hasil cadangan bisa memuat tanggal yang sudah tidak aman untuk keadaan sekarang.
+        if ($core['stale']) {
+            return [];
+        }
+
+        return array_values($core['data']['opsi2']['urutanKerja'] ?? []);
     }
 
     private function renderWorkspace(Request $request, ?string $requestedId, string $component): Response
@@ -318,18 +322,22 @@ class KonflikController extends Controller
         $conflict = Conflict::denganKode($detail['id']);
         abort_if($conflict === null, 404);
 
-        // Dibuat malas: polling hanya meminta status koordinasi, jadi Gemini
-        // tidak ikut terpanggil setiap beberapa detik.
-        $core = null;
-        $resolveCore = function () use (&$core, $detail, $projects, $today): array {
-            return $core ??= $this->gemini->core(
-                $detail,
-                $detail['projectA'],
-                $detail['projectB'],
-                $projects,
-                $today->format('Y-m-d'),
-            );
-        };
+        $masukan = [$detail, $detail['projectA'], $detail['projectB'], $projects, $today->format('Y-m-d')];
+        $inti = fn (): array => $this->gemini->core(...$masukan);
+        $sudutPandang = fn (): array => $this->perspectivePresentation($this->gemini->perspective(
+            $instansi,
+            $inti(),
+            $detail,
+            $detail['projectA'],
+            $detail['projectB'],
+        ), $roleEnum, $instansi);
+
+        // Gemini butuh beberapa detik, jadi halaman tampil dulu dan hasilnya menyusul.
+        // Yang sudah tersimpan langsung dikirim agar tidak berkedip setiap ada aksi.
+        $intiTersimpan = $this->gemini->coreTersimpan(...$masukan);
+        $sudutPandangTersimpan = $intiTersimpan === null
+            ? null
+            : $this->gemini->perspectiveTersimpan($instansi, $intiTersimpan['inputHash']);
 
         $agencies = $conflict->pihak();
         $adjustmentPending = $conflict->dimintaPenyesuaian();
@@ -356,15 +364,12 @@ class KonflikController extends Controller
             : null;
 
         return [
-            'recommendation' => fn (): array => $this->recommendationPresentation($resolveCore()),
-            'perspective' => fn (): array => $this->perspectivePresentation($this->gemini->perspective(
-                $instansi,
-                (string) ($resolveCore()['inputHash'] ?? hash('sha256', $detail['id'])),
-                $detail,
-                $detail['projectA'],
-                $detail['projectB'],
-                $resolveCore()['data'] ?? [],
-            ), $roleEnum, $instansi),
+            'recommendation' => $intiTersimpan !== null
+                ? $this->recommendationPresentation($intiTersimpan)
+                : Inertia::defer(fn (): array => $this->recommendationPresentation($inti()), 'rekomendasi'),
+            'perspective' => $sudutPandangTersimpan !== null
+                ? $this->perspectivePresentation($sudutPandangTersimpan, $roleEnum, $instansi)
+                : Inertia::defer($sudutPandang, 'sudut-pandang'),
             'reviews' => $this->reviewsPayload($conflict),
             'coordination' => [
                 'option' => $conflict->opsi_dipilih,
@@ -1039,7 +1044,6 @@ class KonflikController extends Controller
     private function formatDateId(string $date): string
     {
         return CarbonImmutable::parse($date, 'Asia/Makassar')
-            ->settings(['locale' => 'id'])
             ->translatedFormat('d M Y');
     }
 

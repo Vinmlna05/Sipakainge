@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Project;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\ProjectSeeder;
@@ -132,4 +133,25 @@ test('store validation rejects invalid dates and empty corridor', function () {
         ->post(route('proyek.store'), $payload)
         ->assertRedirect(route('proyek.create'))
         ->assertSessionHasErrors(['tanggalSelesai', 'koridor']);
+});
+
+test('peta form memuat zona proyek lain tanpa data internal', function () {
+    $this->actingAs(User::factory()->create(['role' => 'PDAM']));
+    Project::query()->whereKey(2)->update(['status_pelaksanaan' => 'SELESAI', 'progres' => 100]);
+
+    $this->get('/proyek/S1/edit')->assertOk()->assertInertia(function (Assert $page) {
+        $zona = collect($page->toArray()['props']['zonaTerpakai']);
+
+        expect($zona->pluck('id'))
+            ->toContain('S3')
+            ->not->toContain('S1')
+            ->not->toContain('S2');
+        $zona->each(fn (array $satu) => expect(array_keys($satu))->toBe([
+            'id', 'instansi', 'ruasJalan', 'tanggalMulai', 'tanggalSelesai', 'koridor',
+        ]));
+    });
+});
+
+test('tanggal memakai nama bulan bahasa Indonesia', function () {
+    expect(CarbonImmutable::parse('2026-12-19')->translatedFormat('d M Y'))->toBe('19 Des 2026');
 });

@@ -561,6 +561,6 @@ final class ProjectRegistry
 
     private function tanggal(string $tanggal): string
     {
-        return CarbonImmutable::parse($tanggal, 'Asia/Makassar')->settings(['locale' => 'id'])->translatedFormat('d M Y');
+        return CarbonImmutable::parse($tanggal, 'Asia/Makassar')->translatedFormat('d M Y');
     }
 }

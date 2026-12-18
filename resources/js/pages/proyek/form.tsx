@@ -18,7 +18,7 @@ import {
     Wrench,
     X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { labelInstansi } from '@/lib/instansi';
 import type { FormEvent, ReactNode } from 'react';
 import CorridorPicker from '@/components/proyek/corridor-picker';
@@ -191,11 +191,20 @@ function ConflictReportPanel({
     onApplyDate: (start: string, end: string) => void;
 }) {
     const conflictCount = report.conflicts.length;
+    const panelRef = useRef<HTMLElement>(null);
+
+    // Tombol simpan ada di ujung bawah form, sedangkan laporan di atasnya.
+    useEffect(() => {
+        panelRef.current?.scrollIntoView({ block: 'start' });
+        panelRef.current?.focus({ preventScroll: true });
+    }, [report]);
 
     return (
         <section
+            ref={panelRef}
+            tabIndex={-1}
             aria-live="polite"
-            className="dashboard-surface overflow-hidden"
+            className="dashboard-surface scroll-mt-4 overflow-hidden focus:outline-none"
         >
             <div className="relative p-5 sm:p-6">
                 <div
@@ -399,6 +408,7 @@ export default function ProjectForm({
     kelurahanGroups,
     roadSuggestions,
     roadKelurahanSuggestions,
+    zonaTerpakai,
     today,
     conflictReport,
 }: ProjectFormProps) {
@@ -1244,6 +1254,7 @@ export default function ProjectForm({
                                         updateData({ koridor: points })
                                     }
                                     roadName={data.ruasJalan}
+                                    zones={zonaTerpakai}
                                     disabled={processing}
                                 />
                             </div>

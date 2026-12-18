@@ -1,7 +1,14 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLebar } from '@/hooks/use-lebar';
 import { labelInstansi } from '@/lib/instansi';
+import {
+    LEBAR_PETA,
+    NAMA_JALAN,
+    projectToSvg,
+    ukuranHurufPeta,
+} from '@/lib/peta-simulasi';
 import { tataLabel } from '@/lib/tata-label';
 import type { ConflictItem, ProjectItem } from '@/types/sipakainge';
 
@@ -44,17 +51,6 @@ function diffDays(a: string, b: string): number {
     return Math.round(ms / 86_400_000);
 }
 
-const LNG_MIN = 119.398;
-const LNG_MAX = 119.524;
-const LAT_MIN = -5.196;
-const LAT_MAX = -5.104;
-
-function projectToSvg([lng, lat]: [number, number]): [number, number] {
-    const x = 48 + ((lng - LNG_MIN) / (LNG_MAX - LNG_MIN)) * 624;
-    const y = 352 - ((lat - LAT_MIN) / (LAT_MAX - LAT_MIN)) * 296;
-    return [x, y];
-}
-
 const CITY_BLOCKS: {
     x: number;
     y: number;
@@ -72,15 +68,6 @@ const CITY_BLOCKS: {
     { x: 454, y: 242, w: 26, h: 20, depth: 11 },
     { x: 516, y: 94, w: 36, h: 24, depth: 17 },
     { x: 574, y: 144, w: 30, h: 20, depth: 13 },
-];
-
-const LEBAR_PETA = 720;
-
-const NAMA_JALAN = [
-    { x: 96, y: 134, teks: 'Jl. Penghibur' },
-    { x: 276, y: 192, teks: 'Jl. Pengayoman' },
-    { x: 256, y: 342, teks: 'Jl. Aroepala' },
-    { x: 472, y: 86, teks: 'Jl. Perintis Kemerdekaan' },
 ];
 
 const LEGEND_ITEMS = [
@@ -105,30 +92,9 @@ export default function CorridorMap({
     const [dayOffset, setDayOffset] = useState<number>(0);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-    const wadahRef = useRef<HTMLDivElement>(null);
-    const [lebarWadah, setLebarWadah] = useState(LEBAR_PETA);
-
-    useEffect(() => {
-        const wadah = wadahRef.current;
-
-        if (!wadah) {
-            return;
-        }
-
-        const pengamat = new ResizeObserver(([entri]) =>
-            setLebarWadah(entri.contentRect.width),
-        );
-        pengamat.observe(wadah);
-
-        return () => pengamat.disconnect();
-    }, []);
-
-    // SVG mengecil bersama layar, jadi huruf diperbesar agar tetap terbaca.
+    const [wadahRef, lebarWadah] = useLebar<HTMLDivElement>(LEBAR_PETA);
     const ringkas = lebarWadah < 520;
-    const ukuranHuruf = Math.min(
-        22,
-        Math.max(12, (12 * LEBAR_PETA) / Math.max(lebarWadah, 1)),
-    );
+    const ukuranHuruf = ukuranHurufPeta(lebarWadah);
     const tinggiLabel = ukuranHuruf * 1.8;
 
     const labelProyek = (project: ProjectItem): string => {

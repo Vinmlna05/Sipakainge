@@ -236,6 +236,7 @@ export type ProjectFormProps = {
     kelurahanGroups: KelurahanGroup[];
     roadSuggestions: string[];
     roadKelurahanSuggestions: Record<string, string[]>;
+    zonaTerpakai: ZonaTerpakai[];
     today: string;
     conflictReport: ProjectConflictReport | null;
 };
@@ -425,7 +426,8 @@ export type RecommendationCoreData = {
 };
 
 export type RecommendationPayload = {
-    source: 'gemini' | 'demo' | 'error';
+    /** `memuat` hanya dipakai di peramban selama hasil belum datang. */
+    source: 'gemini' | 'demo' | 'error' | 'memuat';
     model: string | null;
     generatedAt: string | null;
     generatedLabel: string;
@@ -452,7 +454,8 @@ export type PerspectivePayload = {
     role: string;
     roleLabel: string;
     title: string;
-    source: 'gemini' | 'demo' | 'error';
+    /** `memuat` hanya dipakai di peramban selama hasil belum datang. */
+    source: 'gemini' | 'demo' | 'error' | 'memuat';
     model: string | null;
     generatedAt: string | null;
     generatedLabel: string;
@@ -531,8 +534,9 @@ export type RekomendasiProps = {
     roleLabel: string;
     isAdmin: boolean;
     conflict: ConflictDetailItem;
-    recommendation: RecommendationPayload;
-    perspective: PerspectivePayload;
+    /** Menyusul setelah halaman tampil bila Gemini harus dipanggil. */
+    recommendation?: RecommendationPayload;
+    perspective?: PerspectivePayload;
     reviews: CoordinationReviewItem[];
     coordination: CoordinationPayload;
     permissions: CoordinationPermissions;
@@ -544,4 +548,14 @@ export type RekomendasiProps = {
     } | null;
     reviewsNotifications: CoordinationNotificationItem[];
     reviewStatusLabels: Record<string, string>;
+};
+
+/** Koridor proyek lain yang boleh dilihat semua instansi. */
+export type ZonaTerpakai = {
+    id: string;
+    instansi: string;
+    ruasJalan: string;
+    tanggalMulai: string;
+    tanggalSelesai: string;
+    koridor: [number, number][];
 };

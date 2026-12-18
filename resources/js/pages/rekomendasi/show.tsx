@@ -42,6 +42,8 @@ import {
 } from '@/components/ui/dialog';
 import type {
     CoordinationReviewItem,
+    PerspectivePayload,
+    RecommendationPayload,
     RekomendasiProps,
 } from '@/types/sipakainge';
 
@@ -84,6 +86,59 @@ const ASPECT_ICON: Record<string, typeof ShieldCheck> = {
     'Akses warga': Users,
     'Ketersediaan tim': Clock3,
 };
+
+const REKOMENDASI_MEMUAT: RecommendationPayload = {
+    source: 'memuat',
+    model: null,
+    generatedAt: null,
+    generatedLabel: '',
+    badge: 'Sedang disusun',
+    data: null,
+    validasiAlgoritma: null,
+    stale: false,
+    error: null,
+};
+
+const SUDUT_PANDANG_MEMUAT: PerspectivePayload = {
+    role: '',
+    roleLabel: '',
+    title: 'Sudut pandang instansi Anda',
+    source: 'memuat',
+    model: null,
+    generatedAt: null,
+    generatedLabel: '',
+    badge: 'Sedang disusun',
+    available: false,
+    error: null,
+    data: null,
+};
+
+const WARNA_SUMBER: Record<string, string> = {
+    gemini: 'bg-[#e8f5ec] text-[#0f7a45]',
+    demo: 'bg-[#f1f6ec] text-[#54685d]',
+    memuat: 'bg-[#f1f6ec] text-[#54685d]',
+    error: 'bg-red-50 text-red-700',
+};
+
+function MenungguGemini({ pesan, baris }: { pesan: string; baris: number }) {
+    return (
+        <div role="status" className="rounded-[22px] bg-[#f3f7ee] p-5">
+            <p className="text-sm font-bold text-[#12261f]">{pesan}</p>
+            <div
+                aria-hidden="true"
+                className="mt-4 space-y-3 motion-safe:animate-pulse"
+            >
+                {Array.from({ length: baris }, (_, i) => (
+                    <div
+                        key={i}
+                        className="h-3.5 rounded-full bg-[#dce7d6]"
+                        style={{ width: `${92 - (i % 3) * 14}%` }}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}
 
 function parseIso(iso: string): Date {
     return new Date(`${iso}T12:00:00`);
@@ -280,8 +335,8 @@ function CoreOptionCard({
 
 export default function RekomendasiShow({
     conflict,
-    recommendation,
-    perspective,
+    recommendation = REKOMENDASI_MEMUAT,
+    perspective = SUDUT_PANDANG_MEMUAT,
     reviews,
     coordination,
     permissions,
@@ -541,15 +596,7 @@ export default function RekomendasiShow({
                                     </div>
                                     <div className="flex flex-col items-start gap-1.5 sm:items-end">
                                         <span
-                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10.5px] font-bold ${
-                                                recommendation.source ===
-                                                'gemini'
-                                                    ? 'bg-[#e8f5ec] text-[#0f7a45]'
-                                                    : recommendation.source ===
-                                                        'demo'
-                                                      ? 'bg-[#f1f6ec] text-[#566b61]'
-                                                      : 'bg-red-50 text-red-700'
-                                            }`}
+                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10.5px] font-bold ${WARNA_SUMBER[recommendation.source]}`}
                                         >
                                             <Sparkles className="size-3.5" />
                                             {recommendation.badge}
@@ -592,7 +639,12 @@ export default function RekomendasiShow({
                                         </div>
                                     )}
 
-                                    {!coreReady ? (
+                                    {recommendation.source === 'memuat' ? (
+                                        <MenungguGemini
+                                            pesan="Gemini sedang menyusun usulan, biasanya 5 sampai 15 detik."
+                                            baris={7}
+                                        />
+                                    ) : !coreReady ? (
                                         <div className="rounded-[22px] border border-red-100 bg-red-50/70 p-5">
                                             <div className="flex items-start gap-2.5">
                                                 <TriangleAlert className="mt-0.5 size-5 shrink-0 text-red-600" />
@@ -891,21 +943,22 @@ export default function RekomendasiShow({
                                         </div>
                                     </div>
                                     <span
-                                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${
-                                            perspective.source === 'gemini'
-                                                ? 'bg-[#e8f5ec] text-[#0f7a45]'
-                                                : perspective.source === 'demo'
-                                                  ? 'bg-[#f1f6ec] text-[#566b61]'
-                                                  : 'bg-red-50 text-red-700'
-                                        }`}
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${WARNA_SUMBER[perspective.source]}`}
                                     >
                                         <Sparkles className="size-3.5" />
                                         {perspective.badge}
                                     </span>
                                 </div>
 
-                                {!perspective.available ||
-                                perspective.data === null ? (
+                                {perspective.source === 'memuat' ? (
+                                    <div className="mt-4">
+                                        <MenungguGemini
+                                            pesan="Menyusul setelah usulan koordinasi selesai."
+                                            baris={4}
+                                        />
+                                    </div>
+                                ) : !perspective.available ||
+                                  perspective.data === null ? (
                                     <div className="mt-4 rounded-[20px] bg-[#f7f9f3] px-4 py-4 text-[11.5px] leading-relaxed text-[#566b61]">
                                         {perspective.error ??
                                             'Sudut pandang belum tersedia.'}
