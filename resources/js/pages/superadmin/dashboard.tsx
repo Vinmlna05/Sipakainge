@@ -264,7 +264,7 @@ export default function SuperAdminDashboard({
                 {/* Header */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#0f7a45] uppercase">
+                        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[#0f7a45] uppercase">
                             <span className="h-[3px] w-6 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65]" />
                             <span>
                                 Pemisahan Tugas • Tanpa Akses Data Proyek
@@ -281,7 +281,7 @@ export default function SuperAdminDashboard({
                     <Button
                         type="button"
                         onClick={() => setShowCreateModal(true)}
-                        className="h-10 cursor-pointer rounded-full bg-[#0f7a45] px-5 text-sm font-semibold text-white hover:bg-[#0c6639]"
+                        className="h-10 cursor-pointer rounded-full bg-[#0f7a45] px-5 text-base font-semibold text-white hover:bg-[#0c6639]"
                     >
                         <Plus className="size-4" />
                         <span>Tambah pengguna</span>
@@ -300,7 +300,7 @@ export default function SuperAdminDashboard({
                                 key={tab.key}
                                 href={tab.href}
                                 preserveScroll
-                                className={`border-b-2 pb-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                                className={`border-b-2 pb-3 text-sm font-bold whitespace-nowrap transition-colors ${
                                     active
                                         ? 'border-[#0f7a45] text-[#0f7a45]'
                                         : 'border-transparent text-[#566b61] hover:text-[#102d25]'
@@ -347,14 +347,14 @@ export default function SuperAdminDashboard({
                 {/* Overview Alerts */}
                 {showOverview && alerts.length > 0 && (
                     <section className="space-y-2">
-                        <h2 className="text-xs font-bold tracking-wider text-[#566b61] uppercase">
+                        <h2 className="text-sm font-bold tracking-wider text-[#566b61] uppercase">
                             Perlu perhatian
                         </h2>
                         <div className="divide-y divide-[#e4ece0] border-y border-[#e4ece0]">
                             {alerts.map((alert) => (
                                 <div
                                     key={alert.id}
-                                    className="flex items-start gap-3 py-3 text-xs"
+                                    className="flex items-start gap-3 py-3 text-sm"
                                 >
                                     <AlertTriangle
                                         className={`mt-0.5 size-4 shrink-0 ${
@@ -384,10 +384,10 @@ export default function SuperAdminDashboard({
                     <section className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 className="text-sm font-bold text-[#102d25]">
+                                <h2 className="text-base font-bold text-[#102d25]">
                                     Daftar pengguna & penetapan peran
                                 </h2>
-                                <p className="text-xs text-[#566b61]">
+                                <p className="text-sm text-[#566b61]">
                                     Perubahan peran mencabut sesi aktif target
                                     dan dicatat di audit peran
                                 </p>
@@ -401,7 +401,7 @@ export default function SuperAdminDashboard({
                                         setUserPage(1);
                                     }}
                                     aria-label="Filter peran pengguna"
-                                    className="h-9 rounded-full border border-[#dce5d9] bg-white px-3.5 text-xs font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
+                                    className="h-9 rounded-full border border-[#dce5d9] bg-white px-3.5 text-sm font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                                 >
                                     <option value="SEMUA">Semua peran</option>
                                     {roles.map((r) => (
@@ -420,15 +420,15 @@ export default function SuperAdminDashboard({
                                             setUserPage(1);
                                         }}
                                         placeholder="Cari nama atau email..."
-                                        className="h-9 rounded-full border-[#dce5d9] bg-[#f6f8f1] pl-8 text-xs text-[#102d25] placeholder:text-[#566b61] focus-visible:border-[#1bab65] focus-visible:bg-white focus-visible:ring-[#1bab65]/20"
+                                        className="h-9 rounded-full border-[#dce5d9] bg-[#f6f8f1] pl-8 text-sm text-[#102d25] placeholder:text-[#566b61] focus-visible:border-[#1bab65] focus-visible:bg-white focus-visible:ring-[#1bab65]/20"
                                     />
                                 </div>
                             </div>
                         </div>
 
                         <div className="overflow-x-auto border-t border-[#e4ece0]">
-                            <table className="w-full text-left text-xs">
-                                <thead className="border-b border-[#e4ece0] text-[11px] font-bold tracking-wider text-[#566b61] uppercase">
+                            <table className="w-full text-left text-sm">
+                                <thead className="border-b border-[#e4ece0] text-xs font-bold tracking-wider text-[#566b61] uppercase">
                                     <tr>
                                         <th className="py-3 pr-4">Pengguna</th>
                                         <th className="px-4 py-3">Peran</th>
@@ -454,12 +454,12 @@ export default function SuperAdminDashboard({
                                                     <p className="font-bold text-[#102d25]">
                                                         {u.name}{' '}
                                                         {isSelf && (
-                                                            <span className="ml-1 text-[10px] font-semibold text-[#0f7a45]">
+                                                            <span className="ml-1 text-[13px] font-semibold text-[#0f7a45]">
                                                                 (Anda)
                                                             </span>
                                                         )}
                                                     </p>
-                                                    <p className="text-[11px] text-[#566b61]">
+                                                    <p className="text-xs text-[#566b61]">
                                                         {u.email}
                                                     </p>
                                                 </td>
@@ -499,7 +499,7 @@ export default function SuperAdminDashboard({
                                                             openEditModal(u)
                                                         }
                                                         disabled={isSelf}
-                                                        className="cursor-pointer text-xs font-semibold text-[#0f7a45] hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+                                                        className="cursor-pointer text-sm font-semibold text-[#0f7a45] hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
                                                     >
                                                         {isSelf
                                                             ? 'Terkunci'
@@ -530,7 +530,7 @@ export default function SuperAdminDashboard({
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="flex items-center gap-2">
                                     <History className="size-4 text-[#0f7a45]" />
-                                    <h2 className="text-sm font-bold text-[#102d25]">
+                                    <h2 className="text-base font-bold text-[#102d25]">
                                         Riwayat aktivitas login
                                     </h2>
                                 </div>
@@ -543,7 +543,7 @@ export default function SuperAdminDashboard({
                                             setEventPage(1);
                                         }}
                                         aria-label="Filter peran aktivitas login"
-                                        className="h-8 rounded-full border border-[#dce5d9] bg-white px-3 text-xs font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
+                                        className="h-8 rounded-full border border-[#dce5d9] bg-white px-3 text-sm font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                                     >
                                         <option value="SEMUA">
                                             Semua peran
@@ -566,7 +566,7 @@ export default function SuperAdminDashboard({
                                             setEventPage(1);
                                         }}
                                         aria-label="Filter status login"
-                                        className="h-8 rounded-full border border-[#dce5d9] bg-white px-3 text-xs font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
+                                        className="h-8 rounded-full border border-[#dce5d9] bg-white px-3 text-sm font-semibold text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                                     >
                                         <option value="SEMUA">
                                             Semua status
@@ -580,8 +580,8 @@ export default function SuperAdminDashboard({
                             </div>
 
                             <div className="overflow-x-auto border-t border-[#e4ece0]">
-                                <table className="w-full text-left text-xs">
-                                    <thead className="border-b border-[#e4ece0] text-[11px] font-bold tracking-wider text-[#566b61] uppercase">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="border-b border-[#e4ece0] text-xs font-bold tracking-wider text-[#566b61] uppercase">
                                         <tr>
                                             <th className="py-3 pr-4">Waktu</th>
                                             <th className="px-4 py-3">
@@ -611,7 +611,7 @@ export default function SuperAdminDashboard({
                                                     <p className="font-bold text-[#102d25]">
                                                         {ev.email}
                                                     </p>
-                                                    <p className="text-[11px] text-[#566b61]">
+                                                    <p className="text-xs text-[#566b61]">
                                                         {ev.role} • {ev.metode}
                                                     </p>
                                                 </td>
@@ -628,13 +628,13 @@ export default function SuperAdminDashboard({
                                                             {ev.os}
                                                         </span>
                                                         {ev.isNewDevice && (
-                                                            <span className="rounded-full bg-[#edf4e8] px-2 py-0.5 text-[10px] font-bold text-[#0f7a45]">
+                                                            <span className="rounded-full bg-[#edf4e8] px-2 py-0.5 text-[13px] font-bold text-[#0f7a45]">
                                                                 Perangkat baru
                                                             </span>
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3 font-mono text-[11px] text-[#566b61]">
+                                                <td className="px-4 py-3 font-mono text-xs text-[#566b61]">
                                                     {ev.ipMasked}
                                                 </td>
                                                 <td className="py-3 pl-4 text-right">
@@ -669,19 +669,19 @@ export default function SuperAdminDashboard({
 
                         {/* Audit Trail Perubahan Peran */}
                         <aside className="space-y-3 lg:col-span-4 lg:border-l lg:border-[#e4ece0] lg:pl-7">
-                            <h2 className="border-b border-[#e4ece0] pb-2.5 text-sm font-bold text-[#102d25]">
+                            <h2 className="border-b border-[#e4ece0] pb-2.5 text-base font-bold text-[#102d25]">
                                 Audit perubahan peran
                             </h2>
                             <div className="divide-y divide-[#ebf1e8]">
                                 {roleAudits.length === 0 ? (
-                                    <p className="py-4 text-xs text-[#566b61]">
+                                    <p className="py-4 text-sm text-[#566b61]">
                                         Belum ada perubahan tercatat.
                                     </p>
                                 ) : (
                                     roleAudits.map((audit) => (
                                         <div
                                             key={audit.id}
-                                            className="py-3 text-xs"
+                                            className="py-3 text-sm"
                                         >
                                             <p className="font-bold text-[#102d25]">
                                                 {audit.targetName}
@@ -692,7 +692,7 @@ export default function SuperAdminDashboard({
                                                     {audit.dari} → {audit.ke}
                                                 </span>
                                             </p>
-                                            <p className="mt-0.5 text-[10px] text-[#566b61]">
+                                            <p className="mt-0.5 text-[13px] text-[#566b61]">
                                                 Oleh {audit.actorName} •{' '}
                                                 {audit.timeFormatted}
                                             </p>
@@ -711,7 +711,7 @@ export default function SuperAdminDashboard({
                             {roles.map((r) => (
                                 <div
                                     key={r.value}
-                                    className="flex flex-wrap items-center justify-between gap-4 py-3.5 text-xs"
+                                    className="flex flex-wrap items-center justify-between gap-4 py-3.5 text-sm"
                                 >
                                     <div className="max-w-2xl">
                                         <div className="flex items-center gap-2">
@@ -719,7 +719,7 @@ export default function SuperAdminDashboard({
                                             <span className="font-bold text-[#102d25]">
                                                 {r.label}
                                             </span>
-                                            <span className="font-mono text-[11px] text-[#566b61]">
+                                            <span className="font-mono text-xs text-[#566b61]">
                                                 {r.value}
                                             </span>
                                         </div>
@@ -744,17 +744,17 @@ export default function SuperAdminDashboard({
 
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <h2 className="text-sm font-bold text-[#102d25]">
+                                <h2 className="text-base font-bold text-[#102d25]">
                                     Matriks hak akses (baca saja)
                                 </h2>
-                                <span className="text-[11px] text-[#566b61]">
+                                <span className="text-xs text-[#566b61]">
                                     Ditegakkan oleh middleware & policy server
                                 </span>
                             </div>
 
                             <div className="overflow-x-auto border-t border-[#e4ece0]">
-                                <table className="w-full text-left text-xs">
-                                    <thead className="border-b border-[#e4ece0] text-[11px] font-bold tracking-wider text-[#566b61] uppercase">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="border-b border-[#e4ece0] text-xs font-bold tracking-wider text-[#566b61] uppercase">
                                         <tr>
                                             <th className="py-3 pr-4">
                                                 Kemampuan
@@ -811,14 +811,14 @@ export default function SuperAdminDashboard({
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
                 <DialogContent className="rounded-2xl border-[#dce5d9] bg-white text-[#102d25] sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold">
+                        <DialogTitle className="text-lg font-bold">
                             Tambah pengguna baru
                         </DialogTitle>
                     </DialogHeader>
 
                     <form
                         onSubmit={submitCreateUser}
-                        className="space-y-3.5 text-xs"
+                        className="space-y-3.5 text-sm"
                     >
                         <div className="space-y-1">
                             <Label htmlFor="new-name">Nama lengkap</Label>
@@ -862,7 +862,7 @@ export default function SuperAdminDashboard({
                                         e.target.value as UserRoleCode,
                                     )
                                 }
-                                className="h-10 w-full rounded-xl border border-[#dce5d9] bg-white px-3 text-sm text-[#102d25] focus:border-[#1bab65] focus:outline-none"
+                                className="h-10 w-full rounded-xl border border-[#dce5d9] bg-white px-3 text-base text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                             >
                                 {roles.map((r) => (
                                     <option key={r.value} value={r.value}>
@@ -926,14 +926,14 @@ export default function SuperAdminDashboard({
                     {editingUser && (
                         <>
                             <DialogHeader>
-                                <DialogTitle className="text-base font-bold">
+                                <DialogTitle className="text-lg font-bold">
                                     Atur peran & status akun
                                 </DialogTitle>
                             </DialogHeader>
 
                             <form
                                 onSubmit={submitEditUser}
-                                className="space-y-4 text-xs"
+                                className="space-y-4 text-sm"
                             >
                                 <div className="border-y border-[#e4ece0] py-2.5">
                                     <p className="font-bold text-[#102d25]">
@@ -956,7 +956,7 @@ export default function SuperAdminDashboard({
                                                 e.target.value as UserRoleCode,
                                             )
                                         }
-                                        className="h-10 w-full rounded-xl border border-[#dce5d9] bg-white px-3 text-sm text-[#102d25] focus:border-[#1bab65] focus:outline-none"
+                                        className="h-10 w-full rounded-xl border border-[#dce5d9] bg-white px-3 text-base text-[#102d25] focus:border-[#1bab65] focus:outline-none"
                                     >
                                         {roles.map((r) => (
                                             <option
@@ -967,7 +967,7 @@ export default function SuperAdminDashboard({
                                             </option>
                                         ))}
                                     </select>
-                                    <p className="text-[11px] text-[#566b61]">
+                                    <p className="text-xs text-[#566b61]">
                                         Pengguna akan melihat halaman{' '}
                                         <strong>
                                             {
@@ -989,7 +989,7 @@ export default function SuperAdminDashboard({
                                         onClick={() =>
                                             setEditActive((prev) => !prev)
                                         }
-                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${
                                             editActive
                                                 ? 'bg-[#e6f5ec] text-[#0f7a45]'
                                                 : 'bg-slate-100 text-slate-600'
@@ -1007,7 +1007,7 @@ export default function SuperAdminDashboard({
                                 </div>
 
                                 {editError && (
-                                    <p className="text-xs font-medium text-red-600">
+                                    <p className="text-sm font-medium text-red-600">
                                         {editError}
                                     </p>
                                 )}

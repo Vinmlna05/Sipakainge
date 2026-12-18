@@ -100,7 +100,7 @@ function formatDateRange(start: string, end: string): string {
 }
 
 function inputClass(hasError: boolean): string {
-    return `h-11 w-full rounded-2xl border px-3.5 text-xs font-semibold text-[#12261f] transition-colors placeholder:font-medium placeholder:text-[#8b9b92] focus:outline-none ${
+    return `h-11 w-full rounded-2xl border px-3.5 text-sm font-semibold text-[#12261f] transition-colors placeholder:font-medium placeholder:text-[#5f7468] focus:outline-none ${
         hasError
             ? 'border-red-300 bg-red-50/50 focus:border-red-400'
             : 'border-transparent bg-[#f3f6ee] focus:border-[#1bab65] focus:bg-white'
@@ -128,7 +128,7 @@ function Field({
         <div className={className}>
             <label
                 htmlFor={htmlFor}
-                className="text-[11px] font-semibold text-[#35483e]"
+                className="text-xs font-semibold text-[#35483e]"
             >
                 {label}
                 {required && <span className="ml-0.5 text-red-500">*</span>}
@@ -137,13 +137,13 @@ function Field({
             {error ? (
                 <p
                     role="alert"
-                    className="mt-1.5 flex items-start gap-1.5 text-[10.5px] leading-relaxed font-semibold text-red-600"
+                    className="mt-1.5 flex items-start gap-1.5 text-[13px] leading-relaxed font-semibold text-red-600"
                 >
                     <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                     {error}
                 </p>
             ) : hint ? (
-                <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#8b9b92]">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#5f7468]">
                     {hint}
                 </p>
             ) : null}
@@ -178,7 +178,7 @@ function SelectInput({
             >
                 {children}
             </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#6d7f75]" />
+            <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#54685d]" />
         </div>
     );
 }
@@ -234,12 +234,12 @@ function ConflictReportPanel({
                             <p className="dashboard-kicker">
                                 Hasil cek konflik otomatis
                             </p>
-                            <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                            <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                 {conflictCount > 0
                                     ? `Ditemukan ${conflictCount} potensi konflik`
                                     : 'Tidak ada konflik terdeteksi'}
                             </h2>
-                            <p className="mt-1 max-w-2xl text-[11.5px] leading-relaxed text-[#6d7f75]">
+                            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#54685d]">
                                 {report.mode === 'create'
                                     ? 'Proyek baru tersimpan.'
                                     : 'Perubahan proyek tersimpan.'}{' '}
@@ -250,7 +250,7 @@ function ConflictReportPanel({
                     </div>
                     <Link
                         href={`/proyek/${report.savedProjectId}`}
-                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-full border border-[#dfe8da] bg-white px-3.5 text-[11px] font-bold text-[#35483e] transition-colors hover:bg-[#f5f8f0]"
+                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-full border border-[#dfe8da] bg-white px-3.5 text-xs font-bold text-[#35483e] transition-colors hover:bg-[#f5f8f0]"
                     >
                         Lihat proyek
                         <ArrowUpRight className="size-3.5" />
@@ -277,16 +277,16 @@ function ConflictReportPanel({
                                                             meta.color,
                                                     }}
                                                 />
-                                                <p className="text-xs font-bold text-[#12261f]">
+                                                <p className="text-sm font-bold text-[#12261f]">
                                                     {conflict.tipeLabel}
                                                 </p>
                                                 <span
-                                                    className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${meta.soft}`}
+                                                    className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${meta.soft}`}
                                                 >
                                                     {meta.label}
                                                 </span>
                                             </div>
-                                            <p className="mt-1.5 text-[11px] font-semibold text-[#35483e]">
+                                            <p className="mt-1.5 text-xs font-semibold text-[#35483e]">
                                                 {labelInstansi(
                                                     conflict.instansiA,
                                                 )}{' '}
@@ -295,21 +295,21 @@ function ConflictReportPanel({
                                                     conflict.instansiB,
                                                 )}
                                             </p>
-                                            <p className="mt-0.5 text-[10.5px] text-[#6d7f75]">
+                                            <p className="mt-0.5 text-[13px] text-[#54685d]">
                                                 {conflict.ruasJalan}
                                             </p>
                                         </div>
-                                        <span className="shrink-0 rounded-full bg-[#f1f6ea] px-2.5 py-1 text-[10px] font-bold text-[#35483e] tabular-nums">
+                                        <span className="shrink-0 rounded-full bg-[#f1f6ea] px-2.5 py-1 text-[13px] font-bold text-[#35483e] tabular-nums">
                                             {conflict.jarakM} m
                                         </span>
                                     </div>
                                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#eef3e8] pt-2.5">
-                                        <span className="text-[10.5px] font-semibold text-[#6d7f75]">
+                                        <span className="text-[13px] font-semibold text-[#54685d]">
                                             {conflict.ringkasanWaktu}
                                         </span>
                                         <Link
                                             href={`/konflik/${conflict.id}`}
-                                            className="inline-flex cursor-pointer items-center gap-1 text-[10.5px] font-bold text-[#0f7a45] hover:text-[#1bab65]"
+                                            className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-bold text-[#0f7a45] hover:text-[#1bab65]"
                                         >
                                             Lihat peringatan
                                             <ArrowUpRight className="size-3" />
@@ -322,7 +322,7 @@ function ConflictReportPanel({
                 )}
 
                 {report.resolvedConflictIds.length > 0 && (
-                    <p className="mt-3 flex items-start gap-2 rounded-2xl bg-[#e8f5ec] px-3.5 py-2.5 text-[11px] leading-relaxed font-semibold text-[#0f7a45]">
+                    <p className="mt-3 flex items-start gap-2 rounded-2xl bg-[#e8f5ec] px-3.5 py-2.5 text-xs leading-relaxed font-semibold text-[#0f7a45]">
                         <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" />
                         {report.resolvedConflictIds.length} konflik sebelumnya
                         tidak lagi terdeteksi dan ditandai Terselesaikan.
@@ -335,10 +335,10 @@ function ConflictReportPanel({
                             <Sparkles className="size-4" />
                         </span>
                         <div>
-                            <p className="text-xs font-bold text-[#12261f]">
+                            <p className="text-sm font-bold text-[#12261f]">
                                 Saran tanggal aman
                             </p>
-                            <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#6d7f75]">
+                            <p className="mt-0.5 text-[13px] leading-relaxed text-[#54685d]">
                                 Durasi dan koridor tetap; tanggal mulai diuji
                                 mulai hari ini hingga 180 hari ke depan.
                             </p>
@@ -353,18 +353,18 @@ function ConflictReportPanel({
                                     className="rounded-[18px] border border-[#e1eadb] bg-white p-3.5"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <p className="text-[11px] font-bold text-[#12261f]">
+                                        <p className="text-xs font-bold text-[#12261f]">
                                             {suggestion.label}
                                         </p>
                                         <CalendarRange className="size-3.5 text-[#0f7a45]" />
                                     </div>
-                                    <p className="mt-1 text-sm font-extrabold tracking-[-0.02em] text-[#12261f]">
+                                    <p className="mt-1 text-base font-extrabold tracking-[-0.02em] text-[#12261f]">
                                         {formatDateRange(
                                             suggestion.tanggalMulai,
                                             suggestion.tanggalSelesai,
                                         )}
                                     </p>
-                                    <p className="mt-1 text-[10.5px] leading-relaxed text-[#6d7f75]">
+                                    <p className="mt-1 text-[13px] leading-relaxed text-[#54685d]">
                                         {suggestion.catatan}
                                     </p>
                                     <button
@@ -375,7 +375,7 @@ function ConflictReportPanel({
                                                 suggestion.tanggalSelesai,
                                             )
                                         }
-                                        className="mt-2.5 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#0e251e] px-3 text-[10.5px] font-bold text-white transition-colors hover:bg-[#1b3d32]"
+                                        className="mt-2.5 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#0e251e] px-3 text-[13px] font-bold text-white transition-colors hover:bg-[#1b3d32]"
                                     >
                                         <CalendarCheck2 className="size-3.5" />
                                         Pakai tanggal ini
@@ -384,7 +384,7 @@ function ConflictReportPanel({
                             ))}
                         </div>
                     ) : (
-                        <p className="mt-3 rounded-2xl bg-white px-3.5 py-2.5 text-[11px] leading-relaxed font-medium text-[#6d7f75]">
+                        <p className="mt-3 rounded-2xl bg-white px-3.5 py-2.5 text-xs leading-relaxed font-medium text-[#54685d]">
                             {report.statusPelaksanaan === 'SEDANG_BERJALAN'
                                 ? 'Proyek sedang berjalan. Saran penggeseran jadwal berlaku untuk proyek lain yang berdekatan.'
                                 : 'Belum ada tanggal aman dalam 180 hari ke depan.'}
@@ -598,14 +598,14 @@ export default function ProjectForm({
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <Link
                                     href={backHref}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/80 backdrop-blur transition-colors hover:bg-white/[0.12] hover:text-white"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white/80 backdrop-blur transition-colors hover:bg-white/[0.12] hover:text-white"
                                 >
                                     <ArrowLeft className="size-3.5" />
                                     {isEdit
                                         ? 'Kembali ke detail proyek'
                                         : 'Rencana proyek'}
                                 </Link>
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-white/70 backdrop-blur">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white/70 backdrop-blur">
                                     Mode {isEdit ? 'edit' : 'tambah'} • Data
                                     simulasi
                                 </span>
@@ -614,13 +614,13 @@ export default function ProjectForm({
                             <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-end">
                                 <div className="max-w-2xl">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/80 backdrop-blur">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur">
                                             <Building2 className="size-3.5 text-[#ccdc41]" />
                                             {isEdit && initial.id
                                                 ? `Kode ${initial.id}`
                                                 : 'Rencana proyek baru'}
                                         </span>
-                                        <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/80 backdrop-blur">
+                                        <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur">
                                             {roleLabel}
                                         </span>
                                     </div>
@@ -632,7 +632,7 @@ export default function ProjectForm({
                                             ? 'Edit proyek'
                                             : 'Tambah rencana proyek'}
                                     </RevealTitle>
-                                    <p className="mt-3 text-sm leading-relaxed text-white/65">
+                                    <p className="mt-3 text-base leading-relaxed text-white/65">
                                         {isEdit
                                             ? 'Perbarui informasi, jadwal, atau koridor pekerjaan. Sistem akan memeriksa ulang potensi konflik setelah disimpan.'
                                             : 'Catat rencana pekerjaan baru, gambar koridor di peta, lalu simpan untuk memeriksa potensi konflik secara otomatis.'}
@@ -640,19 +640,19 @@ export default function ProjectForm({
                                 </div>
 
                                 <div className="rounded-[24px] border border-white/10 bg-white/[0.06] p-4 backdrop-blur">
-                                    <p className="text-[10.5px] font-semibold text-white/50">
+                                    <p className="text-[13px] font-semibold text-white/50">
                                         Akun Anda
                                     </p>
-                                    <p className="mt-1 text-sm font-bold text-white">
+                                    <p className="mt-1 text-base font-bold text-white">
                                         {roleLabel}
                                     </p>
-                                    <p className="mt-0.5 text-[11px] text-white/65">
+                                    <p className="mt-0.5 text-xs text-white/65">
                                         {instansi
                                             ? (instansiOptions[instansi] ??
                                               instansi)
                                             : 'Semua instansi'}
                                     </p>
-                                    <p className="mt-3 border-t border-white/10 pt-3 text-[10.5px] leading-relaxed text-white/60">
+                                    <p className="mt-3 border-t border-white/10 pt-3 text-[13px] leading-relaxed text-white/60">
                                         {instansiLocked
                                             ? 'Instansi terkunci sesuai akun Anda. Hubungi Admin Pemkot untuk perubahan lintas instansi.'
                                             : 'Sebagai Admin Pemkot, Anda dapat memilih instansi untuk proyek ini.'}
@@ -683,10 +683,10 @@ export default function ProjectForm({
                                     <p className="dashboard-kicker">
                                         Langkah 1 dari 2
                                     </p>
-                                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                    <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                         Informasi pekerjaan
                                     </h2>
-                                    <p className="mt-1 text-[11.5px] leading-relaxed text-[#6d7f75]">
+                                    <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                                         Data utama rencana proyek. Status izin
                                         tidak diubah dari form ini.
                                     </p>
@@ -790,7 +790,7 @@ export default function ProjectForm({
                                     className="sm:col-span-2"
                                 >
                                     <div className="relative mt-1.5">
-                                        <MapPin className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6d7f75]" />
+                                        <MapPin className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#54685d]" />
                                         <input
                                             id="ruasJalan"
                                             type="text"
@@ -833,7 +833,7 @@ export default function ProjectForm({
                                     </datalist>
                                     {filteredRoadSuggestions.length > 0 && (
                                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                            <span className="text-[10.5px] font-semibold text-[#6d7f75]">
+                                            <span className="text-[13px] font-semibold text-[#54685d]">
                                                 Saran ruas:
                                             </span>
                                             {filteredRoadSuggestions.map(
@@ -844,7 +844,7 @@ export default function ProjectForm({
                                                         onClick={() =>
                                                             selectRoad(road)
                                                         }
-                                                        className="cursor-pointer rounded-full border border-[#e1eadb] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#35483e] transition-colors hover:border-[#1bab65] hover:text-[#0f7a45]"
+                                                        className="cursor-pointer rounded-full border border-[#e1eadb] bg-white px-2.5 py-1 text-[13px] font-semibold text-[#35483e] transition-colors hover:border-[#1bab65] hover:text-[#0f7a45]"
                                                     >
                                                         {road}
                                                     </button>
@@ -861,7 +861,7 @@ export default function ProjectForm({
                                     error={errors.picNama}
                                 >
                                     <div className="relative mt-1.5">
-                                        <UserRound className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6d7f75]" />
+                                        <UserRound className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#54685d]" />
                                         <input
                                             id="picNama"
                                             type="text"
@@ -912,7 +912,7 @@ export default function ProjectForm({
                                     hint={`Hari ini: ${formatDateId(today)} WITA`}
                                 >
                                     <div className="relative mt-1.5">
-                                        <CalendarRange className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6d7f75]" />
+                                        <CalendarRange className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#54685d]" />
                                         <input
                                             id="tanggalMulai"
                                             type="date"
@@ -1019,7 +1019,7 @@ export default function ProjectForm({
                                         className={`mt-1.5 resize-none py-2.5 leading-relaxed ${inputClass(Boolean(errors.dampakKeterangan))} h-auto`}
                                     />
                                     <div className="mt-1 flex justify-end">
-                                        <span className="text-[10px] font-semibold text-[#8b9b92] tabular-nums">
+                                        <span className="text-[13px] font-semibold text-[#5f7468] tabular-nums">
                                             {data.dampakKeterangan.length}/140
                                         </span>
                                     </div>
@@ -1029,20 +1029,20 @@ export default function ProjectForm({
                             <div className="mt-4 rounded-[22px] border border-[#e4ece0] bg-[#fbfcf8] p-4">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#35483e]">
+                                        <p className="text-xs font-semibold text-[#35483e]">
                                             Kelurahan terdampak
                                             <span className="ml-0.5 text-red-500">
                                                 *
                                             </span>
                                         </p>
-                                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#8b9b92]">
+                                        <p className="mt-0.5 text-[13px] leading-relaxed text-[#5f7468]">
                                             Pilih Kecamatan lalu kelurahan yang
                                             dilewati koridor. Minimal 1
                                             kelurahan.
                                         </p>
                                     </div>
                                     <span
-                                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
+                                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-bold ${
                                             data.kelurahan.length > 0
                                                 ? 'bg-[#e8f5ec] text-[#0f7a45]'
                                                 : 'bg-amber-50 text-amber-700'
@@ -1055,7 +1055,7 @@ export default function ProjectForm({
                                 {suggestedKelurahan.length > 0 && (
                                     <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-[#dbe8d4] bg-[#f1f8ec] px-3 py-2.5">
                                         <Sparkles className="size-3.5 shrink-0 text-[#0f7a45]" />
-                                        <span className="text-[10.5px] font-semibold text-[#35483e]">
+                                        <span className="text-[13px] font-semibold text-[#35483e]">
                                             Saran otomatis dari ruas jalan:
                                         </span>
                                         {suggestedKelurahan.map((name) => (
@@ -1065,7 +1065,7 @@ export default function ProjectForm({
                                                 onClick={() =>
                                                     toggleKelurahan(name)
                                                 }
-                                                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[10px] font-bold transition-colors ${
+                                                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[13px] font-bold transition-colors ${
                                                     data.kelurahan.includes(
                                                         name,
                                                     )
@@ -1082,7 +1082,7 @@ export default function ProjectForm({
                                             <button
                                                 type="button"
                                                 onClick={applyRoadSuggestions}
-                                                className="ml-auto cursor-pointer rounded-full bg-[#0e251e] px-3 py-1 text-[10px] font-bold text-white transition-colors hover:bg-[#1b3d32]"
+                                                className="ml-auto cursor-pointer rounded-full bg-[#0e251e] px-3 py-1 text-[13px] font-bold text-white transition-colors hover:bg-[#1b3d32]"
                                             >
                                                 Pakai saran
                                             </button>
@@ -1095,7 +1095,7 @@ export default function ProjectForm({
                                         {data.kelurahan.map((name) => (
                                             <span
                                                 key={name}
-                                                className="inline-flex items-center gap-1 rounded-full bg-[#e8f5ec] py-1 pr-1 pl-2.5 text-[10.5px] font-bold text-[#0f7a45]"
+                                                className="inline-flex items-center gap-1 rounded-full bg-[#e8f5ec] py-1 pr-1 pl-2.5 text-[13px] font-bold text-[#0f7a45]"
                                             >
                                                 {name}
                                                 <button
@@ -1117,7 +1117,7 @@ export default function ProjectForm({
                                     <div>
                                         <label
                                             htmlFor="kecamatanPicker"
-                                            className="text-[11px] font-semibold text-[#35483e]"
+                                            className="text-xs font-semibold text-[#35483e]"
                                         >
                                             Kecamatan
                                         </label>
@@ -1137,7 +1137,7 @@ export default function ProjectForm({
                                         </SelectInput>
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#35483e]">
+                                        <p className="text-xs font-semibold text-[#35483e]">
                                             Kelurahan di {activeKecamatan}
                                         </p>
                                         <div
@@ -1163,7 +1163,7 @@ export default function ProjectForm({
                                                                     name,
                                                                 )
                                                             }
-                                                            className={`flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[11px] font-semibold transition-colors ${
+                                                            className={`flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors ${
                                                                 selected
                                                                     ? 'bg-[#e8f5ec] text-[#0f7a45]'
                                                                     : 'text-[#35483e] hover:bg-[#f5f8f0]'
@@ -1186,7 +1186,7 @@ export default function ProjectForm({
                                 {errors.kelurahan && (
                                     <p
                                         role="alert"
-                                        className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-relaxed font-semibold text-red-600"
+                                        className="mt-2 flex items-start gap-1.5 text-[13px] leading-relaxed font-semibold text-red-600"
                                     >
                                         <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                                         {errors.kelurahan}
@@ -1196,15 +1196,15 @@ export default function ProjectForm({
 
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-[#f7f9f3] px-4 py-3">
                                 <div className="flex items-center gap-2.5">
-                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#6d7f75]">
+                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#54685d]">
                                         <LockKeyhole className="size-4" />
                                     </span>
                                     <div>
-                                        <p className="text-[11px] font-bold text-[#12261f]">
+                                        <p className="text-xs font-bold text-[#12261f]">
                                             Status izin:{' '}
                                             {IZIN_LABEL[initial.statusIzin]}
                                         </p>
-                                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#6d7f75]">
+                                        <p className="mt-0.5 text-[13px] leading-relaxed text-[#54685d]">
                                             Hanya Admin Pemkot yang dapat
                                             mengubah status izin melalui halaman
                                             detail proyek.
@@ -1212,7 +1212,7 @@ export default function ProjectForm({
                                     </div>
                                 </div>
                                 {isEdit && (
-                                    <span className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[10.5px] font-bold text-[#35483e]">
+                                    <span className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#35483e]">
                                         Tahap:{' '}
                                         {
                                             PELAKSANAAN_LABEL[
@@ -1234,10 +1234,10 @@ export default function ProjectForm({
                                     <p className="dashboard-kicker">
                                         Langkah 2 dari 2
                                     </p>
-                                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                    <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                         Tentukan koridor pekerjaan
                                     </h2>
-                                    <p className="mt-1 max-w-3xl text-[11.5px] leading-relaxed text-[#6d7f75]">
+                                    <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[#54685d]">
                                         Klik peta top-down untuk menambah titik
                                         koridor. Minimal 1 titik (proyek titik,
                                         disarankan 2 titik atau lebih untuk
@@ -1262,7 +1262,7 @@ export default function ProjectForm({
                             {(errors.koridor ?? localError) && (
                                 <p
                                     role="alert"
-                                    className="mt-2 flex items-start gap-1.5 rounded-2xl bg-red-50 px-3.5 py-2.5 text-[10.5px] leading-relaxed font-semibold text-red-700"
+                                    className="mt-2 flex items-start gap-1.5 rounded-2xl bg-red-50 px-3.5 py-2.5 text-[13px] leading-relaxed font-semibold text-red-700"
                                 >
                                     <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                                     {errors.koridor ?? localError}
@@ -1274,7 +1274,7 @@ export default function ProjectForm({
                             {(localError || hasFieldErrors) && (
                                 <p
                                     role="alert"
-                                    className="mb-4 flex items-start gap-2 rounded-2xl bg-red-50 px-3.5 py-2.5 text-[11px] leading-relaxed font-semibold text-red-700"
+                                    className="mb-4 flex items-start gap-2 rounded-2xl bg-red-50 px-3.5 py-2.5 text-xs leading-relaxed font-semibold text-red-700"
                                 >
                                     <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                                     {localError ??
@@ -1288,10 +1288,10 @@ export default function ProjectForm({
                                         <Wrench className="size-5" />
                                     </span>
                                     <div>
-                                        <h2 className="text-sm font-bold tracking-[-0.01em] text-[#12261f]">
+                                        <h2 className="text-base font-bold tracking-[-0.01em] text-[#12261f]">
                                             Simpan & cek konflik
                                         </h2>
-                                        <p className="mt-0.5 max-w-xl text-[11px] leading-relaxed text-[#6d7f75]">
+                                        <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-[#54685d]">
                                             Server memvalidasi isian,
                                             menjalankan detektor konflik
                                             terhadap semua proyek lain, lalu
@@ -1302,7 +1302,7 @@ export default function ProjectForm({
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Link
                                         href={backHref}
-                                        className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full border border-[#dfe8da] bg-white px-4 text-xs font-bold text-[#35483e] transition-colors hover:bg-[#f5f8f0]"
+                                        className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full border border-[#dfe8da] bg-white px-4 text-sm font-bold text-[#35483e] transition-colors hover:bg-[#f5f8f0]"
                                     >
                                         Batal
                                     </Link>
@@ -1310,7 +1310,7 @@ export default function ProjectForm({
                                         type="submit"
                                         disabled={processing}
                                         aria-busy={processing}
-                                        className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-5 text-xs font-extrabold text-[#0e251e] shadow-[0_16px_34px_-22px_rgba(27,171,101,0.9)] transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-65"
+                                        className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-5 text-sm font-extrabold text-[#0e251e] shadow-[0_16px_34px_-22px_rgba(27,171,101,0.9)] transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-65"
                                     >
                                         {processing ? (
                                             <>

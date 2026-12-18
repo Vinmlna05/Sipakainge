@@ -47,7 +47,7 @@ export default function DashboardHero({
 
             <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                    <p className="text-xs font-medium text-white/75">
+                    <p className="text-sm font-medium text-white/75">
                         {eyebrow} · {formatHeroDate(today)}
                     </p>
                     <RevealTitle
@@ -56,14 +56,14 @@ export default function DashboardHero({
                     >
                         {title}
                     </RevealTitle>
-                    <p className="mt-1 hidden max-w-2xl text-sm leading-relaxed text-white/75 sm:block">
+                    <p className="mt-1 hidden max-w-2xl text-base leading-relaxed text-white/75 sm:block">
                         {subtitle}
                     </p>
                 </div>
 
                 <Link
                     href="/proyek/tambah"
-                    className={`inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full px-4 text-sm font-bold transition-[filter] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e251e] focus-visible:outline-none sm:self-center ${
+                    className={`inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full px-4 text-base font-bold transition-[filter] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e251e] focus-visible:outline-none sm:self-center ${
                         isBrand
                             ? 'bg-gradient-to-r from-[#ccdc41] to-[#1bab65] text-[#081f18]'
                             : 'bg-[#d8e45b] text-[#10251e]'

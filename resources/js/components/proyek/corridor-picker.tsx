@@ -247,16 +247,16 @@ export default function CorridorPicker({
                             x="18"
                             y="384"
                             fill="#4c7480"
-                            fontSize="11"
+                            fontSize="14"
                             fontWeight="600"
                         >
                             Selat Makassar
                         </text>
                         <text
-                            x="540"
+                            x="510"
                             y="382"
                             fill="#6d7f75"
-                            fontSize="11"
+                            fontSize="14"
                             fontWeight="700"
                         >
                             KOTA MAKASSAR
@@ -441,7 +441,7 @@ export default function CorridorPicker({
                 </svg>
 
                 <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3 py-1.5 text-[10.5px] font-bold text-[#12261f] shadow-sm backdrop-blur">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3 py-1.5 text-[13px] font-bold text-[#12261f] shadow-sm backdrop-blur">
                         <MapPin className="size-3.5 text-[#0f7a45]" />
                         {dekat ? `Sekitar ${roadName}` : 'Peta Makassar'}
                     </span>
@@ -451,7 +451,7 @@ export default function CorridorPicker({
                     <button
                         type="button"
                         onClick={() => setSeluruhKota(!seluruhKota)}
-                        className="absolute top-3 right-3 cursor-pointer rounded-full bg-[#12261f] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#1d3a30]"
+                        className="absolute top-3 right-3 cursor-pointer rounded-full bg-[#12261f] px-3.5 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#1d3a30]"
                     >
                         {dekat
                             ? 'Lihat seluruh kota'
@@ -460,17 +460,17 @@ export default function CorridorPicker({
                 )}
 
                 <div className="pointer-events-none absolute right-3 bottom-3 rounded-2xl border border-white/80 bg-white/90 px-2.5 py-1 text-right shadow-sm backdrop-blur sm:px-3 sm:py-2">
-                    <p className="sr-only text-[9.5px] font-semibold tracking-[0.08em] text-[#6d7f75] uppercase sm:not-sr-only">
+                    <p className="sr-only text-[13px] font-semibold tracking-[0.08em] text-[#54685d] uppercase sm:not-sr-only">
                         Panjang koridor
                     </p>
-                    <p className="text-sm font-extrabold tracking-[-0.02em] text-[#12261f] tabular-nums">
+                    <p className="text-base font-extrabold tracking-[-0.02em] text-[#12261f] tabular-nums">
                         {lengthMeters.toLocaleString('id-ID')} m
                     </p>
                 </div>
             </div>
 
             {zones.length > 0 && (
-                <p className="border-t border-[#e4ece0] bg-[#fdfaf7] px-3.5 py-2.5 text-xs leading-relaxed text-[#7c3a06]">
+                <p className="border-t border-[#e4ece0] bg-[#fdfaf7] px-3.5 py-2.5 text-sm leading-relaxed text-[#7c3a06]">
                     {dekat
                         ? 'Garis putus-putus adalah zona terpakai proyek lain. Titik di dalam pita berjarak kurang dari 50 m dan bisa memicu konflik.'
                         : 'Garis cokelat adalah zona terpakai proyek lain. Pilih ruas jalannya untuk memperbesar peta.'}
@@ -480,7 +480,7 @@ export default function CorridorPicker({
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e4ece0] bg-white px-3.5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                     <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
+                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-bold ${
                             points.length >= MAX_POINTS
                                 ? 'bg-red-50 text-red-700'
                                 : 'bg-[#f1f6ea] text-[#35483e]'
@@ -488,7 +488,7 @@ export default function CorridorPicker({
                     >
                         {points.length}/{MAX_POINTS} titik
                     </span>
-                    <span className="text-[10.5px] font-medium text-[#6d7f75]">
+                    <span className="text-[13px] font-medium text-[#54685d]">
                         {points.length === 0
                             ? 'Klik peta untuk menambah titik pertama.'
                             : points.length === 1
@@ -501,7 +501,7 @@ export default function CorridorPicker({
                         type="button"
                         disabled={disabled || points.length === 0}
                         onClick={() => onChange(points.slice(0, -1))}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#dfe8da] bg-white px-3 text-[10.5px] font-bold text-[#35483e] transition-colors hover:bg-[#f5f8f0] disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#dfe8da] bg-white px-3 text-[13px] font-bold text-[#35483e] transition-colors hover:bg-[#f5f8f0] disabled:cursor-not-allowed disabled:opacity-45"
                     >
                         <Redo2 className="size-3.5 rotate-180" />
                         Hapus titik terakhir
@@ -510,7 +510,7 @@ export default function CorridorPicker({
                         type="button"
                         disabled={disabled || points.length === 0}
                         onClick={() => onChange([])}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-transparent bg-[#f7f9f3] px-3 text-[10.5px] font-bold text-[#6d7f75] transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-transparent bg-[#f7f9f3] px-3 text-[13px] font-bold text-[#54685d] transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-45"
                     >
                         <Trash2 className="size-3.5" />
                         Ulangi
@@ -527,9 +527,9 @@ export default function CorridorPicker({
                             disabled={disabled}
                             onClick={() => removeAt(index)}
                             title="Klik untuk menghapus titik ini"
-                            className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#e1eadb] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#35483e] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed"
+                            className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#e1eadb] bg-white px-2.5 py-1 text-[13px] font-semibold text-[#35483e] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed"
                         >
-                            <span className="flex size-4 items-center justify-center rounded-full bg-[#e8f5ec] text-[9px] font-extrabold text-[#0f7a45] group-hover:bg-red-100 group-hover:text-red-700">
+                            <span className="flex size-4 items-center justify-center rounded-full bg-[#e8f5ec] text-[13px] font-extrabold text-[#0f7a45] group-hover:bg-red-100 group-hover:text-red-700">
                                 {index + 1}
                             </span>
                             {lat.toFixed(4)}, {lng.toFixed(4)}

@@ -353,7 +353,7 @@ export default function PetaMakassar({
                 <button
                     type="button"
                     onClick={lihatSemua}
-                    className="absolute top-16 right-4 cursor-pointer rounded-full border border-white/80 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md hover:bg-white"
+                    className="absolute top-16 right-4 cursor-pointer rounded-full border border-white/80 bg-white/90 px-3.5 py-1.5 text-sm font-bold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md hover:bg-white"
                 >
                     Seluruh kota
                 </button>
@@ -361,7 +361,7 @@ export default function PetaMakassar({
             {peta && tampilkanBangunan && !bangunanSiap && (
                 <p
                     role="status"
-                    className="absolute top-16 left-16 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-[#54685d]"
+                    className="absolute top-16 left-16 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#54685d]"
                 >
                     Memuat bangunan…
                 </p>
@@ -381,7 +381,7 @@ export default function PetaMakassar({
                         aria-label={`Pilih ${project.id} ${project.nama}`}
                         aria-pressed={dipilih}
                         onClick={() => onSelectProject(project)}
-                        className={`flex cursor-pointer items-center gap-1.5 rounded-full border bg-white px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-[#12261f] shadow-[0_8px_20px_-10px_rgba(16,45,37,0.7)] focus-visible:ring-2 focus-visible:ring-[#1bab65] focus-visible:outline-none ${
+                        className={`flex cursor-pointer items-center gap-1.5 rounded-full border bg-white px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#12261f] shadow-[0_8px_20px_-10px_rgba(16,45,37,0.7)] focus-visible:ring-2 focus-visible:ring-[#1bab65] focus-visible:outline-none ${
                             dipilih ? 'border-[#12261f]' : 'border-[#dce6d8]'
                         }`}
                     >

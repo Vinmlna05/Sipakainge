@@ -40,7 +40,7 @@ export default function Placeholder({ title, description }: Props) {
                 <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-10">
                     <Link
                         href="/dashboard"
-                        className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/75 px-3.5 py-2 text-xs font-semibold text-[#35483e] transition-colors hover:bg-white hover:text-[#0f7a45]"
+                        className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/75 px-3.5 py-2 text-sm font-semibold text-[#35483e] transition-colors hover:bg-white hover:text-[#0f7a45]"
                     >
                         <ArrowLeft className="size-3.5" />
                         Kembali ke dashboard
@@ -88,7 +88,7 @@ export default function Placeholder({ title, description }: Props) {
                         </svg>
 
                         <div className="relative z-10 max-w-2xl">
-                            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-white/70 backdrop-blur">
+                            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/70 backdrop-blur">
                                 <span className="size-1.5 rounded-full bg-[#d8e45b]" />
                                 Segera hadir · Tahap berikutnya
                             </span>
@@ -98,12 +98,12 @@ export default function Placeholder({ title, description }: Props) {
                             >
                                 {title}
                             </RevealTitle>
-                            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-[15px]">
+                            <p className="mt-3 max-w-xl text-base leading-relaxed text-white/65 sm:text-base">
                                 {description}
                             </p>
                             <Link
                                 href="/dashboard"
-                                className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[#d8e45b] px-5 text-sm font-bold text-[#10251e] shadow-[0_18px_38px_-18px_rgba(216,228,91,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#e4ef73]"
+                                className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[#d8e45b] px-5 text-base font-bold text-[#10251e] shadow-[0_18px_38px_-18px_rgba(216,228,91,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#e4ef73]"
                             >
                                 <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
                                 Kembali ke dashboard
@@ -113,11 +113,11 @@ export default function Placeholder({ title, description }: Props) {
                     </section>
 
                     <section className="dashboard-surface p-5 sm:p-6">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#0f7a45]">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-[#0f7a45]">
                             <CheckCircle2 className="size-4" />
                             Halaman ini masih berupa placeholder demo
                         </div>
-                        <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#6d7f75]">
+                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#54685d]">
                             Semua tombol dan tautan pada dashboard sudah
                             diarahkan ke rute yang benar. Isi halaman akan
                             dilengkapi pada tahap pengembangan berikutnya.
@@ -134,10 +134,10 @@ export default function Placeholder({ title, description }: Props) {
                                         <span className="flex size-8 items-center justify-center rounded-xl bg-[#e7f1df] text-[#0f7a45]">
                                             <Icon className="size-4" />
                                         </span>
-                                        <p className="mt-3 text-xs font-bold text-[#12261f]">
+                                        <p className="mt-3 text-sm font-bold text-[#12261f]">
                                             {step.title}
                                         </p>
-                                        <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                                        <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                                             {step.body}
                                         </p>
                                     </div>

@@ -123,7 +123,7 @@ const WARNA_SUMBER: Record<string, string> = {
 function MenungguGemini({ pesan, baris }: { pesan: string; baris: number }) {
     return (
         <div role="status" className="rounded-[22px] bg-[#f3f7ee] p-5">
-            <p className="text-sm font-bold text-[#12261f]">{pesan}</p>
+            <p className="text-base font-bold text-[#12261f]">{pesan}</p>
             <div
                 aria-hidden="true"
                 className="mt-4 space-y-3 motion-safe:animate-pulse"
@@ -185,7 +185,7 @@ function ReviewStatusBadge({ review }: { review: CoordinationReviewItem }) {
 
     return (
         <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold ${tone}`}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold ${tone}`}
         >
             <Icon className="size-3.5" />
             {review.statusLabel}
@@ -210,13 +210,13 @@ function ChecklistCard({
                     <ListChecks className="size-5" />
                 </span>
                 <div>
-                    <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                    <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                         Daftar periksa kesiapan
                     </p>
-                    <h3 className="mt-0.5 text-sm font-extrabold text-[#12261f]">
+                    <h3 className="mt-0.5 text-base font-extrabold text-[#12261f]">
                         Kesiapan {roleLabel}
                     </h3>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                         Panduan internal sebelum memberi tanggapan. {done}/
                         {items.length} siap.
                     </p>
@@ -228,7 +228,7 @@ function ChecklistCard({
                     return (
                         <label
                             key={item}
-                            className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border px-3 py-2.5 text-[11.5px] leading-snug font-semibold transition-colors ${
+                            className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border px-3 py-2.5 text-xs leading-snug font-semibold transition-colors ${
                                 isChecked
                                     ? 'border-[#bfe0c5] bg-[#f1f9f3] text-[#0f7a45]'
                                     : 'border-transparent bg-[#f7f9f3] text-[#35483e]'
@@ -250,7 +250,7 @@ function ChecklistCard({
                     );
                 })}
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-[#7d8e84]">
+            <p className="mt-3 text-[13px] leading-relaxed text-[#5f7468]">
                 Templat panduan, bukan keputusan final. Tinjauan teknis dan
                 kesepakatan tetap dicatat terpisah.
             </p>
@@ -296,13 +296,13 @@ function CoreOptionCard({
             />
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <span className="text-[10px] font-extrabold tracking-[0.1em] text-[#0f7a45] uppercase">
+                    <span className="text-[13px] font-extrabold tracking-[0.1em] text-[#0f7a45] uppercase">
                         {eyebrow}
                     </span>
-                    <h3 className="mt-1 text-base font-extrabold tracking-[-0.025em] text-[#12261f]">
+                    <h3 className="mt-1 text-lg font-extrabold tracking-[-0.025em] text-[#12261f]">
                         {title}
                     </h3>
-                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#566b61]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#566b61]">
                         {description}
                     </p>
                 </div>
@@ -321,8 +321,8 @@ function CoreOptionCard({
             </div>
             <div className="mt-3.5">{children}</div>
             <span
-                className={`mt-3 inline-flex items-center gap-1.5 text-[10.5px] font-bold ${
-                    selected ? 'text-[#0f7a45]' : 'text-[#7d8e84]'
+                className={`mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold ${
+                    selected ? 'text-[#0f7a45]' : 'text-[#5f7468]'
                 }`}
             >
                 {selected
@@ -475,14 +475,14 @@ export default function RekomendasiShow({
                     <div className="flex flex-wrap items-center gap-2">
                         <Link
                             href={`/konflik/${conflict.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-2 text-xs font-bold text-[#35483e] ring-1 ring-[#e4ece0] transition-colors hover:bg-white hover:text-[#0f7a45]"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-2 text-sm font-bold text-[#35483e] ring-1 ring-[#e4ece0] transition-colors hover:bg-white hover:text-[#0f7a45]"
                         >
                             <ArrowLeft className="size-3.5" />
                             Kembali ke detail konflik
                         </Link>
                         <Link
                             href="/rekomendasi"
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#566b61] transition-colors hover:text-[#0f7a45]"
+                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-[#566b61] transition-colors hover:text-[#0f7a45]"
                         >
                             Rekomendasi konflik lain
                             <ArrowUpRight className="size-3.5" />
@@ -501,14 +501,14 @@ export default function RekomendasiShow({
                         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                             <div className="max-w-3xl min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/75">
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/75">
                                         <Sparkles className="size-3.5 text-[#ccdc41]" />
                                         Koordinasi lintas instansi
                                     </span>
-                                    <span className="rounded-full bg-white/10 px-3 py-1 text-[10.5px] font-bold text-white/70">
+                                    <span className="rounded-full bg-white/10 px-3 py-1 text-[13px] font-bold text-white/70">
                                         {permissions.actorRoleLabel}
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10.5px] font-bold text-white/80">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[13px] font-bold text-white/80">
                                         <span
                                             className={`size-1.5 rounded-full ${
                                                 conflict.status === 'DISEPAKATI'
@@ -532,17 +532,17 @@ export default function RekomendasiShow({
                                     Rekomendasi koordinasi
                                 </RevealTitle>
                                 <div className="mt-3 rounded-[20px] border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur">
-                                    <p className="text-[10px] font-bold tracking-[0.08em] text-white/45 uppercase">
+                                    <p className="text-[13px] font-bold tracking-[0.08em] text-white/45 uppercase">
                                         Konflik terpilih
                                     </p>
-                                    <p className="mt-1 text-sm font-extrabold text-white sm:text-base">
+                                    <p className="mt-1 text-base font-extrabold text-white sm:text-lg">
                                         {conflict.instansiALabel}{' '}
                                         {conflict.projectA.id} –{' '}
                                         {conflict.instansiBLabel}{' '}
                                         {conflict.projectB.id} •{' '}
                                         {conflict.ruasJalan}
                                     </p>
-                                    <p className="mt-1 text-[11.5px] leading-relaxed text-white/60">
+                                    <p className="mt-1 text-xs leading-relaxed text-white/60">
                                         {conflict.rangeLabel} · jarak koridor{' '}
                                         {conflict.jarakM} m ·{' '}
                                         {conflict.ringkasanWaktu}
@@ -550,7 +550,7 @@ export default function RekomendasiShow({
                                 </div>
                             </div>
                             <div className="flex shrink-0 flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-white/85">
+                                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white/85">
                                     <AlertTriangle className="size-4 text-[#ccdc41]" />
                                     {conflict.tingkatLabel}
                                 </span>
@@ -566,7 +566,7 @@ export default function RekomendasiShow({
                                         !permissions.canRegenerate ||
                                         pendingAction !== null
                                     }
-                                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#ccdc41] px-4 text-xs font-extrabold text-[#0e251e] transition-colors hover:bg-[#dce970] disabled:cursor-not-allowed disabled:opacity-55"
+                                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#ccdc41] px-4 text-sm font-extrabold text-[#0e251e] transition-colors hover:bg-[#dce970] disabled:cursor-not-allowed disabled:opacity-55"
                                 >
                                     <Sparkles className="size-4" />
                                     {pendingAction === 'regenerate'
@@ -586,23 +586,23 @@ export default function RekomendasiShow({
                                             <Sparkles className="size-5" />
                                         </span>
                                         <div>
-                                            <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                            <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                 Usulan asisten Gemini
                                             </p>
-                                            <h2 className="mt-0.5 text-xl font-extrabold tracking-[-0.03em] text-[#12261f]">
+                                            <h2 className="mt-0.5 text-2xl font-extrabold tracking-[-0.03em] text-[#12261f]">
                                                 Usulan koordinasi
                                             </h2>
                                         </div>
                                     </div>
                                     <div className="flex flex-col items-start gap-1.5 sm:items-end">
                                         <span
-                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10.5px] font-bold ${WARNA_SUMBER[recommendation.source]}`}
+                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold ${WARNA_SUMBER[recommendation.source]}`}
                                         >
                                             <Sparkles className="size-3.5" />
                                             {recommendation.badge}
                                         </span>
                                         {recommendation.model && (
-                                            <span className="text-[10px] font-semibold text-[#7d8e84]">
+                                            <span className="text-[13px] font-semibold text-[#5f7468]">
                                                 Model: {recommendation.model}
                                             </span>
                                         )}
@@ -611,7 +611,7 @@ export default function RekomendasiShow({
 
                                 <div className="space-y-4 px-5 py-5 sm:px-6">
                                     {recommendation.source === 'demo' && (
-                                        <div className="flex items-start gap-2.5 rounded-[20px] border border-[#e3eadc] bg-[#f7f9f3] px-4 py-3 text-[11px] leading-relaxed text-[#566b61]">
+                                        <div className="flex items-start gap-2.5 rounded-[20px] border border-[#e3eadc] bg-[#f7f9f3] px-4 py-3 text-xs leading-relaxed text-[#566b61]">
                                             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#0f7a45]" />
                                             <p>
                                                 <strong className="font-bold text-[#12261f]">
@@ -630,7 +630,7 @@ export default function RekomendasiShow({
                                     )}
 
                                     {recommendation.stale && (
-                                        <div className="flex items-start gap-2.5 rounded-[20px] bg-amber-50 px-4 py-3 text-[11px] leading-relaxed text-amber-800">
+                                        <div className="flex items-start gap-2.5 rounded-[20px] bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
                                             <History className="mt-0.5 size-4 shrink-0" />
                                             <p>
                                                 {recommendation.error ??
@@ -649,11 +649,11 @@ export default function RekomendasiShow({
                                             <div className="flex items-start gap-2.5">
                                                 <TriangleAlert className="mt-0.5 size-5 shrink-0 text-red-600" />
                                                 <div>
-                                                    <h3 className="text-sm font-extrabold text-red-700">
+                                                    <h3 className="text-base font-extrabold text-red-700">
                                                         Rekomendasi belum
                                                         tersedia
                                                     </h3>
-                                                    <p className="mt-1 text-[11.5px] leading-relaxed text-red-700/80">
+                                                    <p className="mt-1 text-xs leading-relaxed text-red-700/80">
                                                         {recommendation.error ??
                                                             'Gemini belum dapat dihubungi. Coba buat ulang beberapa saat lagi.'}
                                                     </p>
@@ -669,7 +669,7 @@ export default function RekomendasiShow({
                                                             pendingAction !==
                                                             null
                                                         }
-                                                        className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0f7a45] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0c6639] disabled:opacity-55"
+                                                        className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0f7a45] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#0c6639] disabled:opacity-55"
                                                     >
                                                         <Sparkles className="size-3.5" />
                                                         Coba buat ulang
@@ -680,10 +680,10 @@ export default function RekomendasiShow({
                                     ) : (
                                         <>
                                             <div className="rounded-[22px] bg-[#f3f7ee] px-4 py-3.5">
-                                                <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                                <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                     Ringkasan
                                                 </p>
-                                                <p className="mt-1.5 text-[12.5px] leading-relaxed font-semibold text-[#223e33]">
+                                                <p className="mt-1.5 text-sm leading-relaxed font-semibold text-[#223e33]">
                                                     {core.ringkasan}
                                                 </p>
                                             </div>
@@ -709,7 +709,7 @@ export default function RekomendasiShow({
                                                 >
                                                     <div className="grid gap-3 sm:grid-cols-2">
                                                         <div className="rounded-[18px] bg-white p-3.5 ring-1 ring-[#e5ede0]">
-                                                            <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
+                                                            <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
                                                                 <ClipboardCheck className="size-3.5 text-[#0f7a45]" />
                                                                 Langkah
                                                                 koordinasi
@@ -722,9 +722,9 @@ export default function RekomendasiShow({
                                                                     ) => (
                                                                         <li
                                                                             key={`${step}-${index}`}
-                                                                            className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[#35483e]"
+                                                                            className="flex items-start gap-2 text-xs leading-relaxed text-[#35483e]"
                                                                         >
-                                                                            <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#e8f5ec] text-[9px] font-extrabold text-[#0f7a45]">
+                                                                            <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#e8f5ec] text-[13px] font-extrabold text-[#0f7a45]">
                                                                                 {index +
                                                                                     1}
                                                                             </span>
@@ -737,7 +737,7 @@ export default function RekomendasiShow({
                                                             </ol>
                                                         </div>
                                                         <div className="rounded-[18px] bg-white p-3.5 ring-1 ring-[#e5ede0]">
-                                                            <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
+                                                            <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
                                                                 <ShieldCheck className="size-3.5 text-[#0f7a45]" />
                                                                 Syarat
                                                             </p>
@@ -749,7 +749,7 @@ export default function RekomendasiShow({
                                                                     ) => (
                                                                         <li
                                                                             key={`${item}-${index}`}
-                                                                            className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[#35483e]"
+                                                                            className="flex items-start gap-2 text-xs leading-relaxed text-[#35483e]"
                                                                         >
                                                                             <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#1bab65]" />
                                                                             {
@@ -783,7 +783,7 @@ export default function RekomendasiShow({
                                                 >
                                                     {core.opsi2.urutanKerja
                                                         .length === 0 ? (
-                                                        <p className="rounded-[18px] bg-white px-3.5 py-3 text-[11.5px] leading-relaxed text-[#566b61] ring-1 ring-[#e5ede0]">
+                                                        <p className="rounded-[18px] bg-white px-3.5 py-3 text-xs leading-relaxed text-[#566b61] ring-1 ring-[#e5ede0]">
                                                             Tidak ada usulan
                                                             perubahan tanggal
                                                             proyek pada opsi
@@ -802,13 +802,13 @@ export default function RekomendasiShow({
                                                                                 <CalendarClock className="size-3.5" />
                                                                             </span>
                                                                             <div className="min-w-0">
-                                                                                <p className="text-[11.5px] font-extrabold text-[#12261f]">
+                                                                                <p className="text-xs font-extrabold text-[#12261f]">
                                                                                     {labelInstansi(
                                                                                         item.instansi,
                                                                                     )}
                                                                                 </p>
                                                                                 {item.catatan && (
-                                                                                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#6d7f75]">
+                                                                                    <p className="mt-0.5 text-[13px] leading-relaxed text-[#54685d]">
                                                                                         {
                                                                                             item.catatan
                                                                                         }
@@ -816,13 +816,13 @@ export default function RekomendasiShow({
                                                                                 )}
                                                                             </div>
                                                                         </div>
-                                                                        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+                                                                        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[13px] font-bold">
                                                                             <span className="rounded-full bg-[#f7f9f3] px-2.5 py-1 text-[#566b61]">
                                                                                 {formatDateId(
                                                                                     item.mulai,
                                                                                 )}
                                                                             </span>
-                                                                            <ArrowRight className="size-3 text-[#9aa9a1]" />
+                                                                            <ArrowRight className="size-3 text-[#5f7468]" />
                                                                             <span className="rounded-full bg-[#e8f5ec] px-2.5 py-1 text-[#0f7a45]">
                                                                                 {formatDateId(
                                                                                     item.selesai,
@@ -837,7 +837,7 @@ export default function RekomendasiShow({
 
                                                     {validasi && (
                                                         <div
-                                                            className={`mt-3 flex items-start gap-2.5 rounded-[18px] px-3.5 py-3 text-[11px] leading-relaxed ${
+                                                            className={`mt-3 flex items-start gap-2.5 rounded-[18px] px-3.5 py-3 text-xs leading-relaxed ${
                                                                 validasi.konflikBaru
                                                                     ? 'bg-red-50 text-red-700'
                                                                     : 'bg-[#e8f5ec] text-[#0f7a45]'
@@ -885,7 +885,7 @@ export default function RekomendasiShow({
                                             <div>
                                                 <div className="flex items-center gap-2">
                                                     <Target className="size-4 text-[#0f7a45]" />
-                                                    <h3 className="text-sm font-extrabold text-[#12261f]">
+                                                    <h3 className="text-base font-extrabold text-[#12261f]">
                                                         Pertimbangan
                                                     </h3>
                                                 </div>
@@ -905,13 +905,13 @@ export default function RekomendasiShow({
                                                                         <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#0f7a45] ring-1 ring-[#e5ede0]">
                                                                             <Icon className="size-4" />
                                                                         </span>
-                                                                        <p className="text-xs font-extrabold text-[#12261f]">
+                                                                        <p className="text-sm font-extrabold text-[#12261f]">
                                                                             {
                                                                                 item.aspek
                                                                             }
                                                                         </p>
                                                                     </div>
-                                                                    <p className="mt-2 text-[11.5px] leading-relaxed text-[#566b61]">
+                                                                    <p className="mt-2 text-xs leading-relaxed text-[#566b61]">
                                                                         {
                                                                             item.catatan
                                                                         }
@@ -934,16 +934,16 @@ export default function RekomendasiShow({
                                             <Users className="size-5" />
                                         </span>
                                         <div>
-                                            <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                            <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                 Sudut pandang peran
                                             </p>
-                                            <h2 className="mt-0.5 text-lg font-extrabold tracking-[-0.025em] text-[#12261f]">
+                                            <h2 className="mt-0.5 text-xl font-extrabold tracking-[-0.025em] text-[#12261f]">
                                                 {perspective.title}
                                             </h2>
                                         </div>
                                     </div>
                                     <span
-                                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${WARNA_SUMBER[perspective.source]}`}
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold ${WARNA_SUMBER[perspective.source]}`}
                                     >
                                         <Sparkles className="size-3.5" />
                                         {perspective.badge}
@@ -959,18 +959,18 @@ export default function RekomendasiShow({
                                     </div>
                                 ) : !perspective.available ||
                                   perspective.data === null ? (
-                                    <div className="mt-4 rounded-[20px] bg-[#f7f9f3] px-4 py-4 text-[11.5px] leading-relaxed text-[#566b61]">
+                                    <div className="mt-4 rounded-[20px] bg-[#f7f9f3] px-4 py-4 text-xs leading-relaxed text-[#566b61]">
                                         {perspective.error ??
                                             'Sudut pandang belum tersedia.'}
                                     </div>
                                 ) : (
                                     <div className="mt-4 space-y-4">
-                                        <p className="rounded-[20px] bg-[#f3f7ee] px-4 py-3.5 text-[12.5px] leading-relaxed font-semibold text-[#223e33]">
+                                        <p className="rounded-[20px] bg-[#f3f7ee] px-4 py-3.5 text-sm leading-relaxed font-semibold text-[#223e33]">
                                             {perspective.data.ringkasan}
                                         </p>
                                         <div className="grid gap-3 md:grid-cols-2">
                                             <div className="rounded-[20px] border border-[#e9efe4] bg-[#fbfcf9] p-4">
-                                                <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[0.04em] text-[#0f7a45] uppercase">
+                                                <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.04em] text-[#0f7a45] uppercase">
                                                     <Target className="size-3.5" />
                                                     Prioritas
                                                 </p>
@@ -979,7 +979,7 @@ export default function RekomendasiShow({
                                                         (item, index) => (
                                                             <li
                                                                 key={`${item}-${index}`}
-                                                                className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[#35483e]"
+                                                                className="flex items-start gap-2 text-xs leading-relaxed text-[#35483e]"
                                                             >
                                                                 <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#1bab65]" />
                                                                 {item}
@@ -989,7 +989,7 @@ export default function RekomendasiShow({
                                                 </ul>
                                             </div>
                                             <div className="rounded-[20px] border border-[#f0e6dd] bg-[#fdfaf7] p-4">
-                                                <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[0.04em] text-[#b45309] uppercase">
+                                                <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.04em] text-[#b45309] uppercase">
                                                     <AlertTriangle className="size-3.5" />
                                                     Risiko
                                                 </p>
@@ -998,7 +998,7 @@ export default function RekomendasiShow({
                                                         (item, index) => (
                                                             <li
                                                                 key={`${item}-${index}`}
-                                                                className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[#5b4634]"
+                                                                className="flex items-start gap-2 text-xs leading-relaxed text-[#5b4634]"
                                                             >
                                                                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#e28a24]" />
                                                                 {item}
@@ -1008,7 +1008,7 @@ export default function RekomendasiShow({
                                                 </ul>
                                             </div>
                                             <div className="rounded-[20px] border border-[#e9efe4] bg-[#fbfcf9] p-4">
-                                                <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
+                                                <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
                                                     <ClipboardCheck className="size-3.5 text-[#0f7a45]" />
                                                     Langkah untuk{' '}
                                                     {perspective.roleLabel}
@@ -1018,9 +1018,9 @@ export default function RekomendasiShow({
                                                         (item, index) => (
                                                             <li
                                                                 key={`${item}-${index}`}
-                                                                className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[#35483e]"
+                                                                className="flex items-start gap-2 text-xs leading-relaxed text-[#35483e]"
                                                             >
-                                                                <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#e8f5ec] text-[9px] font-extrabold text-[#0f7a45]">
+                                                                <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#e8f5ec] text-[13px] font-extrabold text-[#0f7a45]">
                                                                     {index + 1}
                                                                 </span>
                                                                 {item}
@@ -1030,7 +1030,7 @@ export default function RekomendasiShow({
                                                 </ol>
                                             </div>
                                             <div className="rounded-[20px] border border-[#e9efe4] bg-[#fbfcf9] p-4">
-                                                <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
+                                                <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.04em] text-[#35483e] uppercase">
                                                     <MessageCircleQuestion className="size-3.5 text-[#0f7a45]" />
                                                     Pertanyaan untuk pihak lain
                                                 </p>
@@ -1039,7 +1039,7 @@ export default function RekomendasiShow({
                                                         (item, index) => (
                                                             <li
                                                                 key={`${item}-${index}`}
-                                                                className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[#35483e]"
+                                                                className="flex items-start gap-2 text-xs leading-relaxed text-[#35483e]"
                                                             >
                                                                 <span className="mt-0.5 shrink-0 font-extrabold text-[#0f7a45]">
                                                                     ?
@@ -1051,7 +1051,7 @@ export default function RekomendasiShow({
                                                 </ul>
                                             </div>
                                         </div>
-                                        <p className="text-[10.5px] leading-relaxed text-[#7d8e84]">
+                                        <p className="text-[13px] leading-relaxed text-[#5f7468]">
                                             Sudut pandang ini bersifat
                                             pertimbangan untuk dikonfirmasi tim
                                             teknis; tidak memuat tanggal atau
@@ -1067,7 +1067,7 @@ export default function RekomendasiShow({
                                         <span className="flex size-9 items-center justify-center rounded-xl bg-[#f1f6ec] text-[#0f7a45]">
                                             <Bell className="size-4" />
                                         </span>
-                                        <h2 className="text-sm font-extrabold text-[#12261f]">
+                                        <h2 className="text-base font-extrabold text-[#12261f]">
                                             Riwayat koordinasi
                                         </h2>
                                     </div>
@@ -1079,10 +1079,10 @@ export default function RekomendasiShow({
                                             >
                                                 <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#1bab65]" />
                                                 <div className="min-w-0">
-                                                    <p className="text-[11.5px] leading-relaxed font-semibold text-[#35483e]">
+                                                    <p className="text-xs leading-relaxed font-semibold text-[#35483e]">
                                                         {item.pesan}
                                                     </p>
-                                                    <p className="mt-0.5 text-[10px] text-[#7d8e84]">
+                                                    <p className="mt-0.5 text-[13px] text-[#5f7468]">
                                                         {item.waktuLabel}
                                                     </p>
                                                 </div>
@@ -1095,10 +1095,10 @@ export default function RekomendasiShow({
                             <section className="flex items-start gap-3 rounded-[24px] border border-[#dbe9d4] bg-[#f4f9f1] px-5 py-4">
                                 <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#0f7a45]" />
                                 <div>
-                                    <h2 className="text-sm font-extrabold text-[#12261f]">
+                                    <h2 className="text-base font-extrabold text-[#12261f]">
                                         Keputusan tetap pada manusia
                                     </h2>
-                                    <p className="mt-1 text-[11.5px] leading-relaxed text-[#566b61]">
+                                    <p className="mt-1 text-xs leading-relaxed text-[#566b61]">
                                         Rekomendasi tidak otomatis mengubah
                                         jadwal atau menerbitkan izin. Setiap
                                         keputusan dicatat melalui aksi instansi,
@@ -1117,10 +1117,10 @@ export default function RekomendasiShow({
                                             <Users className="size-5" />
                                         </span>
                                         <div>
-                                            <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                            <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                 Modul Admin Pemkot
                                             </p>
-                                            <h3 className="mt-0.5 text-sm font-extrabold text-[#12261f]">
+                                            <h3 className="mt-0.5 text-base font-extrabold text-[#12261f]">
                                                 Ringkasan status semua pihak
                                             </h3>
                                         </div>
@@ -1164,13 +1164,13 @@ export default function RekomendasiShow({
                                                 >
                                                     {stat.value}
                                                 </p>
-                                                <p className="mt-0.5 text-[9.5px] font-bold text-[#7d8e84]">
+                                                <p className="mt-0.5 text-[13px] font-bold text-[#5f7468]">
                                                     {stat.label}
                                                 </p>
                                             </div>
                                         ))}
                                     </div>
-                                    <p className="mt-3 text-[10.5px] leading-relaxed text-[#6d7f75]">
+                                    <p className="mt-3 text-[13px] leading-relaxed text-[#54685d]">
                                         Sebagai fasilitator, Admin dapat
                                         mengajukan opsi koordinasi tetapi tidak
                                         dapat menyetujui atau meminta
@@ -1186,15 +1186,15 @@ export default function RekomendasiShow({
                                             <Users className="size-5" />
                                         </span>
                                         <div>
-                                            <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                            <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                 Panel keputusan
                                             </p>
-                                            <h2 className="mt-0.5 text-base font-extrabold tracking-[-0.02em] text-[#12261f]">
+                                            <h2 className="mt-0.5 text-lg font-extrabold tracking-[-0.02em] text-[#12261f]">
                                                 Tinjauan instansi
                                             </h2>
                                         </div>
                                     </div>
-                                    <span className="rounded-full bg-[#f1f6ec] px-2.5 py-1 text-[10px] font-bold text-[#35483e]">
+                                    <span className="rounded-full bg-[#f1f6ec] px-2.5 py-1 text-[13px] font-bold text-[#35483e]">
                                         {coordination.optionLabel ??
                                             'Belum diajukan'}
                                     </span>
@@ -1203,19 +1203,19 @@ export default function RekomendasiShow({
                                 <div className="mt-4 rounded-[20px] bg-[#f7f9f3] px-3.5 py-3">
                                     {coordination.option !== null ? (
                                         <>
-                                            <p className="text-[11px] font-bold text-[#12261f]">
+                                            <p className="text-xs font-bold text-[#12261f]">
                                                 Pengajuan aktif: Opsi{' '}
                                                 {coordination.option} ·{' '}
                                                 {coordination.optionLabel}
                                             </p>
-                                            <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#6d7f75]">
+                                            <p className="mt-0.5 text-[13px] leading-relaxed text-[#54685d]">
                                                 Diajukan oleh{' '}
                                                 {coordination.submittedByLabel}{' '}
                                                 ·{' '}
                                                 {coordination.submittedAtLabel}
                                             </p>
                                             {coordination.adjustmentPending && (
-                                                <p className="mt-2 rounded-xl bg-amber-50 px-2.5 py-2 text-[10.5px] leading-relaxed font-semibold text-amber-800">
+                                                <p className="mt-2 rounded-xl bg-amber-50 px-2.5 py-2 text-[13px] leading-relaxed font-semibold text-amber-800">
                                                     Ada permintaan penyesuaian.
                                                     Pengaju perlu memilih opsi
                                                     dan mengajukan ulang.
@@ -1223,7 +1223,7 @@ export default function RekomendasiShow({
                                             )}
                                         </>
                                     ) : (
-                                        <p className="text-[11px] leading-relaxed text-[#566b61]">
+                                        <p className="text-xs leading-relaxed text-[#566b61]">
                                             Belum ada pengajuan. Pilih Opsi 1
                                             atau Opsi 2 lalu ajukan koordinasi.
                                         </p>
@@ -1250,18 +1250,18 @@ export default function RekomendasiShow({
                                             >
                                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-xs font-extrabold text-[#12261f]">
+                                                        <span className="text-sm font-extrabold text-[#12261f]">
                                                             {
                                                                 review.instansiLabel
                                                             }
                                                         </span>
                                                         {isSubmitter && (
-                                                            <span className="rounded-full bg-[#e8f5ec] px-2 py-0.5 text-[9.5px] font-bold text-[#0f7a45]">
+                                                            <span className="rounded-full bg-[#e8f5ec] px-2 py-0.5 text-[13px] font-bold text-[#0f7a45]">
                                                                 Pengaju
                                                             </span>
                                                         )}
                                                         {isActor && (
-                                                            <span className="rounded-full bg-[#eef4f8] px-2 py-0.5 text-[9.5px] font-bold text-[#2f6078]">
+                                                            <span className="rounded-full bg-[#eef4f8] px-2 py-0.5 text-[13px] font-bold text-[#2f6078]">
                                                                 Instansi Anda
                                                             </span>
                                                         )}
@@ -1271,7 +1271,7 @@ export default function RekomendasiShow({
                                                     />
                                                 </div>
                                                 {review.alasan && (
-                                                    <p className="mt-2 rounded-xl bg-white px-2.5 py-2 text-[11px] leading-relaxed text-[#566b61] ring-1 ring-[#e5ede0]">
+                                                    <p className="mt-2 rounded-xl bg-white px-2.5 py-2 text-xs leading-relaxed text-[#566b61] ring-1 ring-[#e5ede0]">
                                                         <span className="font-bold text-[#35483e]">
                                                             Alasan:
                                                         </span>{' '}
@@ -1279,7 +1279,7 @@ export default function RekomendasiShow({
                                                     </p>
                                                 )}
                                                 {review.waktuLabel && (
-                                                    <p className="mt-1.5 text-[10px] text-[#7d8e84]">
+                                                    <p className="mt-1.5 text-[13px] text-[#5f7468]">
                                                         Diperbarui{' '}
                                                         {review.waktuLabel}
                                                     </p>
@@ -1302,7 +1302,7 @@ export default function RekomendasiShow({
                                                                         pendingAction !==
                                                                         null
                                                                     }
-                                                                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#0f7a45] px-3.5 text-[11px] font-bold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-55"
+                                                                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#0f7a45] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-55"
                                                                 >
                                                                     <CheckCircle2 className="size-3.5" />
                                                                     {pendingAction ===
@@ -1324,7 +1324,7 @@ export default function RekomendasiShow({
                                                                         pendingAction !==
                                                                         null
                                                                     }
-                                                                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 text-[11px] font-bold text-[#35483e] ring-1 ring-[#dce6d7] transition-colors hover:border-[#c5d8bf] hover:text-[#12261f] disabled:cursor-not-allowed disabled:opacity-55"
+                                                                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-bold text-[#35483e] ring-1 ring-[#dce6d7] transition-colors hover:border-[#c5d8bf] hover:text-[#12261f] disabled:cursor-not-allowed disabled:opacity-55"
                                                                 >
                                                                     <TriangleAlert className="size-3.5 text-[#e28a24]" />
                                                                     Minta
@@ -1339,7 +1339,7 @@ export default function RekomendasiShow({
                                 </div>
 
                                 <div className="mt-4 rounded-[20px] border border-[#e5ede0] bg-[#fbfcf9] p-3.5">
-                                    <p className="text-[10.5px] leading-relaxed font-semibold text-[#35483e]">
+                                    <p className="text-[13px] leading-relaxed font-semibold text-[#35483e]">
                                         {submitHint}
                                     </p>
                                     <button
@@ -1355,7 +1355,7 @@ export default function RekomendasiShow({
                                             !canClickSubmit ||
                                             pendingAction !== null
                                         }
-                                        className="mt-2.5 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-xs font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="mt-2.5 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <Sparkles className="size-4" />
                                         {pendingAction === 'submit'
@@ -1364,7 +1364,7 @@ export default function RekomendasiShow({
                                     </button>
                                     {coordination.active &&
                                         !coordination.adjustmentPending && (
-                                            <p className="mt-2 text-center text-[10px] leading-relaxed text-[#7d8e84]">
+                                            <p className="mt-2 text-center text-[13px] leading-relaxed text-[#5f7468]">
                                                 Tunggu tanggapan instansi lain
                                                 sebelum mengajukan ulang.
                                             </p>
@@ -1373,18 +1373,18 @@ export default function RekomendasiShow({
 
                                 {applyPreview && (
                                     <div className="mt-4 rounded-[20px] border border-[#cfe4d3] bg-[#f3faf4] p-3.5">
-                                        <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[0.04em] text-[#0f7a45] uppercase">
+                                        <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.04em] text-[#0f7a45] uppercase">
                                             <CalendarClock className="size-3.5" />
                                             Opsi 2 disepakati
                                         </p>
-                                        <p className="mt-1 text-[11.5px] font-bold text-[#12261f]">
+                                        <p className="mt-1 text-xs font-bold text-[#12261f]">
                                             {applyPreview.projectNama}
                                         </p>
-                                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+                                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px] font-bold">
                                             <span className="rounded-full bg-white px-2.5 py-1 text-[#566b61] ring-1 ring-[#e0e9da]">
                                                 {applyPreview.oldLabel}
                                             </span>
-                                            <ArrowRight className="size-3 text-[#7d8e84]" />
+                                            <ArrowRight className="size-3 text-[#5f7468]" />
                                             <span className="rounded-full bg-[#e8f5ec] px-2.5 py-1 text-[#0f7a45]">
                                                 {applyPreview.newLabel}
                                             </span>
@@ -1398,13 +1398,13 @@ export default function RekomendasiShow({
                                                 disabled={
                                                     pendingAction !== null
                                                 }
-                                                className="mt-3 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-xs font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:opacity-55"
+                                                className="mt-3 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:opacity-55"
                                             >
                                                 <CalendarClock className="size-4" />
                                                 Terapkan jadwal yang disepakati
                                             </button>
                                         ) : (
-                                            <p className="mt-2 text-[10.5px] leading-relaxed text-[#566b61]">
+                                            <p className="mt-2 text-[13px] leading-relaxed text-[#566b61]">
                                                 {coordination.applied.some(
                                                     (item) =>
                                                         item.oldMulai ===
@@ -1418,14 +1418,14 @@ export default function RekomendasiShow({
                                         )}
                                         {coordination.applied.length > 0 && (
                                             <div className="mt-3 space-y-1.5 border-t border-[#dcebdd] pt-2.5">
-                                                <p className="text-[10px] font-bold tracking-[0.04em] text-[#7d8e84] uppercase">
+                                                <p className="text-[13px] font-bold tracking-[0.04em] text-[#5f7468] uppercase">
                                                     Jejak penerapan
                                                 </p>
                                                 {coordination.applied.map(
                                                     (item, index) => (
                                                         <p
                                                             key={`${item.appliedAt}-${index}`}
-                                                            className="text-[10px] leading-relaxed text-[#566b61]"
+                                                            className="text-[13px] leading-relaxed text-[#566b61]"
                                                         >
                                                             {formatDateId(
                                                                 item.oldMulai,
@@ -1462,13 +1462,13 @@ export default function RekomendasiShow({
                                             <Wrench className="size-5" />
                                         </span>
                                         <div>
-                                            <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                            <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                 Modul Dinas PU
                                             </p>
-                                            <h3 className="mt-0.5 text-sm font-extrabold text-[#12261f]">
+                                            <h3 className="mt-0.5 text-base font-extrabold text-[#12261f]">
                                                 Tinjauan teknis
                                             </h3>
-                                            <p className="mt-1 text-[10.5px] leading-relaxed text-[#6d7f75]">
+                                            <p className="mt-1 text-[13px] leading-relaxed text-[#54685d]">
                                                 Terpisah dari status Sepakat /
                                                 Minta penyesuaian.
                                             </p>
@@ -1476,7 +1476,7 @@ export default function RekomendasiShow({
                                     </div>
 
                                     {savedTechnicalStatus && (
-                                        <div className="mt-3 rounded-[18px] bg-[#f7f9f3] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#35483e]">
+                                        <div className="mt-3 rounded-[18px] bg-[#f7f9f3] px-3.5 py-2.5 text-xs leading-relaxed text-[#35483e]">
                                             <span className="font-bold">
                                                 Tersimpan:
                                             </span>{' '}
@@ -1512,7 +1512,7 @@ export default function RekomendasiShow({
                                                                 option.value,
                                                             )
                                                         }
-                                                        className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left text-[11.5px] font-bold transition-colors ${
+                                                        className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left text-xs font-bold transition-colors ${
                                                             active
                                                                 ? 'border-[#1bab65] bg-[#f3faf4] text-[#0f7a45]'
                                                                 : 'border-transparent bg-[#f7f9f3] text-[#35483e] hover:bg-white hover:ring-1 hover:ring-[#dfe8da]'
@@ -1536,7 +1536,7 @@ export default function RekomendasiShow({
                                         </div>
 
                                         <label className="block">
-                                            <span className="text-[10.5px] font-bold text-[#35483e]">
+                                            <span className="text-[13px] font-bold text-[#35483e]">
                                                 Catatan teknis
                                             </span>
                                             <textarea
@@ -1555,11 +1555,11 @@ export default function RekomendasiShow({
                                                         ? 'Opsional — tambahkan catatan bila perlu...'
                                                         : 'Wajib diisi untuk mendukung dengan syarat atau keberatan...'
                                                 }
-                                                className="mt-1.5 w-full resize-none rounded-2xl border border-transparent bg-[#f2f5ed] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#12261f] placeholder:text-[#8b9b92] focus:border-[#1bab65] focus:bg-white focus:outline-none"
+                                                className="mt-1.5 w-full resize-none rounded-2xl border border-transparent bg-[#f2f5ed] px-3.5 py-2.5 text-xs leading-relaxed text-[#12261f] placeholder:text-[#5f7468] focus:border-[#1bab65] focus:bg-white focus:outline-none"
                                             />
                                             {(reviewForm.errors.catatan ??
                                                 pageErrors.catatan) && (
-                                                <span className="mt-1 block text-[10.5px] font-semibold text-red-600">
+                                                <span className="mt-1 block text-[13px] font-semibold text-red-600">
                                                     {reviewForm.errors
                                                         .catatan ??
                                                         pageErrors.catatan}
@@ -1573,7 +1573,7 @@ export default function RekomendasiShow({
                                                 pendingAction !== null ||
                                                 reviewForm.processing
                                             }
-                                            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-xs font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             <Wrench className="size-4" />
                                             {pendingAction === 'technical'
@@ -1598,10 +1598,10 @@ export default function RekomendasiShow({
             <Dialog open={adjustOpen} onOpenChange={setAdjustOpen}>
                 <DialogContent className="rounded-[24px] border-[#e5ebdf] bg-white p-5 sm:max-w-md sm:p-6">
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-extrabold tracking-[-0.02em] text-[#12261f]">
+                        <DialogTitle className="text-xl font-extrabold tracking-[-0.02em] text-[#12261f]">
                             Minta penyesuaian
                         </DialogTitle>
-                        <DialogDescription className="text-[11.5px] leading-relaxed text-[#6d7f75]">
+                        <DialogDescription className="text-xs leading-relaxed text-[#54685d]">
                             Sampaikan alasan penyesuaian kepada instansi
                             pengaju. Alasan wajib diisi dan tercatat pada
                             tinjauan instansi.
@@ -1612,7 +1612,7 @@ export default function RekomendasiShow({
                         className="space-y-3"
                     >
                         <label className="block">
-                            <span className="text-[10.5px] font-bold text-[#35483e]">
+                            <span className="text-[13px] font-bold text-[#35483e]">
                                 Alasan penyesuaian
                             </span>
                             <textarea
@@ -1627,16 +1627,16 @@ export default function RekomendasiShow({
                                 maxLength={500}
                                 required
                                 placeholder="Contoh: Mohon geser galian setelah pengaspalan selesai dan tinjau ulang jarak aman pipa."
-                                className="mt-1.5 w-full resize-none rounded-2xl border border-transparent bg-[#f2f5ed] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#12261f] placeholder:text-[#8b9b92] focus:border-[#1bab65] focus:bg-white focus:outline-none"
+                                className="mt-1.5 w-full resize-none rounded-2xl border border-transparent bg-[#f2f5ed] px-3.5 py-2.5 text-xs leading-relaxed text-[#12261f] placeholder:text-[#5f7468] focus:border-[#1bab65] focus:bg-white focus:outline-none"
                             />
-                            <span className="mt-1 flex items-center justify-between text-[10px] text-[#8b9b92]">
+                            <span className="mt-1 flex items-center justify-between text-[13px] text-[#5f7468]">
                                 <span>Minimal 3 karakter, maksimal 500.</span>
                                 <span>
                                     {adjustmentForm.data.alasan.length}/500
                                 </span>
                             </span>
                             {adjustmentForm.errors.alasan && (
-                                <span className="mt-1 block text-[10.5px] font-semibold text-red-600">
+                                <span className="mt-1 block text-[13px] font-semibold text-red-600">
                                     {adjustmentForm.errors.alasan}
                                 </span>
                             )}
@@ -1650,7 +1650,7 @@ export default function RekomendasiShow({
                                     adjustmentForm.clearErrors();
                                 }}
                                 disabled={adjustmentForm.processing}
-                                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#f5f8f1] px-4 text-xs font-bold text-[#35483e] transition-colors hover:bg-[#edf3e8] disabled:opacity-55"
+                                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#f5f8f1] px-4 text-sm font-bold text-[#35483e] transition-colors hover:bg-[#edf3e8] disabled:opacity-55"
                             >
                                 Batalkan
                             </button>
@@ -1660,7 +1660,7 @@ export default function RekomendasiShow({
                                     adjustmentForm.processing ||
                                     adjustmentForm.data.alasan.trim().length < 3
                                 }
-                                className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-xs font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-55"
+                                className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-55"
                             >
                                 <TriangleAlert className="size-3.5" />
                                 {adjustmentForm.processing
@@ -1675,10 +1675,10 @@ export default function RekomendasiShow({
             <Dialog open={applyOpen} onOpenChange={setApplyOpen}>
                 <DialogContent className="rounded-[24px] border-[#e5ebdf] bg-white p-5 sm:max-w-md sm:p-6">
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-extrabold tracking-[-0.02em] text-[#12261f]">
+                        <DialogTitle className="text-xl font-extrabold tracking-[-0.02em] text-[#12261f]">
                             Terapkan jadwal yang disepakati?
                         </DialogTitle>
-                        <DialogDescription className="text-[11.5px] leading-relaxed text-[#6d7f75]">
+                        <DialogDescription className="text-xs leading-relaxed text-[#54685d]">
                             Tanggal proyek Anda akan diubah sesuai kesepakatan
                             Opsi 2. Detektor konflik akan dijalankan ulang
                             setelah penyimpanan. Tindakan ini tidak berjalan
@@ -1687,26 +1687,26 @@ export default function RekomendasiShow({
                     </DialogHeader>
                     {applyPreview && (
                         <div className="rounded-[20px] bg-[#f7f9f3] p-4">
-                            <p className="text-xs font-extrabold text-[#12261f]">
+                            <p className="text-sm font-extrabold text-[#12261f]">
                                 {applyPreview.projectNama}
                             </p>
-                            <p className="mt-0.5 text-[10.5px] text-[#7d8e84]">
+                            <p className="mt-0.5 text-[13px] text-[#5f7468]">
                                 {labelInstansi(applyPreview.instansi)}
                             </p>
                             <div className="mt-3 space-y-2">
                                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-[#e5ede0]">
-                                    <span className="text-[10.5px] font-bold text-[#7d8e84]">
+                                    <span className="text-[13px] font-bold text-[#5f7468]">
                                         Jadwal lama
                                     </span>
-                                    <span className="text-[11.5px] font-bold text-[#566b61]">
+                                    <span className="text-xs font-bold text-[#566b61]">
                                         {applyPreview.oldLabel}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#e8f5ec] px-3 py-2.5">
-                                    <span className="text-[10.5px] font-bold text-[#0f7a45]">
+                                    <span className="text-[13px] font-bold text-[#0f7a45]">
                                         Jadwal baru
                                     </span>
-                                    <span className="text-[11.5px] font-extrabold text-[#0f7a45]">
+                                    <span className="text-xs font-extrabold text-[#0f7a45]">
                                         {applyPreview.newLabel}
                                     </span>
                                 </div>
@@ -1718,7 +1718,7 @@ export default function RekomendasiShow({
                             type="button"
                             onClick={() => setApplyOpen(false)}
                             disabled={pendingAction !== null}
-                            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#f5f8f1] px-4 text-xs font-bold text-[#35483e] transition-colors hover:bg-[#edf3e8] disabled:opacity-55"
+                            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#f5f8f1] px-4 text-sm font-bold text-[#35483e] transition-colors hover:bg-[#edf3e8] disabled:opacity-55"
                         >
                             Batalkan
                         </button>
@@ -1733,7 +1733,7 @@ export default function RekomendasiShow({
                                 )
                             }
                             disabled={pendingAction !== null}
-                            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-xs font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-55"
+                            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f7a45] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#0c6639] disabled:cursor-not-allowed disabled:opacity-55"
                         >
                             <CalendarClock className="size-4" />
                             {pendingAction === 'apply'

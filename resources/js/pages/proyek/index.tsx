@@ -169,7 +169,7 @@ function InstansiLabel({ code }: { code: InstansiCode }) {
     const meta = INSTANSI_META[code];
 
     return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#35483e]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35483e]">
             <span
                 className="size-2 shrink-0 rounded-full"
                 style={{ backgroundColor: meta.dot }}
@@ -181,14 +181,14 @@ function InstansiLabel({ code }: { code: InstansiCode }) {
 
 function IzinBadge({ status }: { status: ProjectListItem['statusIzin'] }) {
     if (!status) {
-        return <span className="text-[#a4b3aa]">—</span>;
+        return <span className="text-[#5f7468]">—</span>;
     }
 
     const meta = IZIN_META[status];
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${meta.soft}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold ${meta.soft}`}
         >
             <span
                 className="size-1.5 rounded-full"
@@ -205,14 +205,14 @@ function PelaksanaanBadge({
     status: ProjectListItem['statusPelaksanaan'];
 }) {
     if (!status) {
-        return <span className="text-[#a4b3aa]">—</span>;
+        return <span className="text-[#5f7468]">—</span>;
     }
 
     const meta = PELAKSANAAN_META[status];
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${meta.soft}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold ${meta.soft}`}
         >
             <span
                 className="size-1.5 rounded-full"
@@ -236,13 +236,13 @@ function FilterSelect({
 }) {
     return (
         <div className="min-w-0">
-            <p className="mb-1.5 text-[11px] font-semibold text-[#6d7f75]">
+            <p className="mb-1.5 text-xs font-semibold text-[#54685d]">
                 {label}
             </p>
             <Select value={value} onValueChange={onValueChange}>
                 <SelectTrigger
                     aria-label={label}
-                    className="h-11 w-full cursor-pointer rounded-2xl border-transparent bg-[#f3f6ee] px-3.5 text-xs font-semibold text-[#12261f] shadow-none focus-visible:border-[#1bab65] focus-visible:ring-[#1bab65]/25 data-[placeholder]:text-[#8b9b92]"
+                    className="h-11 w-full cursor-pointer rounded-2xl border-transparent bg-[#f3f6ee] px-3.5 text-sm font-semibold text-[#12261f] shadow-none focus-visible:border-[#1bab65] focus-visible:ring-[#1bab65]/25 data-[placeholder]:text-[#5f7468]"
                 >
                     <SelectValue />
                 </SelectTrigger>
@@ -254,7 +254,7 @@ function FilterSelect({
                         <SelectItem
                             key={option.value}
                             value={option.value}
-                            className="cursor-pointer rounded-xl px-3 py-2 text-xs focus:bg-[#eef3e8] focus:text-[#12261f]"
+                            className="cursor-pointer rounded-xl px-3 py-2 text-sm focus:bg-[#eef3e8] focus:text-[#12261f]"
                         >
                             {option.label}
                         </SelectItem>
@@ -504,7 +504,7 @@ export default function ProjectIndex({
 
                         <div className="relative z-10 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                             <div className="max-w-2xl">
-                                <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-white/65">
+                                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-white/65">
                                     <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 backdrop-blur">
                                         <span className="size-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65]" />
                                         Rencana proyek · {roleLabel}
@@ -521,7 +521,7 @@ export default function ProjectIndex({
                                         infrastruktur
                                     </span>
                                 </RevealTitle>
-                                <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-[15px]">
+                                <p className="mt-3 max-w-xl text-base leading-relaxed text-white/65 sm:text-base">
                                     {isAdmin
                                         ? 'Telusuri seluruh rencana proyek lintas instansi, saring berdasarkan izin dan status pelaksanaan, lalu buka detail tiap pekerjaan.'
                                         : `Pantau rencana proyek milik ${roleLabel} dan lihat metadata zona terpakai instansi lain di sekitar koridor.`}
@@ -531,7 +531,7 @@ export default function ProjectIndex({
                             <div className="flex flex-wrap items-center gap-3">
                                 <Link
                                     href="/proyek/tambah"
-                                    className="group inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-5 text-sm font-bold text-[#081f18] shadow-[0_18px_38px_-18px_rgba(27,171,101,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e251e] focus-visible:outline-none"
+                                    className="group inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-5 text-base font-bold text-[#081f18] shadow-[0_18px_38px_-18px_rgba(27,171,101,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e251e] focus-visible:outline-none"
                                 >
                                     <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" />
                                     Rencana proyek
@@ -581,10 +581,10 @@ export default function ProjectIndex({
                                     <SlidersHorizontal className="size-3.5 text-[#0f7a45]" />
                                     Pencarian & filter
                                 </p>
-                                <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                     Temukan rencana proyek
                                 </h2>
-                                <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#6d7f75]">
+                                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#54685d]">
                                     Gabungkan pencarian ruas jalan dengan filter
                                     instansi, jenis pekerjaan, status izin, dan
                                     status pelaksanaan.
@@ -601,7 +601,7 @@ export default function ProjectIndex({
                                                 ? 'Tampilkan semua proyek'
                                                 : 'Tampilkan hanya proyek dalam pengajuan izin'
                                         }
-                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all ${
+                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
                                             isPermitQueueView
                                                 ? 'bg-gradient-to-r from-[#ccdc41] to-[#1bab65] text-[#081f18] shadow-[0_12px_26px_-16px_rgba(27,171,101,0.85)]'
                                                 : 'border border-[#cfe0c4] bg-white text-[#0f7a45] hover:bg-[#f0f7ea]'
@@ -610,7 +610,7 @@ export default function ProjectIndex({
                                         <FileCheck2 className="size-3.5" />
                                         Antrean izin
                                         <span
-                                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                                            className={`rounded-full px-1.5 py-0.5 text-[13px] font-bold tabular-nums ${
                                                 isPermitQueueView
                                                     ? 'bg-[#081f18]/15 text-[#081f18]'
                                                     : 'bg-[#e8f2e1] text-[#0f7a45]'
@@ -620,7 +620,7 @@ export default function ProjectIndex({
                                         </span>
                                     </button>
                                 )}
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-[11px] font-semibold text-[#35483e]">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-xs font-semibold text-[#35483e]">
                                     <span className="size-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65]" />
                                     {filteredProjects.length} dari{' '}
                                     {projects.length} proyek
@@ -629,7 +629,7 @@ export default function ProjectIndex({
                                     <button
                                         type="button"
                                         onClick={resetFilters}
-                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dfe8da] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#0f7a45] transition-colors hover:bg-[#f4f8f0]"
+                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dfe8da] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f7a45] transition-colors hover:bg-[#f4f8f0]"
                                     >
                                         <RotateCcw className="size-3.5" />
                                         Reset filter
@@ -639,27 +639,27 @@ export default function ProjectIndex({
                         </div>
 
                         <div className="relative mt-4">
-                            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#7d8e84]" />
+                            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#5f7468]" />
                             <Input
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 aria-label="Cari ruas jalan, nama proyek, atau kelurahan"
                                 placeholder="Cari ruas jalan, nama proyek, atau kelurahan..."
-                                className="h-12 rounded-2xl border-transparent bg-[#f3f6ee] pr-10 pl-10 text-sm text-[#12261f] placeholder:text-[#8b9b92] focus-visible:border-[#1bab65] focus-visible:bg-white focus-visible:ring-[#1bab65]/20"
+                                className="h-12 rounded-2xl border-transparent bg-[#f3f6ee] pr-10 pl-10 text-base text-[#12261f] placeholder:text-[#5f7468] focus-visible:border-[#1bab65] focus-visible:bg-white focus-visible:ring-[#1bab65]/20"
                             />
                             {searchQuery !== '' && (
                                 <button
                                     type="button"
                                     aria-label="Hapus pencarian"
                                     onClick={() => setSearchQuery('')}
-                                    className="absolute top-1/2 right-3 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#7d8e84] transition-colors hover:bg-[#e7efe1] hover:text-[#12261f]"
+                                    className="absolute top-1/2 right-3 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#5f7468] transition-colors hover:bg-[#e7efe1] hover:text-[#12261f]"
                                 >
                                     <X className="size-3.5" />
                                 </button>
                             )}
                         </div>
 
-                        <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                        <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
                             <FilterSelect
                                 label="Instansi"
                                 value={instansiFilter}
@@ -699,23 +699,23 @@ export default function ProjectIndex({
                                 <p className="dashboard-kicker">
                                     Daftar rencana
                                 </p>
-                                <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                     Rencana proyek
                                 </h2>
-                                <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#6d7f75]">
+                                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#54685d]">
                                     {isAdmin
                                         ? 'Semua proyek lintas instansi dengan akses penuh.'
                                         : 'Proyek milik instansi Anda dan metadata zona terpakai di sekitarnya.'}
                                 </p>
                             </div>
-                            <span className="inline-flex items-center gap-2 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-[11px] font-semibold text-[#35483e]">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-xs font-semibold text-[#35483e]">
                                 <FolderKanban className="size-3.5 text-[#0f7a45]" />
                                 {filteredProjects.length} proyek ditampilkan
                             </span>
                         </div>
 
                         {!isAdmin && zoneCount > 0 && (
-                            <div className="mx-4 mb-4 flex items-start gap-2.5 rounded-2xl bg-[#f3f6ee] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#6d7f75] sm:mx-6">
+                            <div className="mx-4 mb-4 flex items-start gap-2.5 rounded-2xl bg-[#f3f6ee] px-3.5 py-2.5 text-xs leading-relaxed text-[#54685d] sm:mx-6">
                                 <Lock className="mt-0.5 size-3.5 shrink-0 text-[#0f7a45]" />
                                 <p>
                                     Baris{' '}
@@ -749,7 +749,7 @@ export default function ProjectIndex({
                                         <button
                                             type="button"
                                             onClick={resetFilters}
-                                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-4 py-2 text-xs font-bold text-[#081f18] shadow-[0_14px_30px_-16px_rgba(27,171,65,0.8)] transition-all hover:-translate-y-0.5"
+                                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-4 py-2 text-sm font-bold text-[#081f18] shadow-[0_14px_30px_-16px_rgba(27,171,65,0.8)] transition-all hover:-translate-y-0.5"
                                         >
                                             <RotateCcw className="size-3.5" />
                                             Reset filter
@@ -760,10 +760,10 @@ export default function ProjectIndex({
                         ) : (
                             <>
                                 <div className="hidden overflow-x-auto border-t border-[#eef2ea] lg:block">
-                                    <table className="w-full min-w-[1080px] text-left text-xs">
+                                    <table className="w-full min-w-[1240px] text-left text-sm">
                                         <thead>
-                                            <tr className="text-[11px] font-medium text-[#8b9b92]">
-                                                <th className="py-3 pr-4 pl-6 font-medium">
+                                            <tr className="text-xs font-medium text-[#5f7468]">
+                                                <th className="min-w-[250px] py-3 pr-4 pl-6 font-medium">
                                                     Proyek
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
@@ -806,7 +806,7 @@ export default function ProjectIndex({
                                                                         Zona
                                                                         terpakai
                                                                     </p>
-                                                                    <p className="mt-0.5 text-[11px] text-[#8b9b92]">
+                                                                    <p className="mt-0.5 text-xs text-[#5f7468]">
                                                                         Metadata
                                                                         terbatas
                                                                     </p>
@@ -822,13 +822,13 @@ export default function ProjectIndex({
                                                                         {
                                                                             project.nama
                                                                         }
-                                                                        <ArrowUpRight className="size-3.5 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
+                                                                        <ArrowUpRight className="size-3.5 text-[#5f7468] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                                                     </Link>
                                                                     {project
                                                                         .conflictIds
                                                                         .length >
                                                                         0 && (
-                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700">
+                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[13px] font-semibold text-red-700">
                                                                             <AlertTriangle className="size-3" />
                                                                             Konflik
                                                                         </span>
@@ -838,7 +838,7 @@ export default function ProjectIndex({
                                                                             title={
                                                                                 project.izinBlockedReason
                                                                             }
-                                                                            className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700"
+                                                                            className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[13px] font-semibold text-violet-700"
                                                                         >
                                                                             <Lock className="size-3" />
                                                                             Izin
@@ -846,7 +846,7 @@ export default function ProjectIndex({
                                                                         </span>
                                                                     )}
                                                                 </div>
-                                                                <p className="mt-1 text-[11px] text-[#8b9b92]">
+                                                                <p className="mt-1 text-xs text-[#5f7468]">
                                                                     {project.id}
                                                                     {project.dampakLabel
                                                                         ? ` • ${project.dampakLabel}`
@@ -867,32 +867,32 @@ export default function ProjectIndex({
                                                     </td>
                                                     <td className="px-4 py-4">
                                                         <span className="inline-flex items-center gap-1.5 text-[#35483e]">
-                                                            <MapPin className="size-3.5 shrink-0 text-[#8b9b92]" />
+                                                            <MapPin className="size-3.5 shrink-0 text-[#5f7468]" />
                                                             {project.ruasJalan}
                                                         </span>
                                                         {project.kelurahan
                                                             .length > 0 && (
-                                                            <p className="mt-1 text-[11px] text-[#8b9b92]">
+                                                            <p className="mt-1 text-xs text-[#5f7468]">
                                                                 {project.kelurahan.join(
                                                                     ', ',
                                                                 )}
                                                             </p>
                                                         )}
                                                     </td>
-                                                    <td className="px-4 py-4 whitespace-nowrap text-[#6d7f75]">
+                                                    <td className="px-4 py-4 whitespace-nowrap text-[#54685d]">
                                                         {formatRange(
                                                             project.tanggalMulai,
                                                             project.tanggalSelesai,
                                                         )}
                                                     </td>
-                                                    <td className="px-4 py-4">
+                                                    <td className="px-4 py-4 whitespace-nowrap">
                                                         <IzinBadge
                                                             status={
                                                                 project.statusIzin
                                                             }
                                                         />
                                                     </td>
-                                                    <td className="px-4 py-4">
+                                                    <td className="px-4 py-4 whitespace-nowrap">
                                                         <PelaksanaanBadge
                                                             status={
                                                                 project.statusPelaksanaan
@@ -902,7 +902,7 @@ export default function ProjectIndex({
                                                     <td className="py-4 pr-6 pl-4">
                                                         {project.progres ===
                                                         null ? (
-                                                            <div className="text-right text-[#a4b3aa]">
+                                                            <div className="text-right text-[#5f7468]">
                                                                 —
                                                             </div>
                                                         ) : (
@@ -941,11 +941,11 @@ export default function ProjectIndex({
                                                                 <Lock className="size-3.5" />
                                                             </span>
                                                             <div>
-                                                                <p className="text-sm font-bold text-[#35483e]">
+                                                                <p className="text-base font-bold text-[#35483e]">
                                                                     Zona
                                                                     terpakai
                                                                 </p>
-                                                                <p className="text-[11px] text-[#8b9b92]">
+                                                                <p className="text-xs text-[#5f7468]">
                                                                     Metadata
                                                                     terbatas
                                                                 </p>
@@ -954,10 +954,10 @@ export default function ProjectIndex({
                                                     ) : (
                                                         <Link
                                                             href={`/proyek/${project.id}`}
-                                                            className="inline-flex items-start gap-1 text-sm font-bold text-[#12261f] hover:text-[#0f7a45]"
+                                                            className="inline-flex items-start gap-1 text-base font-bold text-[#12261f] hover:text-[#0f7a45]"
                                                         >
                                                             {project.nama}
-                                                            <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa]" />
+                                                            <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#5f7468]" />
                                                         </Link>
                                                     )}
                                                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -966,7 +966,7 @@ export default function ProjectIndex({
                                                                 project.instansi
                                                             }
                                                         />
-                                                        <span className="text-[11px] text-[#8b9b92]">
+                                                        <span className="text-xs text-[#5f7468]">
                                                             •{' '}
                                                             {project.jenisLabel}
                                                         </span>
@@ -982,16 +982,16 @@ export default function ProjectIndex({
                                                     )}
                                             </div>
 
-                                            <div className="mt-3 rounded-2xl bg-white/70 px-3 py-2.5 text-[11px] text-[#35483e]">
+                                            <div className="mt-3 rounded-2xl bg-white/70 px-3 py-2.5 text-xs text-[#35483e]">
                                                 <div className="flex items-start gap-2">
-                                                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#8b9b92]" />
+                                                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#5f7468]" />
                                                     <div>
                                                         <p>
                                                             {project.ruasJalan}
                                                         </p>
                                                         {project.kelurahan
                                                             .length > 0 && (
-                                                            <p className="mt-0.5 text-[#8b9b92]">
+                                                            <p className="mt-0.5 text-[#5f7468]">
                                                                 {project.kelurahan.join(
                                                                     ', ',
                                                                 )}
@@ -1000,7 +1000,7 @@ export default function ProjectIndex({
                                                     </div>
                                                 </div>
                                                 <div className="mt-2 flex items-start gap-2">
-                                                    <CalendarRange className="mt-0.5 size-3.5 shrink-0 text-[#8b9b92]" />
+                                                    <CalendarRange className="mt-0.5 size-3.5 shrink-0 text-[#5f7468]" />
                                                     <span>
                                                         {formatRange(
                                                             project.tanggalMulai,
@@ -1011,7 +1011,7 @@ export default function ProjectIndex({
                                             </div>
 
                                             {project.isZoneOnly ? (
-                                                <p className="mt-3 text-[11px] leading-relaxed text-[#8b9b92]">
+                                                <p className="mt-3 text-xs leading-relaxed text-[#5f7468]">
                                                     Detail proyek milik instansi
                                                     lain tidak ditampilkan
                                                     sesuai hak akses.
@@ -1028,7 +1028,7 @@ export default function ProjectIndex({
                                                         )}
                                                         {project.conflictIds
                                                             .length > 0 && (
-                                                            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-[10px] font-semibold text-red-700">
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-[13px] font-semibold text-red-700">
                                                                 <AlertTriangle className="size-3" />
                                                                 Konflik
                                                             </span>
@@ -1038,7 +1038,7 @@ export default function ProjectIndex({
                                                                 title={
                                                                     project.izinBlockedReason
                                                                 }
-                                                                className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-1 text-[10px] font-semibold text-violet-700"
+                                                                className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-1 text-[13px] font-semibold text-violet-700"
                                                             >
                                                                 <Lock className="size-3" />
                                                                 Izin tertahan
@@ -1053,7 +1053,7 @@ export default function ProjectIndex({
                                                                     project.progres
                                                                 }
                                                             />
-                                                            <span className="text-[11px] font-bold text-[#12261f] tabular-nums">
+                                                            <span className="text-xs font-bold text-[#12261f] tabular-nums">
                                                                 {
                                                                     project.progres
                                                                 }

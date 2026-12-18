@@ -95,11 +95,11 @@ export default function IspDashboard({
                                 <p className="dashboard-kicker">
                                     Peluang kolaborasi
                                 </p>
-                                <h2 className="mt-0.5 inline-flex items-center gap-2 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                <h2 className="mt-0.5 inline-flex items-center gap-2 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                     <GitMerge className="size-4 text-violet-600" />
                                     Menumpang galian (Dig Once)
                                 </h2>
-                                <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#54685d]">
+                                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#54685d]">
                                     Saluran terbuka pihak lain dalam radius 50 m
                                     dan 30 hari ke depan.
                                 </p>
@@ -120,19 +120,19 @@ export default function IspDashboard({
                                             className="rounded-[22px] bg-[#f7f9f3] p-4"
                                         >
                                             <div className="flex flex-wrap items-start justify-between gap-2">
-                                                <p className="text-xs font-bold text-[#12261f]">
+                                                <p className="text-sm font-bold text-[#12261f]">
                                                     {labelInstansi(
                                                         opp.instansi,
                                                     )}{' '}
                                                     ({opp.jenisLabel}) —{' '}
                                                     {opp.ruasJalan}
                                                 </p>
-                                                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#54685d]">
+                                                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#54685d]">
                                                     Jarak {opp.jarakM} m
                                                 </span>
                                             </div>
 
-                                            <p className="mt-1.5 text-xs leading-relaxed text-[#54685d]">
+                                            <p className="mt-1.5 text-sm leading-relaxed text-[#54685d]">
                                                 Jadwal{' '}
                                                 {labelInstansi(opp.instansi)}:{' '}
                                                 {formatShortDate(
@@ -172,7 +172,7 @@ export default function IspDashboard({
                                                                 !prev,
                                                         )
                                                     }
-                                                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                                                         simulasiGabung
                                                             ? 'bg-[#e5f2e8] text-[#0f7a45] hover:bg-[#dcecdf]'
                                                             : 'bg-[#0f7a45] text-white hover:bg-[#0c6639]'
@@ -184,7 +184,7 @@ export default function IspDashboard({
                                                 </button>
                                                 <Link
                                                     href={`/proyek/${opp.ownProjectId}`}
-                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                                                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                                                 >
                                                     Detail rencana ISP
                                                     <ArrowUpRight className="size-3" />
@@ -219,11 +219,11 @@ export default function IspDashboard({
                                     <p className="dashboard-kicker">
                                         Perlu penyesuaian
                                     </p>
-                                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                    <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                         Konflik melibatkan ISP
                                     </h2>
                                 </div>
-                                <span className="text-xs font-bold text-[#0f7a45]">
+                                <span className="text-sm font-bold text-[#0f7a45]">
                                     {conflicts.length} aktif
                                 </span>
                             </div>
@@ -238,7 +238,7 @@ export default function IspDashboard({
                             ) : (
                                 <div className="dashboard-surface mt-3 divide-y divide-[#eef2ea]">
                                     {conflicts.map((c) => (
-                                        <div key={c.id} className="p-4 text-xs">
+                                        <div key={c.id} className="p-4 text-sm">
                                             <div className="flex items-start justify-between gap-2">
                                                 <Link
                                                     href={`/konflik/${c.id}`}
@@ -254,10 +254,10 @@ export default function IspDashboard({
                                                         )}{' '}
                                                         • {c.ruasJalan}
                                                     </span>
-                                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
+                                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#5f7468] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                                 </Link>
                                                 <span
-                                                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                                                         c.tipe ===
                                                         'GALI_TUTUP_GALI'
                                                             ? 'bg-violet-50 text-violet-700'
@@ -270,13 +270,13 @@ export default function IspDashboard({
                                                     {c.tipeLabel}
                                                 </span>
                                             </div>
-                                            <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
+                                            <p className="mt-1 text-sm leading-relaxed text-[#54685d]">
                                                 Jarak {c.jarakM} m •{' '}
                                                 {c.ringkasanWaktu}
                                             </p>
                                             <Link
                                                 href={`/rekomendasi/${c.id}`}
-                                                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                                                className="mt-2.5 inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                                             >
                                                 Lihat rekomendasi penanganan
                                                 <ArrowUpRight className="size-3" />
@@ -296,13 +296,13 @@ export default function IspDashboard({
                     <div className="flex flex-wrap items-end justify-between gap-3">
                         <div>
                             <p className="dashboard-kicker">Rencana jaringan</p>
-                            <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                            <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                 Fiber optik & zona sekitar
                             </h2>
                         </div>
                         <Link
                             href="/proyek"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                         >
                             Semua proyek
                             <ArrowUpRight className="size-3.5" />
@@ -313,7 +313,7 @@ export default function IspDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('ISP')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                                 activeTableTab === 'ISP'
                                     ? 'bg-white text-[#12261f] shadow-sm'
                                     : 'text-[#54685d] hover:text-[#12261f]'
@@ -324,7 +324,7 @@ export default function IspDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('ZONA')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                                 activeTableTab === 'ZONA'
                                     ? 'bg-white text-[#12261f] shadow-sm'
                                     : 'text-[#54685d] hover:text-[#12261f]'
@@ -342,9 +342,9 @@ export default function IspDashboard({
                                     description="Rencana penarikan fiber dan penambahan jaringan akan muncul di sini."
                                 />
                             ) : (
-                                <table className="w-full min-w-[620px] text-left text-xs">
+                                <table className="w-full min-w-[620px] text-left text-sm">
                                     <thead>
-                                        <tr className="text-xs font-medium text-[#54685d]">
+                                        <tr className="text-sm font-medium text-[#54685d]">
                                             <th className="py-3 pr-4 pl-2 font-medium">
                                                 Proyek
                                             </th>
@@ -400,7 +400,7 @@ export default function IspDashboard({
                                                 <td className="px-4 py-3.5">
                                                     {project.statusIzin ? (
                                                         <span
-                                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${IZIN_STYLE[project.statusIzin]}`}
+                                                            className={`inline-flex rounded-full px-2.5 py-1 text-sm font-semibold ${IZIN_STYLE[project.statusIzin]}`}
                                                         >
                                                             {
                                                                 IZIN_TEXT[
@@ -426,9 +426,9 @@ export default function IspDashboard({
                                 description="Belum ada galian pihak lain di sekitar rencana ISP saat ini."
                             />
                         ) : (
-                            <table className="w-full min-w-[660px] text-left text-xs">
+                            <table className="w-full min-w-[660px] text-left text-sm">
                                 <thead>
-                                    <tr className="text-xs font-medium text-[#54685d]">
+                                    <tr className="text-sm font-medium text-[#54685d]">
                                         <th className="py-3 pr-4 pl-2 font-medium">
                                             Instansi
                                         </th>

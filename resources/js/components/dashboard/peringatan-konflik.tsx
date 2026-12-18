@@ -29,7 +29,7 @@ export default function PeringatanKonflik({
 }) {
     if (conflicts.length === 0) {
         return (
-            <p className="flex items-center gap-2 rounded-[22px] border border-[#cfe5d5] bg-[#eef8f0] px-4 py-3 text-sm font-semibold text-[#0c6639]">
+            <p className="flex items-center gap-2 rounded-[22px] border border-[#cfe5d5] bg-[#eef8f0] px-4 py-3 text-base font-semibold text-[#0c6639]">
                 <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
                 Tidak ada konflik aktif.
             </p>
@@ -55,7 +55,7 @@ export default function PeringatanKonflik({
             >
                 <h2
                     id="peringatan-konflik"
-                    className="flex items-center gap-2 text-sm font-bold"
+                    className="flex items-center gap-2 text-base font-bold"
                 >
                     <AlertTriangle
                         aria-hidden="true"
@@ -65,7 +65,7 @@ export default function PeringatanKonflik({
                 </h2>
                 <Link
                     href="/konflik"
-                    className="text-xs font-semibold underline-offset-2 hover:underline"
+                    className="text-sm font-semibold underline-offset-2 hover:underline"
                 >
                     {sisa > 0 ? `Lihat ${sisa} lainnya` : 'Semua konflik'}
                 </Link>
@@ -82,10 +82,10 @@ export default function PeringatanKonflik({
                             className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
                         >
                             <div className="min-w-0">
-                                <p className="text-sm font-bold text-[#12261f]">
+                                <p className="text-base font-bold text-[#12261f]">
                                     {pasangan} · {c.ruasJalan}
                                 </p>
-                                <p className="mt-0.5 text-xs leading-relaxed text-[#54685d]">
+                                <p className="mt-0.5 text-sm leading-relaxed text-[#54685d]">
                                     <span
                                         aria-hidden="true"
                                         className={`mr-1.5 inline-block size-2 rounded-full ${gaya.titik}`}
@@ -101,7 +101,7 @@ export default function PeringatanKonflik({
                             <Link
                                 href={`/rekomendasi/${c.id}`}
                                 aria-label={`Lihat rekomendasi ${pasangan} di ${c.ruasJalan}`}
-                                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-[#0f7a45] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0c6639] focus-visible:ring-2 focus-visible:ring-[#0f7a45] focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
+                                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-[#0f7a45] px-4 text-sm font-bold text-white transition-colors hover:bg-[#0c6639] focus-visible:ring-2 focus-visible:ring-[#0f7a45] focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
                             >
                                 Lihat rekomendasi
                                 <ArrowRight

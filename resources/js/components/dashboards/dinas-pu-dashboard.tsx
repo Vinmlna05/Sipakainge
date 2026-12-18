@@ -100,15 +100,15 @@ export default function DinasPuDashboard({
                                 <p className="dashboard-kicker">
                                     Proteksi pengaspalan
                                 </p>
-                                <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                     Jendela proteksi 90 hari
                                 </h2>
-                                <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#54685d]">
+                                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#54685d]">
                                     Pengawasan galian baru di sekitar ruas aspal
                                     yang baru dipulihkan (≤ 50 m).
                                 </p>
                             </div>
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-semibold text-violet-700">
                                 <ShieldAlert className="size-3.5" />
                                 Pertimbangkan menunda atau menyinkronkan
                             </span>
@@ -136,12 +136,12 @@ export default function DinasPuDashboard({
                                         }
                                     >
                                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                            <p className="text-xs font-bold text-[#12261f]">
+                                            <p className="text-sm font-bold text-[#12261f]">
                                                 {win.pavingId} •{' '}
                                                 {win.pavingName} ·{' '}
                                                 {win.ruasJalan}
                                             </p>
-                                            <span className="text-xs text-[#54685d]">
+                                            <span className="text-sm text-[#54685d]">
                                                 Aspal selesai{' '}
                                                 {formatShortDate(win.pavingEnd)}{' '}
                                                 • proteksi s.d.{' '}
@@ -184,7 +184,7 @@ export default function DinasPuDashboard({
                                                 );
                                             })}
                                         </div>
-                                        <div className="flex justify-between text-[11px] font-medium text-[#54685d]">
+                                        <div className="flex justify-between text-xs font-medium text-[#54685d]">
                                             <span>H+0 pengaspalan</span>
                                             <span>H+90 batas proteksi</span>
                                         </div>
@@ -205,7 +205,7 @@ export default function DinasPuDashboard({
                                                 return (
                                                     <div
                                                         key={ex.id}
-                                                        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#f7f9f3] px-3.5 py-2.5 text-xs"
+                                                        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#f7f9f3] px-3.5 py-2.5 text-sm"
                                                     >
                                                         <div className="flex items-start gap-2.5">
                                                             <span className="mt-1 size-2 shrink-0 rounded-full bg-violet-600" />
@@ -219,7 +219,7 @@ export default function DinasPuDashboard({
                                                                         ex.jenisLabel
                                                                     }
                                                                 </p>
-                                                                <p className="mt-0.5 text-xs text-[#54685d]">
+                                                                <p className="mt-0.5 text-sm text-[#54685d]">
                                                                     Galian{' '}
                                                                     {formatShortDate(
                                                                         ex.tanggalMulai,
@@ -234,7 +234,7 @@ export default function DinasPuDashboard({
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-violet-700">
+                                                        <span className="rounded-full bg-white px-2.5 py-1 text-sm font-semibold text-violet-700">
                                                             H+
                                                             {
                                                                 ex.daysAfterPaving
@@ -272,11 +272,11 @@ export default function DinasPuDashboard({
                                 <p className="dashboard-kicker">
                                     Tinjauan teknis
                                 </p>
-                                <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                     Dinas PU
                                 </h2>
                             </div>
-                            <span className="text-xs text-[#54685d]">
+                            <span className="text-sm text-[#54685d]">
                                 Khusus pemilik ruas jalan
                             </span>
                         </div>
@@ -296,7 +296,7 @@ export default function DinasPuDashboard({
                                             <div className="flex items-start justify-between gap-2">
                                                 <Link
                                                     href={`/konflik/${conflict.id}`}
-                                                    className="group inline-flex items-start gap-1 text-xs font-bold text-[#12261f] hover:text-[#0f7a45]"
+                                                    className="group inline-flex items-start gap-1 text-sm font-bold text-[#12261f] hover:text-[#0f7a45]"
                                                 >
                                                     <span>
                                                         {labelInstansi(
@@ -308,10 +308,10 @@ export default function DinasPuDashboard({
                                                         )}{' '}
                                                         · {conflict.ruasJalan}
                                                     </span>
-                                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
+                                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#5f7468] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                                 </Link>
                                                 <span
-                                                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                                                         conflict.tipe ===
                                                         'LOKASI_JADWAL'
                                                             ? 'bg-red-50 text-red-700'
@@ -324,7 +324,7 @@ export default function DinasPuDashboard({
                                                     {conflict.tipeLabel}
                                                 </span>
                                             </div>
-                                            <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
+                                            <p className="mt-1 text-sm leading-relaxed text-[#54685d]">
                                                 Jarak {conflict.jarakM} m •{' '}
                                                 {conflict.ringkasanWaktu}
                                             </p>
@@ -335,7 +335,7 @@ export default function DinasPuDashboard({
 
                                             <Link
                                                 href={`/rekomendasi/${conflict.id}`}
-                                                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                                                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                                             >
                                                 Lihat rekomendasi penanganan
                                                 <ArrowUpRight className="size-3" />
@@ -357,13 +357,13 @@ export default function DinasPuDashboard({
                             <p className="dashboard-kicker">
                                 Rencana milik dinas
                             </p>
-                            <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                            <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                 Ruas jalan & drainase
                             </h2>
                         </div>
                         <Link
                             href="/proyek"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                         >
                             Semua proyek
                             <ArrowUpRight className="size-3.5" />
@@ -374,7 +374,7 @@ export default function DinasPuDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('MILIK_PU')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                                 activeTableTab === 'MILIK_PU'
                                     ? 'bg-white text-[#12261f] shadow-sm'
                                     : 'text-[#54685d] hover:text-[#12261f]'
@@ -385,7 +385,7 @@ export default function DinasPuDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('ZONA')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                                 activeTableTab === 'ZONA'
                                     ? 'bg-white text-[#12261f] shadow-sm'
                                     : 'text-[#54685d] hover:text-[#12261f]'
@@ -403,9 +403,9 @@ export default function DinasPuDashboard({
                                     description="Rencana jalan dan drainase milik dinas akan muncul di sini."
                                 />
                             ) : (
-                                <table className="w-full min-w-[760px] text-left text-xs">
+                                <table className="w-full min-w-[760px] text-left text-sm">
                                     <thead>
-                                        <tr className="text-xs font-medium text-[#54685d]">
+                                        <tr className="text-sm font-medium text-[#54685d]">
                                             <th className="py-3 pr-4 pl-2 font-medium">
                                                 Proyek
                                             </th>
@@ -470,7 +470,7 @@ export default function DinasPuDashboard({
                                                 <td className="px-4 py-3.5">
                                                     {project.statusIzin ? (
                                                         <span
-                                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${IZIN_STYLE[project.statusIzin]}`}
+                                                            className={`inline-flex rounded-full px-2.5 py-1 text-sm font-semibold ${IZIN_STYLE[project.statusIzin]}`}
                                                         >
                                                             {
                                                                 IZIN_TEXT[
@@ -499,9 +499,9 @@ export default function DinasPuDashboard({
                                 description="Belum ada proyek utilitas lain yang menempati ruas sekitar."
                             />
                         ) : (
-                            <table className="w-full min-w-[660px] text-left text-xs">
+                            <table className="w-full min-w-[660px] text-left text-sm">
                                 <thead>
-                                    <tr className="text-xs font-medium text-[#54685d]">
+                                    <tr className="text-sm font-medium text-[#54685d]">
                                         <th className="py-3 pr-4 pl-2 font-medium">
                                             Instansi
                                         </th>

@@ -38,10 +38,10 @@ export default function AppLogo() {
                 </svg>
             </div>
             <div className="ml-1.5 grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-extrabold tracking-wide text-[#102d25]">
+                <span className="truncate text-base font-extrabold tracking-wide text-[#102d25]">
                     {name === 'Laravel' ? 'SIPAKAINGE' : name}
                 </span>
-                <span className="truncate text-[10px] font-semibold tracking-wider text-[#566b61] uppercase">
+                <span className="truncate text-[13px] font-semibold tracking-wider text-[#566b61] uppercase">
                     Makassar Infra
                 </span>
             </div>

@@ -51,7 +51,7 @@ export function AppSidebarHeader({
             </div>
 
             <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#102d25]">
+                <span className="inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-[#102d25]">
                     <span
                         className={`size-2 rounded-full ${ROLE_DOT[role] ?? 'bg-[#1bab65]'}`}
                     />
@@ -68,7 +68,7 @@ export function AppSidebarHeader({
                             >
                                 <Bell className="size-4" />
                                 {unreadCount > 0 && (
-                                    <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-[#0f7a45] text-[10px] font-bold text-white">
+                                    <span className="absolute top-0.5 right-0.5 flex size-[18px] items-center justify-center rounded-full bg-[#0f7a45] text-[13px] font-bold text-white">
                                         {unreadCount}
                                     </span>
                                 )}
@@ -79,7 +79,7 @@ export function AppSidebarHeader({
                             className="w-80 rounded-xl border border-[#dce5d9] bg-white p-2 shadow-lg"
                         >
                             <div className="flex items-center justify-between border-b border-[#e4ece0] px-2.5 py-2">
-                                <span className="text-xs font-bold tracking-wide text-[#102d25]">
+                                <span className="text-sm font-bold tracking-wide text-[#102d25]">
                                     Notifikasi
                                 </span>
                                 {unreadCount > 0 && (
@@ -97,7 +97,7 @@ export function AppSidebarHeader({
                                                 },
                                             )
                                         }
-                                        className="cursor-pointer text-[11px] font-semibold text-[#0f7a45] hover:underline"
+                                        className="cursor-pointer text-xs font-semibold text-[#0f7a45] hover:underline"
                                     >
                                         Tandai terbaca
                                     </button>
@@ -105,14 +105,14 @@ export function AppSidebarHeader({
                             </div>
                             <div className="divide-y divide-[#ebf1e8]">
                                 {notifications.length === 0 ? (
-                                    <p className="px-2.5 py-4 text-center text-xs text-[#566b61]">
+                                    <p className="px-2.5 py-4 text-center text-sm text-[#566b61]">
                                         Belum ada notifikasi.
                                     </p>
                                 ) : (
                                     notifications.map((item) => (
                                         <div
                                             key={item.id}
-                                            className={`px-2.5 py-2.5 text-xs ${
+                                            className={`px-2.5 py-2.5 text-sm ${
                                                 item.unread
                                                     ? 'font-medium text-[#102d25]'
                                                     : 'text-[#566b61]'
@@ -121,7 +121,7 @@ export function AppSidebarHeader({
                                             <p className="leading-snug">
                                                 {item.pesan}
                                             </p>
-                                            <span className="mt-1 block text-[10px] text-[#566b61]">
+                                            <span className="mt-1 block text-[13px] text-[#566b61]">
                                                 {item.waktu}
                                             </span>
                                         </div>

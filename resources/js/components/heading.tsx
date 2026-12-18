@@ -15,14 +15,14 @@ export default function Heading({
                 as="h2"
                 className={
                     variant === 'small'
-                        ? 'mb-0.5 text-base font-medium'
-                        : 'text-xl font-semibold tracking-tight'
+                        ? 'mb-0.5 text-lg font-medium'
+                        : 'text-2xl font-semibold tracking-tight'
                 }
             >
                 {title}
             </RevealTitle>
             {description && (
-                <p className="text-sm text-muted-foreground">{description}</p>
+                <p className="text-base text-muted-foreground">{description}</p>
             )}
         </header>
     );

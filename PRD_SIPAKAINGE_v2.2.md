@@ -840,6 +840,7 @@ Setiap halaman yang membaca data punya: _loading_ (skeleton), _kosong_, _galat +
 - **Warna aksen:** gradasi angka "1" pada logo 419 Tahun Kota Makassar, `#CCDC41` → `#1BAB65`.
 - **Tombol utama dan tautan:** hijau tua `#0F7A45` dengan teks putih. Teks putih di atas `#1BAB65` kurang kontras untuk WCAG AA, jadi gradasi hanya dipakai untuk aksen dan dekorasi.
 - **Font:** Satoshi untuk seluruh website, termasuk `/publik`, disimpan di server sendiri. Lisensi ITF FFL melarang file-nya disebarkan lewat repository, jadi file diunduh otomatis dari Fontshare saat `npm run dev`/`npm run build` (`scripts/ambil-font.mjs`).
+- **Ukuran huruf setelah login:** banyak penggunanya berusia di atas 40 tahun. Isi utama 15–16 px, keterangan 14 px, judul bagian 20 px, dan tidak ada teks di bawah 13 px. Teks abu-abu di latar putih minimal berkontras 4,5:1.
 - **Logo:** logo teks SIPAKAINGE dengan Satoshi dan aksen gradasi hijau.
 - **Komponen:** shadcn/Radix dari starter kit, ditata dengan Tailwind. Gaya ramah seperti daisyUI: sudut membulat, warna jelas, bentuk sederhana. AffectUI dan paket daisyUI tidak dipasang.
 - Hijau juga berarti `Berizin` dan `Baru selesai`; badge status selalu memakai ikon dan teks agar tidak tertukar dengan warna merek.
