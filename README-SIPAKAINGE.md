@@ -2,6 +2,32 @@
 
 Revisi landing memakai satu panorama Makassar di belakang tiga bagian. ScrollTrigger mengubah arah kamera, kemiringan, dan sudut pandang. Ilustrasi petugas bergerak pada lapisan tersendiri. Navigasi Beranda, Pekerjaan, dan Koordinasi tetap terlihat sepanjang panorama. WebGL memproyeksikan gambar panorama. CSS menyediakan latar cadangan, dan preferensi kurangi gerakan menampilkan versi statis.
 
+## Menyelesaikan merge di repo lokal
+
+ZIP ini berisi proyek hasil resolusi dari snapshot konflik. Simpan folder `.git` dan konfigurasi `.env` pada repo lokal. Salin sembilan file berikut dari ZIP ke path yang sama pada repo yang sedang merge.
+
+| File | Resolusi |
+| --- | --- |
+| `README-SIPAKAINGE.md` | Langkah menyelesaikan merge dan menjalankan demo |
+| `public/sipakainge/app.js` | Landing panorama, filter kelurahan, portal, dan detail publik |
+| `public/sipakainge/index.html` | Memuat stylesheet bersama dan stylesheet panorama |
+| `public/sipakainge/scene.js` | Renderer Canvas 2D yang dipakai uji geometri |
+| `public/sipakainge/style.css` | Gaya bersama untuk portal dan detail publik |
+| `routes/web.php` | Rute publik dan rute internal dengan middleware masing-masing |
+| `scripts/test-public.mjs` | Pengujian data publik dan geometri Canvas |
+| `database/seeders/RoleUsersSeeder.php` | Email riwayat demo sesuai akun kedua PDAM dan ISP |
+| `tests/Feature/RoleDashboardsAndGovernanceTest.php` | Login enam peran memakai email dari seeder. Uji akun nonaktif memeriksa pesan penolakan khusus |
+
+Jalankan perintah ini dari repo lokal.
+
+```powershell
+git add -- README-SIPAKAINGE.md public/sipakainge/app.js public/sipakainge/index.html public/sipakainge/scene.js public/sipakainge/style.css routes/web.php scripts/test-public.mjs database/seeders/RoleUsersSeeder.php tests/Feature/RoleDashboardsAndGovernanceTest.php
+git status
+git diff --cached --check
+```
+
+Jika `git status` menampilkan **All conflicts fixed but you are still merging**, selesaikan commit dengan `git commit`. Jika merge diselesaikan pada `feature/landing-page-v2`, pindah ke `main` dan jalankan `git merge feature/landing-page-v2`.
+
 ## Menjalankan dengan Laravel
 
 Buka folder yang berisi `artisan`. Untuk proyek yang sudah dipasang, jalankan perintah ini di **terminal pertama**.
@@ -29,7 +55,7 @@ php artisan key:generate
 php artisan migrate
 ```
 
-Jika `.env` dan file SQLite sudah ada, gunakan file yang tersedia. Setelah itu jalankan kedua terminal di atas. Portal peta berada di `/publik`, dan contoh detail proyek berada di `/publik/proyek/S1`. Aset publik dimuat dari folder `public/`.
+Jika `.env` dan file SQLite sudah ada, gunakan file yang tersedia. Jalankan `php artisan db:seed` jika perlu menyiapkan akun peran pada basis data demo. Setelah itu jalankan kedua terminal di atas. Portal peta berada di `/publik`, dan contoh detail proyek berada di `/publik/proyek/S1`. Aset publik dimuat dari folder `public/`.
 
 ## Alur demo yang disarankan
 
@@ -61,12 +87,12 @@ Jika `.env` dan file SQLite sudah ada, gunakan file yang tersedia. Setelah itu j
 - PRD SIPAKAINGE v2.1 Bagian 7.1–7.3 dan 13, proposal slide 7. ArcGIS menggantikan Google Maps sesuai permintaan terbaru; proposal/PRD asli belum diubah.
 - 153 nama kelurahan dari daftar Pasal 9 Perda Kota Makassar No. 3 Tahun 2015, transkripsi: https://pasal.id/peraturan/perda/perda-kota-makassar-3-2015 . Jumlah 15 kecamatan/153 kelurahan juga tertera di https://peta-inklusi.makassarkota.go.id/ . ID slug internal, belum menggunakan kode resmi terbaru. Ejaan perlu direkonsiliasi dengan data wilayah terbaru sebelum produksi.
 - Lima seed publik S1/S3/S5/S7/S8 mengikuti status, progres, jadwal relatif dan dampak pada PRD. **Lokasi koridor, kelurahan proyek, dan ringkasan adalah data simulasi ilustratif**; belum ditracing/validasi spasial terhadap batas resmi. Jangan digunakan untuk perjalanan. Tanggal relatif dihitung saat halaman dibuka, agar demo tidak kedaluwarsa. Proyek tidak berizin tidak dikirim ke client.
-- Belum terhubung Firestore/database atau API admin, belum ada update real-time, otorisasi publik backend produksi, deteksi konflik, Gemini, super admin. Ini hanya modul warga, bukan MVP keseluruhan. Saat tim menyambungkan backend, endpoint publik harus memilih field aman dari `publicProjects` di server, menegakkan status izin/visibilitas di server, dan menggunakan ID serta koridor resmi; jangan mengirim koleksi internal ke browser. Ubah daftar ID statis pada route detail menjadi lookup publik server.
+- Portal warga membaca proyek simulasi dari `public/sipakainge/data.js`. Dashboard internal memiliki alur proyek, deteksi konflik, rekomendasi, dan administrasi peran. Hasil demo portal warga dan perubahan internal masih memakai sumber data terpisah.
 - Perlu verifikasi perangkat nyata dan live demo; tidak ada pengukuran 60 FPS atau waktu layanan warga <=10 detik.
 
 ## Pengujian
 
-`node scripts/test-public.mjs` menguji jumlah wilayah, status izin, batas jadwal, filter, dan hasil kosong. Pengujian browser menggunakan rute Laravel melalui `php artisan serve` dengan `npm run dev` aktif. Chromium mencakup viewport desktop pendek, desktop lebar, dan HP. Peta menggunakan skema cadangan dalam pengujian.
+`node scripts/test-public.mjs` menguji 153 kelurahan, status izin, batas jadwal, filter, hasil kosong, dan geometri Canvas. Build Vite dan pengecekan TypeScript berjalan. Suite Laravel menguji login dan dashboard tiap peran, pembatasan akses, perubahan peran, audit, serta deteksi konflik saat membuat dan mengubah proyek. Peta publik diuji dengan skema cadangan.
 
 Rujukan teknis
 

@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'sumopod' => [
+        'key' => env('SECRET_SUMO_POD_API_KEY'),
+        'url' => env('SUMOPOD_CHAT_URL', 'https://ai.sumopod.com/v1/chat/completions'),
+        'model' => env('GEMINI_MODEL', 'gemini/gemini-3.8-flash'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

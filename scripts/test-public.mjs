@@ -6,6 +6,7 @@ import {
     visible,
     normalize,
 } from '../public/sipakainge/data.js';
+import { mountCity } from '../public/sipakainge/scene.js';
 assert.equal(kelurahan.length, 153);
 assert.equal(new Set(kelurahan.map((k) => k.id)).size, 153);
 assert.equal(new Set(kelurahan.map((k) => k.kecamatan)).size, 15);
@@ -52,6 +53,69 @@ assert.equal(
     false,
 );
 assert.equal(normalize('Pa’Baeng-Baeng'), 'pabaengbaeng');
+// Geometry smoke test in a mock canvas: render on scroll; reduced-motion camera is static.
+let cb,
+    scrollHandler,
+    points = [],
+    reduced = false;
+const noop = () => {};
+const context = {
+    setTransform: noop,
+    clearRect: () => {
+        points = [];
+    },
+    save: noop,
+    restore: noop,
+    translate: noop,
+    scale: noop,
+    createRadialGradient: () => ({ addColorStop: noop }),
+    beginPath: noop,
+    arc: noop,
+    fill: noop,
+    stroke: noop,
+    moveTo: (x, y) => points.push([x, y]),
+    lineTo: (x, y) => points.push([x, y]),
+    closePath: noop,
+};
+globalThis.matchMedia = () => ({
+    get matches() {
+        return reduced;
+    },
+    addEventListener: noop,
+    removeEventListener: noop,
+});
+globalThis.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+};
+globalThis.window = {
+    addEventListener: (n, f) => {
+        if (n === 'scroll') scrollHandler = f;
+    },
+    removeEventListener: noop,
+};
+globalThis.requestAnimationFrame = (f) => ((cb = f), 1);
+globalThis.cancelAnimationFrame = noop;
+globalThis.devicePixelRatio = 1;
+globalThis.innerHeight = 900;
+globalThis.scrollY = 0;
+const stop = mountCity({
+    getContext: () => context,
+    getBoundingClientRect: () => ({ width: 650, height: 500 }),
+});
+cb();
+assert.ok(points.length > 100);
+assert.ok(points.flat().every(Number.isFinite));
+const before = JSON.stringify(points);
+scrollY = 450;
+scrollHandler();
+cb();
+assert.notEqual(JSON.stringify(points), before);
+reduced = true;
+scrollHandler();
+cb();
+assert.equal(JSON.stringify(points), before);
+stop();
 console.log(
-    'PASS: 153 kelurahan, aturan data publik, filter, dan hasil kosong.',
+    'PASS: 153 kelurahan, seed dan aturan publik, filter, empty state data, geometri 3D berubah saat scroll, reduced motion statis.',
 );

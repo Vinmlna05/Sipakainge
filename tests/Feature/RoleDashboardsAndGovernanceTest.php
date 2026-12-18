@@ -1,0 +1,157 @@
+<?php
+
+use App\Enums\UserRole;
+use App\Models\LoginEvent;
+use App\Models\RoleAudit;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('all 6 seeded role accounts authenticate via email and route to their proper dashboard', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $operationalCases = [
+        ['email' => 'alvin@gmail.com', 'role' => 'ADMIN_PEMKOT', 'isAdmin' => true],
+        ['email' => 'pu@gmail.com', 'role' => 'DINAS_PU', 'isAdmin' => false],
+        ['email' => 'pdam@gmail.com', 'role' => 'PDAM', 'isAdmin' => false],
+        ['email' => 'pln@gmail.com', 'role' => 'PLN', 'isAdmin' => false],
+        ['email' => 'isp@gmail.com', 'role' => 'ISP', 'isAdmin' => false],
+    ];
+
+    foreach ($operationalCases as $case) {
+        $response = $this->post(route('login.store'), [
+            'email' => $case['email'],
+            'password' => '12345678',
+        ]);
+
+        $response->assertRedirect(route('dashboard', absolute: false));
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('dashboard')
+                ->where('role', $case['role'])
+                ->where('isAdmin', $case['isAdmin'])
+            );
+
+        $this->post(route('logout'));
+        $this->assertGuest();
+    }
+
+    $superResponse = $this->post(route('login.store'), [
+        'email' => 'superadmin@gmail.com',
+        'password' => '12345678',
+    ]);
+
+    $superResponse->assertRedirect(route('superadmin', absolute: false));
+
+    $this->get(route('superadmin'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('superadmin/dashboard')
+            ->has('stats')
+            ->has('users')
+            ->has('loginEvents')
+            ->missing('projects')
+            ->missing('conflicts')
+        );
+});
+
+test('non-admin operational roles only receive occupied zone metadata for other agencies', function () {
+    $this->seed(DatabaseSeeder::class);
+    $pdam = User::query()->where('email', 'pdam@gmail.com')->firstOrFail();
+
+    $this->actingAs($pdam)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(function (Assert $page) {
+            $projects = $page->toArray()['props']['projects'];
+            $otherProjects = array_filter($projects, fn (array $p) => $p['instansi'] !== 'PDAM');
+            $ownProjects = array_filter($projects, fn (array $p) => $p['instansi'] === 'PDAM');
+
+            expect($ownProjects)->not->toBeEmpty();
+            foreach ($ownProjects as $own) {
+                expect($own['isZoneOnly'])->toBeFalse();
+            }
+            foreach ($otherProjects as $other) {
+                expect($other['isZoneOnly'])->toBeTrue();
+                expect($other['statusIzin'])->toBeNull();
+                expect($other['progres'])->toBeNull();
+            }
+        });
+});
+
+test('role separation blocks super admin from operational dashboard and operational roles from superadmin', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $dinasPu = User::factory()->dinasPu()->create();
+
+    $this->actingAs($superAdmin)
+        ->get(route('dashboard'))
+        ->assertForbidden();
+
+    $this->actingAs($dinasPu)
+        ->get(route('superadmin'))
+        ->assertForbidden();
+
+    $this->actingAs($dinasPu)
+        ->post(route('superadmin.users.store'), [
+            'name' => 'Test',
+            'email' => 'unauthorized@sipakainge.id',
+            'role' => UserRole::PDAM->value,
+            'password' => '12345678',
+        ])
+        ->assertForbidden();
+});
+
+test('inactive accounts cannot authenticate and login attempts are recorded with masked IP', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $response = $this->post(route('login.store'), [
+        'email' => 'nonaktif@gmail.com',
+        'password' => '12345678',
+    ]);
+
+    $response->assertSessionHasErrors([
+        'email' => 'Akun Anda berstatus nonaktif. Hubungi Super Admin.',
+    ]);
+    $this->assertGuest();
+
+    $event = LoginEvent::query()
+        ->where('email', 'nonaktif@gmail.com')
+        ->latest('id')
+        ->first();
+
+    expect($event)->not->toBeNull();
+    expect($event->status)->toBe('GAGAL');
+    expect($event->ip_masked)->toContain('xx.xx');
+});
+
+test('super admin can update user role with audit trail and cannot deactivate self', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $target = User::factory()->pdam()->create();
+
+    $this->actingAs($superAdmin)
+        ->patch(route('superadmin.users.update', $target), [
+            'role' => UserRole::ISP->value,
+            'is_active' => true,
+        ])
+        ->assertRedirect();
+
+    $target->refresh();
+    expect($target->role)->toBe(UserRole::ISP->value);
+    expect($target->instansi)->toBe('ISP');
+
+    $audit = RoleAudit::query()->where('target_user_id', $target->id)->latest('id')->first();
+    expect($audit)->not->toBeNull();
+    expect($audit->dari)->toBe('PDAM');
+    expect($audit->ke)->toBe('ISP');
+
+    $selfAttempt = $this->actingAs($superAdmin)
+        ->patch(route('superadmin.users.update', $superAdmin), [
+            'role' => UserRole::SUPER_ADMIN->value,
+            'is_active' => false,
+        ]);
+
+    $selfAttempt->assertSessionHasErrors('role');
+    expect($superAdmin->fresh()->is_active)->toBeTrue();
+});
