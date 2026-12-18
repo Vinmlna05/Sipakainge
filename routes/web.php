@@ -12,11 +12,8 @@ Route::get('/', function (Request $request) {
     if ($user = $request->user()) {
         return redirect()->route($user->homeRouteName());
     }
-    if ($request->header('X-Inertia')) {
-        return Inertia::location($request->fullUrl());
-    }
 
-    return response()->file(public_path('sipakainge/index.html'), ['Content-Type' => 'text/html; charset=UTF-8']);
+    return Inertia::render('landing');
 })->name('home');
 
 Route::get('/publik', function (Request $request) {

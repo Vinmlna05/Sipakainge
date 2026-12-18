@@ -15,6 +15,12 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                bunny('Righteous', { weights: [400], preload: false }),
+                bunny('M PLUS Rounded 1c', {
+                    weights: [500, 800],
+                    subsets: ['latin'],
+                    preload: false,
+                }),
             ],
         }),
         inertia(),

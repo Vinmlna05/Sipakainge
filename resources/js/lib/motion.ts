@@ -89,6 +89,32 @@ export function setupGlobalMotion(): () => void {
     };
 }
 
+export function scrollToTarget(
+    target: number | HTMLElement,
+    options: { duration?: number; immediate?: boolean } = {},
+): void {
+    if (lenisInstance) {
+        lenisInstance.scrollTo(target, {
+            duration: options.duration ?? 1.5,
+            easing: (t) => 1 - Math.pow(1 - t, 4),
+            immediate: options.immediate,
+            force: true,
+        });
+        return;
+    }
+    const top =
+        typeof target === 'number'
+            ? target
+            : target.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top, behavior: 'instant' });
+}
+
+export function setScrollLocked(locked: boolean): void {
+    document.body.style.overflow = locked ? 'hidden' : '';
+    if (locked) lenisInstance?.stop();
+    else lenisInstance?.start();
+}
+
 export function refreshScrollTriggers(): void {
     requestAnimationFrame(() => {
         ScrollTrigger.refresh();
