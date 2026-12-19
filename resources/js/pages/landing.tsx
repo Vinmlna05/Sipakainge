@@ -82,6 +82,8 @@ export default function Landing({
         const el = document.getElementById(id);
         if (!el) return;
         setMenu(false);
+        // Membuka kunci membatalkan gulir yang sedang berjalan, jadi dilepas dulu.
+        setScrollLocked(false);
         scrollToTarget(el);
     };
 
