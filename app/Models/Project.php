@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\JenisPekerjaan;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,16 +58,6 @@ class Project extends Model
     /** Pekerjaan selesai masih tampil ke warga selama ini. */
     public const HARI_BARU_SELESAI = 14;
 
-    private const JENIS_LABEL = [
-        'PIPA_AIR' => 'Pipa air',
-        'KABEL_LISTRIK' => 'Kabel listrik',
-        'FIBER_OPTIK' => 'Fiber optik',
-        'DRAINASE' => 'Drainase',
-        'PENGASPALAN' => 'Pengaspalan',
-        'PAVING_TROTOAR' => 'Paving/trotoar',
-        'LAINNYA' => 'Lainnya',
-    ];
-
     public const DAMPAK_LABEL = [
         'TIDAK_ADA' => 'Tidak ada gangguan',
         'PENYEMPITAN_LAJUR' => 'Penyempitan lajur',
@@ -97,14 +88,9 @@ class Project extends Model
         return preg_match('/^S([1-9]\d{0,9})$/', $kode, $cocok) === 1 ? (int) $cocok[1] : null;
     }
 
-    public static function labelJenis(string $jenis): string
-    {
-        return self::JENIS_LABEL[$jenis] ?? 'Lainnya';
-    }
-
     public function jenisLabel(): string
     {
-        return self::labelJenis($this->jenis_pekerjaan);
+        return JenisPekerjaan::label($this->jenis_pekerjaan);
     }
 
     public function dampakLabel(): string

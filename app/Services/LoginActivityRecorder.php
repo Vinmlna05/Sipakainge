@@ -12,7 +12,7 @@ class LoginActivityRecorder
 {
     public function recordSuccess(Request $request, User $user, string $metode = 'EMAIL'): void
     {
-        $now = CarbonImmutable::now('Asia/Makassar');
+        $now = CarbonImmutable::now();
         $ua = $this->parseUserAgent((string) $request->userAgent());
 
         $user->forceFill(['last_login_at' => $now])->save();
@@ -33,7 +33,7 @@ class LoginActivityRecorder
 
     public function recordFailed(Request $request, string $email, ?User $user = null, string $metode = 'EMAIL'): void
     {
-        $now = CarbonImmutable::now('Asia/Makassar');
+        $now = CarbonImmutable::now();
         $ua = $this->parseUserAgent((string) $request->userAgent());
 
         LoginEvent::query()->create([

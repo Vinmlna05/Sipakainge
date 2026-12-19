@@ -67,7 +67,7 @@ final class ProjectRegistry
     public function conflicts(): array
     {
         return array_values(Conflict::query()
-            ->with(['projectA', 'projectB'])
+            ->with(['projectA', 'projectB', 'reviews'])
             ->orderBy('id')
             ->get()
             ->map($this->conflictPayload(...))
@@ -550,6 +550,7 @@ final class ProjectRegistry
             'ringkasanWaktu' => $conflict->ringkasan_waktu,
             'center' => $conflict->pusat,
             'tinjauanTeknis' => $conflict->tinjauan_teknis,
+            'tugas' => $conflict->tugas(),
         ];
     }
 

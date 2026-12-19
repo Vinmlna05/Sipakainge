@@ -294,3 +294,23 @@ test('dashboard instansi hanya berisi konflik miliknya dan progres terbaru', fun
     expect(array_column($props['conflicts'], 'id'))->toBe(['S1__S2'])
         ->and(collect($props['projects'])->firstWhere('id', 'S1')['progres'])->toBe(62);
 });
+
+test('beranda menyebut tugas berikutnya untuk tiap instansi dan pemberitahuannya menuju konflik', function () {
+    $pdam = pengguna(UserRole::PDAM);
+    $pu = pengguna(UserRole::DINAS_PU);
+    $tugas = fn (User $user): array => collect(
+        $this->actingAs($user)->get(route('konflik.index'))->inertiaProps('conflicts'),
+    )->firstWhere('id', 'S1__S2')['tugas'];
+
+    expect($tugas($pdam))->toBe(['PDAM' => 'USULKAN', 'DINAS_PU' => 'USULKAN']);
+
+    $this->actingAs($pdam)->post(route('rekomendasi.ajukan', 'S1__S2'), ['option' => 1]);
+    expect($tugas($pu))->toBe(['DINAS_PU' => 'JAWAB']);
+
+    $this->actingAs($pu)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('notifications.0.tautan', route('rekomendasi.show', 'S1__S2', false)));
+
+    $this->actingAs($pu)->post(route('rekomendasi.setujui', 'S1__S2'));
+    expect($tugas($pu))->toBe([]);
+});

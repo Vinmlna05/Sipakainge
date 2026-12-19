@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\Project;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -42,7 +43,9 @@ test('create form renders for internal role with locked instansi', function () {
             ->where('initial.instansi', 'ISP')
             ->where('initial.jenisPekerjaan', 'FIBER_OPTIK')
             ->has('kelurahanGroups', 15)
-            ->has('roadSuggestions')
+            ->has('ruasJalan', 14)
+            ->has('jenisPerInstansi.PLN.GARDU_LISTRIK')
+            ->missing('jenisPerInstansi.PLN.PIPA_AIR')
         );
 });
 
@@ -154,4 +157,23 @@ test('peta form memuat zona proyek lain tanpa data internal', function () {
 
 test('tanggal memakai nama bulan bahasa Indonesia', function () {
     expect(CarbonImmutable::parse('2026-12-19')->translatedFormat('d M Y'))->toBe('19 Des 2026');
+});
+
+test('jenis pekerjaan harus milik instansi akun, bukan instansi yang dikirim form', function () {
+    $pln = User::factory()->withRole(UserRole::PLN)->create();
+
+    $this->actingAs($pln)
+        ->post(route('proyek.store'), projectFormPayload([
+            'instansi' => 'PDAM',
+            'jenisPekerjaan' => 'PIPA_AIR',
+        ]))
+        ->assertSessionHasErrors('jenisPekerjaan');
+
+    $this->actingAs($pln)
+        ->post(route('proyek.store'), projectFormPayload(['jenisPekerjaan' => 'GARDU_LISTRIK']))
+        ->assertSessionHasNoErrors();
+
+    expect(Project::query()->latest('id')->first())
+        ->instansi->toBe('PLN')
+        ->jenis_pekerjaan->toBe('GARDU_LISTRIK');
 });

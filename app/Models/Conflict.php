@@ -141,6 +141,46 @@ class Conflict extends Model
         return $this->reviews->contains('status', 'MINTA_PENYESUAIAN');
     }
 
+    /**
+     * Langkah berikutnya per instansi: USULKAN, JAWAB, atau TERAPKAN.
+     * Instansi yang sedang menunggu pihak lain tidak tercantum.
+     *
+     * @return array<string, string>
+     */
+    public function tugas(): array
+    {
+        if ($this->status === 'BARU' || ($this->status === 'DALAM_KOORDINASI' && $this->dimintaPenyesuaian())) {
+            return array_fill_keys($this->pihak(), 'USULKAN');
+        }
+
+        if ($this->status === 'DALAM_KOORDINASI') {
+            $sepakat = $this->reviews->where('status', 'SEPAKAT')->pluck('instansi')->all();
+
+            return array_fill_keys(
+                array_diff($this->pihak(), $sepakat, [$this->diajukan_oleh]),
+                'JAWAB',
+            );
+        }
+
+        if ($this->status !== 'DISEPAKATI' || $this->opsi_dipilih !== 2) {
+            return [];
+        }
+
+        $tugas = [];
+
+        foreach ($this->pihak() as $instansi) {
+            $jadwal = collect($this->jadwal_disepakati ?? [])->firstWhere('instansi', $instansi);
+            $proyek = $this->projectA->instansi === $instansi ? $this->projectA : $this->projectB;
+
+            if ($jadwal !== null
+                && ($jadwal['mulai'] !== $proyek->tanggal_mulai || $jadwal['selesai'] !== $proyek->tanggal_selesai)) {
+                $tugas[$instansi] = 'TERAPKAN';
+            }
+        }
+
+        return $tugas;
+    }
+
     public function mengunciIzin(): bool
     {
         return in_array($this->tipe, self::TIPE_PENGUNCI_IZIN, true)

@@ -13,7 +13,7 @@ class RoleUsersSeeder extends Seeder
 {
     public function run(): void
     {
-        $now = CarbonImmutable::now('Asia/Makassar');
+        $now = CarbonImmutable::now();
 
         $accounts = [
             [

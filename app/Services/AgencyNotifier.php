@@ -29,7 +29,7 @@ final class AgencyNotifier
     }
 
     /**
-     * @return list<array{id: string, tipe: string, pesan: string, waktu: string, unread: bool}>
+     * @return list<array{id: string, tipe: string, pesan: string, waktu: string, tautan: string|null, unread: bool}>
      */
     public function terbaruUntuk(User $user): array
     {
@@ -40,6 +40,7 @@ final class AgencyNotifier
         }
 
         return array_values(AgencyNotification::query()
+            ->with('conflict')
             ->where('to_instansi', $instansi)
             ->withExists(['readers as terbaca' => fn (Builder $q) => $q->whereKey($user->id)])
             ->latest('id')
@@ -50,6 +51,7 @@ final class AgencyNotifier
                 'tipe' => $n->tipe,
                 'pesan' => $n->pesan,
                 'waktu' => $n->created_at->diffForHumans(),
+                'tautan' => $n->tautan(),
                 'unread' => ! $n->getAttribute('terbaca'),
             ])
             ->all());

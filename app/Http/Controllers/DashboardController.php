@@ -91,9 +91,6 @@ class DashboardController extends Controller
             : [];
 
         $insights = new FieldInsights($projects, $conflicts, $today);
-        $nearbyZones = in_array($roleEnum, [UserRole::PDAM, UserRole::PLN], true)
-            ? array_merge(...array_map($insights->zonaSekitar(...), $scopedProjects))
-            : [];
         $pavingWindows = $roleEnum === UserRole::DINAS_PU
             ? array_values(array_filter(
                 array_map($insights->jendelaPengaspalan(...), $scopedProjects),
@@ -168,7 +165,6 @@ class DashboardController extends Controller
             'projects' => $visibleProjects,
             'conflicts' => $activeConflicts,
             'roleInsights' => [
-                'nearbyZones' => $nearbyZones,
                 'pavingWindows' => $pavingWindows,
                 'digOnceOpportunities' => $digOnceOpportunities,
             ],

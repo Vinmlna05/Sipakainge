@@ -404,7 +404,8 @@ async function putaran(server, serverKedua, adaGemini) {
     langkah(8, 'Jadwal digeser: konflik selesai, Admin kembali 9 / 2 / 3 / 6');
 
     for (const instansi of [pu, pdam, isp]) {
-        assert.ok((await instansi.buka('/konflik')).props.roleVariant);
+        const { conflicts } = (await instansi.buka('/konflik')).props;
+        assert.ok(Array.isArray(conflicts));
     }
     await pu.buka('/rekomendasi/S1__S2');
     const tinjauan = await pu.kirim(
@@ -413,7 +414,10 @@ async function putaran(server, serverKedua, adaGemini) {
         { sikap: 'MENDUKUNG', catatan: '' },
     );
     assert.equal(tinjauan.props.technicalReview.sikap, 'MENDUKUNG');
-    langkah(9, 'Laporan per peran terbuka; tinjauan teknis Dinas PU tersimpan');
+    langkah(
+        9,
+        'Daftar konflik tiap peran terbuka; tinjauan teknis Dinas PU tersimpan',
+    );
 
     const superAdmin = perangkat('Super Admin');
     await superAdmin.masuk('superadmin@gmail.com');

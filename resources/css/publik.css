@@ -304,6 +304,17 @@
     font-weight: 700;
     background: var(--tinta);
 }
+.pb-peta__semua {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    min-height: 47px;
+    padding: 0 16px;
+    border: 1.5px solid var(--tinta);
+    font-weight: 800;
+    background: #fff;
+    cursor: pointer;
+}
 .pb-peta__kartu {
     position: absolute;
     z-index: 5;

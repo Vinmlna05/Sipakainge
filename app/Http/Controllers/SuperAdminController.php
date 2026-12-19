@@ -132,7 +132,7 @@ class SuperAdminController extends Controller
                 'id' => 'single-super-admin',
                 'severity' => 'warn',
                 'title' => 'Super Admin aktif hanya tersisa satu akun',
-                'detail' => 'Tambahkan atau aktifkan cadangan untuk mencegah terkuncinya tata kelola sistem.',
+                'detail' => 'Tambah satu lagi sebagai cadangan.',
             ];
         }
         if ($failedLogins24h > 0) {
@@ -140,7 +140,7 @@ class SuperAdminController extends Controller
                 'id' => 'failed-logins',
                 'severity' => 'alert',
                 'title' => $failedLogins24h.' percobaan masuk gagal dalam 24 jam terakhir',
-                'detail' => 'Periksa tab Aktivitas Login untuk memantau email dan perangkat sumber.',
+                'detail' => 'Cek email dan perangkatnya.',
             ];
         }
         if ($inactiveUsers > 0) {
@@ -148,7 +148,7 @@ class SuperAdminController extends Controller
                 'id' => 'inactive-accounts',
                 'severity' => 'info',
                 'title' => $inactiveUsers.' akun dalam status nonaktif',
-                'detail' => 'Akun nonaktif otomatis diblokir saat mencoba masuk lewat halaman login.',
+                'detail' => 'Akun ini tidak bisa masuk.',
             ];
         }
 
@@ -203,7 +203,7 @@ class SuperAdminController extends Controller
             'field' => 'akun_baru',
             'dari' => null,
             'ke' => $roleEnum->value,
-            'created_at' => CarbonImmutable::now('Asia/Makassar'),
+            'created_at' => CarbonImmutable::now(),
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Pengguna baru berhasil ditambahkan.']);
@@ -245,7 +245,7 @@ class SuperAdminController extends Controller
             ]);
         }
 
-        $now = CarbonImmutable::now('Asia/Makassar');
+        $now = CarbonImmutable::now();
         $oldRole = $targetUser->role;
         $oldActive = (bool) $targetUser->is_active;
 
