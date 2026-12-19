@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\LoginEvent;
 use App\Models\RoleAudit;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -154,4 +155,15 @@ test('super admin can update user role with audit trail and cannot deactivate se
 
     $selfAttempt->assertSessionHasErrors('role');
     expect($superAdmin->fresh()->is_active)->toBeTrue();
+});
+
+test('waktu login tampil dalam WITA, bukan maju delapan jam', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-19 13:43:00', 'UTC'));
+    $superAdmin = User::factory()->withRole(UserRole::SUPER_ADMIN)->create(['password' => 'rahasia-uji']);
+
+    $this->post(route('login.store'), ['email' => $superAdmin->email, 'password' => 'rahasia-uji']);
+
+    $this->get(route('superadmin.aktivitas'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('loginEvents.0.timeFormatted', '19 Des 2026, 21:43 WITA'));
 });

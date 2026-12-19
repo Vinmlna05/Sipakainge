@@ -5,8 +5,6 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@custom-variant dark (&:is(.dark *));
-
 @theme {
     --font-sans:
         Satoshi, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
@@ -58,15 +56,6 @@
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
-
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
 }
 
 :root {
@@ -95,49 +84,6 @@
     --chart-4: #7c3aed;
     --chart-5: #3178cc;
     --radius: 0.75rem;
-    --sidebar: #f6f8f1;
-    --sidebar-foreground: #102d25;
-    --sidebar-primary: #0f7a45;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e7f1df;
-    --sidebar-accent-foreground: #0f7a45;
-    --sidebar-border: #e4ece0;
-    --sidebar-ring: #1bab65;
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
 }
 
 @layer base {
@@ -150,133 +96,9 @@
     }
 }
 
-@layer components {
-    .dashboard-canvas {
-        background:
-            radial-gradient(
-                1100px 480px at 88% -12%,
-                rgba(204, 220, 65, 0.16),
-                transparent 62%
-            ),
-            radial-gradient(
-                900px 520px at -8% 8%,
-                rgba(27, 171, 101, 0.09),
-                transparent 58%
-            ),
-            #f4f5ee;
-    }
-
-    .dashboard-surface {
-        @apply rounded-[28px] border border-[#e5ebdf] bg-white/85 shadow-[0_30px_70px_-42px_rgba(16,45,37,0.35)] backdrop-blur-sm;
-    }
-
-    .dashboard-inset {
-        @apply rounded-[24px] border border-white/70 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)];
-    }
-
-    .dashboard-kicker {
-        @apply text-xs font-semibold tracking-[0.02em] text-[#54685d];
-    }
-}
-
-@keyframes dashRise {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes mapPulse {
-    0%,
-    100% {
-        opacity: 0.32;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.62;
-        transform: scale(1.12);
-    }
-}
-
-.dash-rise {
-    animation: dashRise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.map-pulse {
-    animation: mapPulse 3.4s ease-in-out infinite;
-    transform-box: fill-box;
-    transform-origin: center;
-}
-
-input[type='range'].dash-range {
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-}
-
-input[type='range'].dash-range::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(
-        90deg,
-        rgba(27, 171, 101, 0.35),
-        rgba(204, 220, 65, 0.55)
-    );
-}
-
-input[type='range'].dash-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    margin-top: -7px;
-    height: 20px;
-    width: 20px;
-    border-radius: 999px;
-    border: 3px solid #ffffff;
-    background: #0f7a45;
-    box-shadow: 0 6px 16px -4px rgba(15, 122, 69, 0.55);
-    cursor: pointer;
-}
-
-input[type='range'].dash-range::-moz-range-track {
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(
-        90deg,
-        rgba(27, 171, 101, 0.35),
-        rgba(204, 220, 65, 0.55)
-    );
-}
-
-input[type='range'].dash-range::-moz-range-thumb {
-    height: 16px;
-    width: 16px;
-    border-radius: 999px;
-    border: 3px solid #ffffff;
-    background: #0f7a45;
-    box-shadow: 0 6px 16px -4px rgba(15, 122, 69, 0.55);
-    cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .dash-rise,
-    .map-pulse,
-    .skeleton-shimmer {
-        animation: none !important;
-    }
-}
-
 :root {
     --skeleton-base: #e4ece0;
     --skeleton-highlight: #f7faf3;
-}
-
-.dark {
-    --skeleton-base: oklch(0.269 0 0);
-    --skeleton-highlight: oklch(0.36 0 0);
 }
 
 @keyframes skeletonShimmer {
@@ -285,15 +107,6 @@ input[type='range'].dash-range::-moz-range-thumb {
     }
     100% {
         background-position: 0 50%;
-    }
-}
-
-@keyframes pageSkeletonIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
     }
 }
 
@@ -309,14 +122,9 @@ input[type='range'].dash-range::-moz-range-thumb {
     animation: skeletonShimmer 1.5s ease infinite;
 }
 
-.page-loading-overlay {
-    animation: pageSkeletonIn 180ms ease-out both;
-    overscroll-behavior: contain;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .page-loading-overlay {
-        animation: none;
+    .skeleton-shimmer {
+        animation: none !important;
     }
 }
 

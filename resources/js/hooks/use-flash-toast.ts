@@ -3,24 +3,35 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import type { FlashToast } from '@/types/ui';
 
+/**
+ * Pesan server tiba lewat dua jalur: `Inertia::flash('toast')` memicu peristiwa
+ * `flash`, sedangkan `with('success' | 'error')` ikut sebagai prop bersama.
+ */
 export function useFlashToast(): void {
     useEffect(() => {
-        return router.on('flash', (event) => {
-            const incoming = (event as CustomEvent).detail?.flash;
-            const toastPayload = incoming?.toast as FlashToast | undefined;
-            const data: FlashToast | undefined =
-                toastPayload ??
-                (incoming?.error
-                    ? { type: 'error', message: String(incoming.error) }
-                    : incoming?.success
-                      ? { type: 'success', message: String(incoming.success) }
-                      : undefined);
+        const lepasFlash = router.on('flash', (event) => {
+            const pesan = event.detail.flash.toast as FlashToast | undefined;
 
-            if (!data) {
-                return;
+            if (pesan) {
+                toast[pesan.type](pesan.message);
             }
-
-            toast[data.type](data.message);
         });
+
+        const lepasSukses = router.on('success', (event) => {
+            const pesan = event.detail.page.props.flash as
+                | { success?: string | null; error?: string | null }
+                | undefined;
+
+            if (pesan?.error) {
+                toast.error(pesan.error);
+            } else if (pesan?.success) {
+                toast.success(pesan.success);
+            }
+        });
+
+        return () => {
+            lepasFlash();
+            lepasSukses();
+        };
     }, []);
 }

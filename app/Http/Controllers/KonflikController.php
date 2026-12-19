@@ -46,12 +46,12 @@ class KonflikController extends Controller
 
     public function index(Request $request): Response
     {
-        return $this->renderWorkspace($request, $request->query('konflik'), 'konflik/index');
+        return $this->renderWorkspace($request, $request->query('konflik'));
     }
 
     public function show(Request $request, string $konflikId): Response
     {
-        return $this->renderWorkspace($request, $konflikId, 'konflik/show');
+        return $this->renderWorkspace($request, $konflikId);
     }
 
     public function recommendation(Request $request, string $konflikId): Response
@@ -272,7 +272,7 @@ class KonflikController extends Controller
         return array_values($core['data']['opsi2']['urutanKerja'] ?? []);
     }
 
-    private function renderWorkspace(Request $request, ?string $requestedId, string $component): Response
+    private function renderWorkspace(Request $request, ?string $requestedId): Response
     {
         [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
         $today = $this->registry->hariIni();
@@ -290,11 +290,9 @@ class KonflikController extends Controller
             abort_if($foundGlobally === null && $this->findConflict($this->registry->conflicts(), $requestedId) !== null, 403);
             abort_if($foundGlobally === null, 404);
             $selected = $foundGlobally;
-        } elseif ($details !== []) {
-            $selected = $details[0];
         }
 
-        return Inertia::render($component, [
+        return Inertia::render('konflik/index', [
             'today' => $today->format('Y-m-d'),
             'role' => $roleEnum->value,
             'roleLabel' => $roleEnum->shortLabel(),
@@ -302,7 +300,6 @@ class KonflikController extends Controller
             'isAdmin' => $isAdmin,
             'conflicts' => $details,
             'selectedConflict' => $selected,
-            'roleVariant' => $this->roleVariant($roleEnum, $details, $projects, $today),
         ]);
     }
 
@@ -434,7 +431,7 @@ class KonflikController extends Controller
             'generatedLabel' => $generatedLabel,
             'badge' => $badge,
             'data' => $this->tulisNamaInstansi($core['data'] ?? null),
-            'validasiAlgoritma' => $core['validasiAlgoritma'] ?? null,
+            'validasiAlgoritma' => $this->tulisNamaInstansi($core['validasiAlgoritma'] ?? null),
             'stale' => (bool) ($core['stale'] ?? false),
             'error' => $core['error'] ?? null,
         ];
@@ -575,322 +572,6 @@ class KonflikController extends Controller
     }
 
     /**
-     * @param  list<array<string, mixed>>  $conflicts
-     * @param  list<array<string, mixed>>  $projects
-     * @return array<string, mixed>
-     */
-    private function roleVariant(UserRole $role, array $conflicts, array $projects, CarbonImmutable $today): array
-    {
-        $active = array_values(array_filter($conflicts, fn (array $c): bool => $c['status'] !== 'TERSELESAIKAN'));
-        $ownProjects = $role === UserRole::ADMIN_PEMKOT
-            ? $projects
-            : array_values(array_filter($projects, fn (array $p): bool => $p['instansi'] === $role->instansi()));
-
-        $meta = match ($role) {
-            UserRole::ADMIN_PEMKOT => [
-                'title' => 'Laporan Koordinasi Kota',
-                'eyebrow' => 'Pemkot sebagai fasilitator',
-                'subtitle' => 'Pantau konflik aktif, antrean tanggapan, dan keputusan lintas instansi dalam satu ruang kerja.',
-            ],
-            UserRole::DINAS_PU => [
-                'title' => 'Laporan Teknis Jalan & Drainase',
-                'eyebrow' => 'Pemilik ruas jalan',
-                'subtitle' => 'Fokus pada jendela pengaspalan, potensi gali-tutup-gali, dan tinjauan teknis ruas jalan.',
-            ],
-            UserRole::PDAM => [
-                'title' => 'Laporan Jaringan Air',
-                'eyebrow' => 'Jaringan pipa dan kontinuitas layanan',
-                'subtitle' => 'Pantau aktivitas pihak lain di sekitar koridor pipa dan kesiapan koordinasi layanan air.',
-            ],
-            UserRole::PLN => [
-                'title' => 'Laporan Jaringan Listrik',
-                'eyebrow' => 'Jaringan kabel dan keselamatan kerja',
-                'subtitle' => 'Pantau galian berdekatan serta kesiapan koordinasi keselamatan di sekitar jaringan listrik.',
-            ],
-            UserRole::ISP => [
-                'title' => 'Laporan Jaringan Fiber Optik',
-                'eyebrow' => 'Fiber optik dan peluang berbagi galian',
-                'subtitle' => 'Temukan peluang menumpang galian dan kelola potensi gali-tutup-gali pada proyek fiber optik.',
-            ],
-            default => [
-                'title' => 'Laporan Koordinasi',
-                'eyebrow' => 'Koordinasi lintas instansi',
-                'subtitle' => 'Pantau konflik dan koordinasi lintas instansi.',
-            ],
-        };
-
-        $kpis = match ($role) {
-            UserRole::ADMIN_PEMKOT => [
-                ['label' => 'Konflik aktif', 'value' => count($active), 'hint' => 'Status belum terselesaikan', 'dotColor' => '#dc2626'],
-                ['label' => 'Menunggu tanggapan', 'value' => count(array_filter($active, fn (array $c): bool => $c['status'] === 'DALAM_KOORDINASI')), 'hint' => 'Dalam koordinasi aktif', 'dotColor' => '#e28a24'],
-                ['label' => 'Belum diajukan', 'value' => count(array_filter($active, fn (array $c): bool => $c['status'] === 'BARU')), 'hint' => 'Masih berstatus konflik baru', 'dotColor' => '#eab308'],
-                ['label' => 'Terselesaikan 7 hari', 'value' => count(array_filter($conflicts, fn (array $c): bool => $c['status'] === 'TERSELESAIKAN')), 'hint' => 'Konflik selesai dikoordinasikan', 'dotColor' => '#1bab65'],
-            ],
-            UserRole::DINAS_PU => [
-                ['label' => 'Konflik melibatkan PU', 'value' => count(array_filter($active, fn (array $c): bool => $this->involves($c, 'DINAS_PU'))), 'hint' => 'Konflik aktif melibatkan PU', 'dotColor' => '#e28a24'],
-                ['label' => 'Gali-tutup-gali di ruas PU', 'value' => count(array_filter($active, fn (array $c): bool => $c['tipe'] === 'GALI_TUTUP_GALI' && $this->involves($c, 'DINAS_PU'))), 'hint' => 'Potensi ungu aktif', 'dotColor' => '#7c3aed'],
-                ['label' => 'Pengaspalan PU berjalan/direncanakan', 'value' => count(array_filter($ownProjects, fn (array $p): bool => $p['jenisPekerjaan'] === 'PENGASPALAN' && $p['statusPelaksanaan'] !== 'SELESAI')), 'hint' => 'Belum selesai', 'dotColor' => '#0284c7'],
-                ['label' => 'Menunggu tinjauan teknis PU', 'value' => count(array_filter($active, fn (array $c): bool => $this->involves($c, 'DINAS_PU') && ($c['tinjauanTeknis'] ?? null) === null)), 'hint' => 'Belum ada catatan teknis', 'dotColor' => '#ccdc41'],
-            ],
-            UserRole::PDAM => [
-                ['label' => 'Konflik melibatkan PDAM', 'value' => count(array_filter($active, fn (array $c): bool => $this->involves($c, 'PDAM'))), 'hint' => 'Konflik aktif melibatkan PDAM', 'dotColor' => '#0284c7'],
-                ['label' => 'Menunggu tanggapan PDAM', 'value' => count(array_filter($active, fn (array $c): bool => $c['status'] === 'DALAM_KOORDINASI' && $this->involves($c, 'PDAM'))), 'hint' => 'Perlu tanggapan', 'dotColor' => '#e28a24'],
-                ['label' => 'Proyek PDAM sedang berjalan', 'value' => count(array_filter($ownProjects, fn (array $p): bool => $p['statusPelaksanaan'] === 'SEDANG_BERJALAN')), 'hint' => 'Aktif di lapangan', 'dotColor' => '#1bab65'],
-                ['label' => 'Proyek PDAM menunggu izin', 'value' => count(array_filter($ownProjects, fn (array $p): bool => $p['statusIzin'] === 'DALAM_PENGAJUAN')), 'hint' => 'Dalam pengajuan', 'dotColor' => '#eab308'],
-            ],
-            UserRole::PLN => [
-                ['label' => 'Konflik melibatkan PLN', 'value' => count(array_filter($active, fn (array $c): bool => $this->involves($c, 'PLN'))), 'hint' => 'Konflik aktif melibatkan PLN', 'dotColor' => '#eab308'],
-                ['label' => 'Menunggu tanggapan PLN', 'value' => count(array_filter($active, fn (array $c): bool => $c['status'] === 'DALAM_KOORDINASI' && $this->involves($c, 'PLN'))), 'hint' => 'Perlu tanggapan', 'dotColor' => '#e28a24'],
-                ['label' => 'Proyek PLN sedang berjalan', 'value' => count(array_filter($ownProjects, fn (array $p): bool => $p['statusPelaksanaan'] === 'SEDANG_BERJALAN')), 'hint' => 'Aktif di lapangan', 'dotColor' => '#1bab65'],
-                ['label' => 'Galian pihak lain berdekatan', 'value' => count(array_filter($active, fn (array $c): bool => $this->involves($c, 'PLN') && $this->nearbyExcavationForRunning($c, 'PLN', $projects))), 'hint' => 'Perlu koordinasi keselamatan', 'dotColor' => '#dc2626'],
-            ],
-            UserRole::ISP => [
-                ['label' => 'Konflik melibatkan ISP', 'value' => count(array_filter($active, fn (array $c): bool => $this->involves($c, 'ISP'))), 'hint' => 'Konflik aktif melibatkan ISP', 'dotColor' => '#7c3aed'],
-                ['label' => 'Menunggu tanggapan ISP', 'value' => count(array_filter($active, fn (array $c): bool => $c['status'] === 'DALAM_KOORDINASI' && $this->involves($c, 'ISP'))), 'hint' => 'Perlu tanggapan', 'dotColor' => '#e28a24'],
-                ['label' => 'Peluang menumpang galian', 'value' => count($this->ispOpportunities($active, $projects, $today)), 'hint' => 'Galian pihak lain 0-30 hari', 'dotColor' => '#1bab65'],
-                ['label' => 'Potensi gali-tutup-gali ISP', 'value' => count(array_filter($active, fn (array $c): bool => $c['tipe'] === 'GALI_TUTUP_GALI' && $this->involves($c, 'ISP'))), 'hint' => 'Potensi ungu aktif', 'dotColor' => '#ccdc41'],
-            ],
-            default => [],
-        };
-
-        return [
-            ...$meta,
-            'kpis' => $kpis,
-            'module' => $this->roleModule($role, $conflicts, $active, $projects, $ownProjects, $today),
-        ];
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $conflicts
-     * @param  list<array<string, mixed>>  $active
-     * @param  list<array<string, mixed>>  $projects
-     * @param  list<array<string, mixed>>  $ownProjects
-     * @return array<string, mixed>
-     */
-    private function roleModule(
-        UserRole $role,
-        array $conflicts,
-        array $active,
-        array $projects,
-        array $ownProjects,
-        CarbonImmutable $today,
-    ): array {
-        if ($role === UserRole::ADMIN_PEMKOT) {
-            $pairs = [];
-            $agencies = ['DINAS_PU', 'PDAM', 'PLN', 'ISP'];
-
-            foreach ($agencies as $index => $first) {
-                foreach (array_slice($agencies, $index + 1) as $second) {
-                    $count = count(array_filter($active, function (array $c) use ($first, $second): bool {
-                        $pair = [$c['instansiA'], $c['instansiB']];
-                        sort($pair);
-
-                        return $pair === [$first, $second] || $pair === [$second, $first];
-                    }));
-
-                    if ($count > 0) {
-                        $pairs[] = [
-                            'label' => Instansi::label($first).' - '.Instansi::label($second),
-                            'value' => $count.' konflik',
-                            'hint' => 'Konflik aktif antarinstansi',
-                            'tag' => 'Matriks',
-                        ];
-                    }
-                }
-            }
-
-            foreach ($projects as $project) {
-                if ($project['statusIzin'] === 'DALAM_PENGAJUAN') {
-                    $pairs[] = [
-                        'label' => $project['nama'],
-                        'value' => 'Perlu verifikasi izin',
-                        'hint' => Instansi::label($project['instansi']).' - '.$project['ruasJalan'],
-                        'tag' => 'Antrean',
-                        'href' => '/proyek/'.$project['id'],
-                    ];
-                }
-            }
-
-            return [
-                'title' => 'Matriks konflik & antrean tindakan',
-                'description' => 'Jumlah konflik aktif per pasangan instansi dan proyek yang menunggu validasi izin.',
-                'items' => $pairs,
-            ];
-        }
-
-        if ($role === UserRole::DINAS_PU) {
-            $items = [];
-
-            foreach ($ownProjects as $project) {
-                if ($project['jenisPekerjaan'] !== 'PENGASPALAN') {
-                    continue;
-                }
-
-                $end = CarbonImmutable::parse($project['tanggalSelesai'].' 12:00:00', 'Asia/Makassar');
-                $daysElapsed = (int) round(($today->getTimestamp() - $end->getTimestamp()) / 86_400);
-
-                if ($project['statusPelaksanaan'] !== 'SELESAI' && $daysElapsed > 90) {
-                    continue;
-                }
-
-                if ($daysElapsed > 90) {
-                    continue;
-                }
-
-                $elapsed = max(0, $daysElapsed);
-
-                foreach ($active as $conflict) {
-                    if ($conflict['tipe'] !== 'GALI_TUTUP_GALI' || ! $this->involves($conflict, 'DINAS_PU')) {
-                        continue;
-                    }
-
-                    $otherId = $conflict['projectAId'] === $project['id'] ? $conflict['projectBId'] : $conflict['projectAId'];
-                    $other = collect($projects)->firstWhere('id', $otherId);
-
-                    if ($other === null) {
-                        continue;
-                    }
-
-                    $items[] = [
-                        'label' => 'Jendela pengaspalan '.$project['nama'],
-                        'value' => 'H+'.$elapsed.' / 90 hari',
-                        'hint' => 'Galian '.Instansi::label($other['instansi']).' ('.$other['jenisLabel'].') mulai '.$this->formatDateId($other['tanggalMulai'])
-                            .', jarak '.$conflict['jarakM'].' m. Pertimbangkan menunda pengaspalan atau mengoordinasikan galian.',
-                        'tag' => 'Jendela pengaspalan',
-                        'href' => '/konflik/'.$conflict['id'],
-                    ];
-                }
-            }
-
-            return [
-                'title' => 'Jendela pengaspalan',
-                'description' => 'Galian dalam radius 50 m pada masa perlindungan 90 hari setelah pengaspalan.',
-                'items' => $items,
-            ];
-        }
-
-        if ($role === UserRole::PDAM || $role === UserRole::PLN) {
-            $items = [];
-
-            foreach ($active as $conflict) {
-                if (! $this->involves($conflict, $role->instansi() ?? '')) {
-                    continue;
-                }
-
-                $otherId = $conflict['instansiA'] === $role->instansi() ? $conflict['projectBId'] : $conflict['projectAId'];
-                $other = collect($projects)->firstWhere('id', $otherId);
-
-                if ($other === null) {
-                    continue;
-                }
-
-                $items[] = [
-                    'label' => 'Zona terpakai '.Instansi::label($other['instansi']).' - '.$other['jenisLabel'],
-                    'value' => $conflict['jarakM'].' m',
-                    'hint' => $other['ruasJalan'].' - '.$this->formatDateId($other['tanggalMulai']).' s.d. '.$this->formatDateId($other['tanggalSelesai'])
-                        .' - '.$conflict['tipeLabel'].' ('.$this->statusLabel($conflict['status']).')',
-                    'tag' => 'Zona sekitar',
-                    'href' => '/konflik/'.$conflict['id'],
-                ];
-            }
-
-            return [
-                'title' => 'Aktivitas pihak lain di sekitar koridor',
-                'description' => 'Hanya metadata zona terpakai: instansi, jenis, rentang tanggal, dan jarak.',
-                'items' => $items,
-            ];
-        }
-
-        if ($role === UserRole::ISP) {
-            $items = [];
-
-            foreach ($this->ispOpportunities($active, $projects, $today) as $opportunity) {
-                $items[] = [
-                    'label' => 'Peluang menumpang galian '.Instansi::label($opportunity['instansi']).' - '.$opportunity['jenisLabel'],
-                    'value' => 'H+'.$opportunity['gapHari'],
-                    'hint' => $opportunity['ruasJalan'].' - mulai '.$this->formatDateId($opportunity['targetMulai']).' - jarak '.$opportunity['jarakM'].' m',
-                    'tag' => 'Peluang',
-                    'href' => '/proyek/'.$opportunity['ownProjectId'].'/edit',
-                    'actionLabel' => 'Sesuaikan jadwal proyek saya',
-                ];
-            }
-
-            return [
-                'title' => 'Peluang menumpang galian',
-                'description' => 'Galian non-ISP yang dimulai 0-30 hari ke depan dan berjarak maksimal 50 m dari koridor proyek ISP.',
-                'items' => $items,
-            ];
-        }
-
-        return ['title' => 'Modul peran', 'description' => '', 'items' => []];
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $active
-     * @param  list<array<string, mixed>>  $projects
-     * @return list<array<string, mixed>>
-     */
-    private function ispOpportunities(array $active, array $projects, CarbonImmutable $today): array
-    {
-        $items = [];
-
-        foreach ($active as $conflict) {
-            if (! $this->involves($conflict, 'ISP')) {
-                continue;
-            }
-
-            $otherId = $conflict['instansiA'] === 'ISP' ? $conflict['projectBId'] : $conflict['projectAId'];
-            $ownId = $conflict['instansiA'] === 'ISP' ? $conflict['projectAId'] : $conflict['projectBId'];
-            $other = collect($projects)->firstWhere('id', $otherId);
-            $own = collect($projects)->firstWhere('id', $ownId);
-
-            if ($other === null || $own === null || $other['instansi'] === 'ISP') {
-                continue;
-            }
-
-            if (! in_array($other['jenisPekerjaan'], ['PIPA_AIR', 'KABEL_LISTRIK', 'DRAINASE'], true)) {
-                continue;
-            }
-
-            if ($own['statusPelaksanaan'] === 'SELESAI') {
-                continue;
-            }
-
-            $gap = $this->daysBetween($other['tanggalMulai'], $today->format('Y-m-d'));
-
-            if ($gap < 0 || $gap > 30) {
-                continue;
-            }
-
-            $items[] = [
-                'targetId' => $other['id'],
-                'ownProjectId' => $own['id'],
-                'instansi' => $other['instansi'],
-                'jenisLabel' => $other['jenisLabel'],
-                'ruasJalan' => $other['ruasJalan'],
-                'targetMulai' => $other['tanggalMulai'],
-                'targetSelesai' => $other['tanggalSelesai'],
-                'jarakM' => $conflict['jarakM'],
-                'gapHari' => $gap,
-            ];
-        }
-
-        return $items;
-    }
-
-    /**
-     * @param  array<string, mixed>  $conflict
-     * @param  list<array<string, mixed>>  $projects
-     */
-    private function nearbyExcavationForRunning(array $conflict, string $instansi, array $projects): bool
-    {
-        $ownId = $conflict['instansiA'] === $instansi ? $conflict['projectAId'] : $conflict['projectBId'];
-        $own = collect($projects)->firstWhere('id', $ownId);
-
-        return $own !== null && $own['statusPelaksanaan'] === 'SEDANG_BERJALAN';
-    }
-
-    /**
      * @param  array<string, mixed>  $detail
      * @return array<string, mixed>|null
      */
@@ -1025,11 +706,6 @@ class KonflikController extends Controller
     private function involves(array $conflict, string $instansi): bool
     {
         return ($conflict['instansiA'] ?? null) === $instansi || ($conflict['instansiB'] ?? null) === $instansi;
-    }
-
-    private function statusLabel(string $status): string
-    {
-        return self::STATUS_LABEL[$status] ?? $status;
     }
 
     private function formatTimestamp(?string $iso): string

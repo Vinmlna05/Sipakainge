@@ -23,30 +23,31 @@ Makassar Hackathon 2026 • Powered by Lontara+ x DevFest • Kategori E-Governa
 
 ### Perubahan dari spesifikasi sebelumnya
 
-| #                | Perubahan                                                                                                                                                                                                                         | Alasan                                                                     |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1                | Landing `/` kini **khusus warga**: pilih **kelurahan** → muncul pekerjaan yang sedang dikerjakan → penjelasan singkat → footer. Tidak ada tombol "Masuk Portal Instansi" di hero.                                                 | Keputusan produk terbaru.                                                  |
-| 2                | **Animasi gulir hanya di `/`** (sejak 19 Des 2026: "dunia Makassar" berputar, lihat #22). Halaman lain tanpa animasi gulir.                                                                                                       | Keputusan produk terbaru.                                                  |
-| 3                | Data proyek mendapat dimensi wilayah: `kelurahanIds[]`. Form proyek punya field "Kelurahan terdampak". Portal publik bisa difilter per kelurahan.                                                                                 | Mendukung pemilihan kelurahan di landing.                                  |
-| 4                | 14 halaman diringkas menjadi **11 halaman** (edit memakai form yang sama dengan tambah; tab Proyek & Info menjadi tab di `/publik`).                                                                                              | Lebih cepat dibangun.                                                      |
-| 5                | Aturan **gali-tutup-gali menjadi wajib** (sebelumnya opsional).                                                                                                                                                                   | Ini judul masalah di proposal.                                             |
-| 6                | Ditambahkan: notifikasi in-app antarinstansi, role switcher mode demo, toggle 2D/3D, siklus hidup konflik, validasi balik hasil Gemini oleh algoritma.                                                                            | Menutup celah proposal vs spesifikasi.                                     |
-| 7                | Seed: **PLN × ISP dijadikan "jadwal berdekatan" (kuning)** agar sama dengan mockup slide 7. Merah tetap Dinas PU × PDAM.                                                                                                          | Konsistensi slide dan demo.                                                |
-| 8                | Semantik tombol "Ajukan koordinasi" didefinisikan ulang (lihat 7.11).                                                                                                                                                             | Spesifikasi lama ambigu.                                                   |
-| 9 (v2.1)         | Bagian **pelaporan** (peringatan dini konflik + linimasa + rekomendasi AI + tinjauan instansi) punya **halaman berbeda untuk tiap peran** (varian di `/konflik` dan `/rekomendasi/:id`; lihat 7.10A). Halaman lain tetap bersama. | Keputusan produk terbaru.                                                  |
-| 10 (v2.1)        | Peran baru **Super Admin** dengan 4 halaman: ringkasan, pengguna, peran & akses, aktivitas login (7.13–7.16). Dikeluarkan dari Out of Scope (versi minimal).                                                                      | Keputusan produk terbaru.                                                  |
-| 11 (v2.1)        | Gemini: **satu rekomendasi inti per konflik** + blok "Sudut pandang {peran}" (10.1A).                                                                                                                                             | Halaman berbeda tanpa rekomendasi yang saling bertentangan.                |
-| 12 (v2.2)        | **Laravel 13 + Inertia React + MySQL** menggantikan Firebase seluruhnya (login, data, hak akses, fungsi server).                                                                                                                  | Starter kit dan hosting hPanel sudah tersedia. Lihat `docs/adr/0001`.      |
-| 13 (v2.2)        | **Peta 3D menjadi tampilan utama**, 2D opsional. Bangunan 3D dari Overture Maps disimpan di server sendiri, hanya area Makassar. Google Maps tidak dipakai.                                                                       | GIS 3D adalah daya tarik utama proposal. Lihat `docs/adr/0002` dan `0003`. |
-| 14 (v2.2)        | **Simulasi jadwal** di peta 3D: penggeser tanggal untuk melihat pekerjaan mulai, berjalan, bentrok, dan selesai (7.17).                                                                                                           | Instansi bisa mencoba jadwal sebelum menyimpannya.                         |
-| 15 (v2.2)        | **Izin `Berizin` diblokir** selama konflik merah atau ungu belum `Disepakati`/`Terselesaikan` (5.3).                                                                                                                              | Menerbitkan izin saat masih bentrok bertentangan dengan inti produk.       |
-| 16 (v2.2)        | **Saran tanggal aman** dihitung algoritma; Gemini hanya menjelaskan pilihannya (9.8).                                                                                                                                             | Tanggal dari AI tidak dijamin bebas konflik.                               |
-| 17 (v2.2)        | Tombol **`Terapkan jadwal yang disepakati`** untuk pemilik proyek (7.11).                                                                                                                                                         | Jadwal tidak boleh berubah otomatis.                                       |
-| 18 (v2.2)        | Landing menampilkan **dua bagian terbuka**: `Sedang dikerjakan` dan `Segera dimulai`.                                                                                                                                             | Proyek demo yang baru mulai H+8 tetap terlihat warga.                      |
-| 19 (v2.2)        | Gemini dipanggil lewat **SumoPod**; pembaruan data memakai **polling 5 detik**.                                                                                                                                                   | Kunci sudah tersedia; shared hosting tidak cocok untuk WebSocket.          |
-| 20 (v2.2)        | Identitas visual: hijau dari angka "1" pada logo 419 Tahun Kota Makassar, font **Satoshi**, gaya ramah seperti daisyUI (8.7).                                                                                                     | Keputusan produk terbaru.                                                  |
-| 21 (v2.2)        | **Kode QR** per proyek publik yang membuka halaman detailnya (7.3).                                                                                                                                                               | Warga di lokasi bisa langsung mengecek pekerjaan.                          |
-| 22 (19 Des 2026) | Landing memakai gaya **"dunia Makassar"**, bukan hero parallax SVG. **Panel cek kelurahan** di tengah hero langsung menampilkan hasil; tautan login hanya di footer (7.1).                                                        | Keputusan produk terbaru.                                                  |
+| #                | Perubahan                                                                                                                                                                                                                                                  | Alasan                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1                | Landing `/` kini **khusus warga**: pilih **kelurahan** → muncul pekerjaan yang sedang dikerjakan → penjelasan singkat → footer. Tidak ada tombol "Masuk Portal Instansi" di hero.                                                                          | Keputusan produk terbaru.                                                  |
+| 2                | **Animasi gulir hanya di `/`** (sejak 19 Des 2026: "dunia Makassar" berputar, lihat #22). Halaman lain tanpa animasi gulir.                                                                                                                                | Keputusan produk terbaru.                                                  |
+| 3                | Data proyek mendapat dimensi wilayah: `kelurahanIds[]`. Form proyek punya field "Kelurahan terdampak". Portal publik bisa difilter per kelurahan.                                                                                                          | Mendukung pemilihan kelurahan di landing.                                  |
+| 4                | 14 halaman diringkas menjadi **11 halaman** (edit memakai form yang sama dengan tambah; tab Proyek & Info menjadi tab di `/publik`).                                                                                                                       | Lebih cepat dibangun.                                                      |
+| 5                | Aturan **gali-tutup-gali menjadi wajib** (sebelumnya opsional).                                                                                                                                                                                            | Ini judul masalah di proposal.                                             |
+| 6                | Ditambahkan: notifikasi in-app antarinstansi, role switcher mode demo, toggle 2D/3D, siklus hidup konflik, validasi balik hasil Gemini oleh algoritma.                                                                                                     | Menutup celah proposal vs spesifikasi.                                     |
+| 7                | Seed: **PLN × ISP dijadikan "jadwal berdekatan" (kuning)** agar sama dengan mockup slide 7. Merah tetap Dinas PU × PDAM.                                                                                                                                   | Konsistensi slide dan demo.                                                |
+| 8                | Semantik tombol "Ajukan koordinasi" didefinisikan ulang (lihat 7.11).                                                                                                                                                                                      | Spesifikasi lama ambigu.                                                   |
+| 9 (v2.1)         | **Dibatalkan oleh #23.** Bagian **pelaporan** (peringatan dini konflik + linimasa + rekomendasi AI + tinjauan instansi) punya **halaman berbeda untuk tiap peran** (varian di `/konflik` dan `/rekomendasi/:id`; lihat 7.10A). Halaman lain tetap bersama. | Keputusan produk terbaru.                                                  |
+| 10 (v2.1)        | Peran baru **Super Admin** dengan 4 halaman: ringkasan, pengguna, peran & akses, aktivitas login (7.13–7.16). Dikeluarkan dari Out of Scope (versi minimal).                                                                                               | Keputusan produk terbaru.                                                  |
+| 11 (v2.1)        | Gemini: **satu rekomendasi inti per konflik** + blok "Sudut pandang {peran}" (10.1A).                                                                                                                                                                      | Halaman berbeda tanpa rekomendasi yang saling bertentangan.                |
+| 12 (v2.2)        | **Laravel 13 + Inertia React + MySQL** menggantikan Firebase seluruhnya (login, data, hak akses, fungsi server).                                                                                                                                           | Starter kit dan hosting hPanel sudah tersedia. Lihat `docs/adr/0001`.      |
+| 13 (v2.2)        | **Peta 3D menjadi tampilan utama**, 2D opsional. Bangunan 3D dari Overture Maps disimpan di server sendiri, hanya area Makassar. Google Maps tidak dipakai.                                                                                                | GIS 3D adalah daya tarik utama proposal. Lihat `docs/adr/0002` dan `0003`. |
+| 14 (v2.2)        | **Simulasi jadwal** di peta 3D: penggeser tanggal untuk melihat pekerjaan mulai, berjalan, bentrok, dan selesai (7.17).                                                                                                                                    | Instansi bisa mencoba jadwal sebelum menyimpannya.                         |
+| 15 (v2.2)        | **Izin `Berizin` diblokir** selama konflik merah atau ungu belum `Disepakati`/`Terselesaikan` (5.3).                                                                                                                                                       | Menerbitkan izin saat masih bentrok bertentangan dengan inti produk.       |
+| 16 (v2.2)        | **Saran tanggal aman** dihitung algoritma; Gemini hanya menjelaskan pilihannya (9.8).                                                                                                                                                                      | Tanggal dari AI tidak dijamin bebas konflik.                               |
+| 17 (v2.2)        | Tombol **`Terapkan jadwal yang disepakati`** untuk pemilik proyek (7.11).                                                                                                                                                                                  | Jadwal tidak boleh berubah otomatis.                                       |
+| 18 (v2.2)        | Landing menampilkan **dua bagian terbuka**: `Sedang dikerjakan` dan `Segera dimulai`.                                                                                                                                                                      | Proyek demo yang baru mulai H+8 tetap terlihat warga.                      |
+| 19 (v2.2)        | Gemini dipanggil lewat **SumoPod**; pembaruan data memakai **polling 5 detik**.                                                                                                                                                                            | Kunci sudah tersedia; shared hosting tidak cocok untuk WebSocket.          |
+| 20 (v2.2)        | Identitas visual: hijau dari angka "1" pada logo 419 Tahun Kota Makassar, font **Satoshi**, gaya ramah seperti daisyUI (8.7).                                                                                                                              | Keputusan produk terbaru.                                                  |
+| 21 (v2.2)        | **Kode QR** per proyek publik yang membuka halaman detailnya (7.3).                                                                                                                                                                                        | Warga di lokasi bisa langsung mengecek pekerjaan.                          |
+| 22 (19 Des 2026) | Landing memakai gaya **"dunia Makassar"**, bukan hero parallax SVG. **Panel cek kelurahan** di tengah hero langsung menampilkan hasil; tautan login hanya di footer (7.1).                                                                                 | Keputusan produk terbaru.                                                  |
+| 23 (19 Des 2026) | Halaman petugas dan Super Admin **ditulis ulang**: gaya `/publik`, tugas di paling atas, peta asli di semua halaman, jenis pekerjaan per instansi (7.5–7.16, 11.2). Varian laporan per peran dihapus (7.10A).                                              | Tim menilai layar lama sulit dibaca.                                       |
 
 ---
 
@@ -145,7 +146,7 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 4. **Warga hanya melihat yang berizin.** Proyek `Dalam pengajuan` / `Perlu revisi` tidak pernah muncul di landing maupun portal publik.
 5. **Data pribadi tidak dikirim ke Gemini** (nama/kontak PIC, email, ID pengguna). Permintaan ke Gemini melewati SumoPod, jadi larangan ini berlaku juga untuk SumoPod.
 6. **Kunci API Gemini (SumoPod) tidak boleh ada di client.**
-7. **Selalu berlabel simulasi:** `Mode demo • Data simulasi` (sidebar internal) dan `Data simulasi bukan informasi aktual` (panel cek kelurahan di landing & portal publik).
+7. **Selalu berlabel simulasi:** `Mode demo • Data simulasi` (kaki halaman petugas) dan `Data simulasi bukan informasi aktual` (panel cek kelurahan di landing & portal publik).
 8. **Peta 3D adalah tampilan utama, tetapi tidak boleh menjadi titik gagal (v2.2).** Bila bangunan 3D gagal dimuat, peta otomatis pindah ke 2D dan semua fungsi tetap berjalan.
 9. **Animasi gulir hanya di `/`**, wajib menghormati `prefers-reduced-motion`, dan tidak boleh mengganggu fungsi pemilih kelurahan.
 10. **Satu sumber rekomendasi, banyak sudut pandang (v2.1).** Halaman laporan tiap peran berbeda penyajiannya, tetapi fakta konflik dan Opsi 1/Opsi 2 Gemini **identik** untuk semua peran.
@@ -210,7 +211,7 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 
 **Super Admin (v2.1)** — mengelola akun: menambah pengguna, menetapkan atau mengubah peran dan instansi, menonaktifkan akun, serta memantau riwayat login (siapa, kapan, dari perangkat apa). Tidak ikut berkoordinasi dan tidak melihat data proyek.
 
-**Halaman laporan tiap peran berbeda (v2.1).** Saat membuka `/konflik` dan `/rekomendasi/:id`, Dinas PU melihat laporan teknis jalan dan drainase, PDAM laporan jaringan air, PLN laporan jaringan listrik, ISP laporan jaringan fiber optik, dan Admin Pemkot laporan koordinasi kota. Faktanya sama, sorotan dan modulnya berbeda (7.10A).
+**Halamannya sama untuk semua peran, isinya berbeda.** Tiap instansi hanya melihat konflik dan tugasnya sendiri (7.10A).
 
 ### 5.3 Siklus hidup proyek
 
@@ -254,38 +255,45 @@ Data warga dibaca dari tabel `projects` yang sama, tetapi **hanya** lewat scope 
 
 **15 halaman (dua di antaranya, `/konflik` dan `/rekomendasi`, punya lima varian per peran), 18 rute.**
 
-| #   | Rute                                 | Halaman                                                                     | Akses                                                               | Prioritas                     |
-| --- | ------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------- |
-| 1   | `/`                                  | Landing Warga (pilih kelurahan, hasil langsung)                             | Publik. Pengguna internal yang sedang login → redirect `/dashboard` | P1 (versi lengkap P2)         |
-| 2   | `/publik` (`?kel=…`)                 | Portal Publik satu halaman                                                  | Semua                                                               | P1                            |
-| 3   | `/publik/proyek/:id`                 | Detail Pekerjaan Jalan                                                      | Semua                                                               | P2                            |
-| 4   | `/login`                             | Masuk + Mode Demo                                                           | Tamu                                                                | P1                            |
-| 5   | `/dashboard`                         | Ringkasan                                                                   | Internal                                                            | P1                            |
-| 6   | `/proyek`                            | Daftar rencana proyek                                                       | Internal                                                            | P2                            |
-| 7   | `/proyek/tambah`                     | Tambah proyek                                                               | Internal                                                            | P1                            |
-| 8   | `/proyek/:id`                        | Detail, validasi izin, update progres                                       | Admin & pemilik; pihak konflik (tampilan terbatas)                  | P2                            |
-| 9   | `/proyek/:id/edit`                   | Edit proyek (form yang sama dengan #7)                                      | Admin & pemilik                                                     | P2                            |
-| 10  | `/konflik` dan `/konflik/:konflikId` | Laporan peringatan dini konflik, **varian per peran** (7.10A)               | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian) |
-| 11  | `/rekomendasi/:konflikId`            | Rekomendasi koordinasi AI & tinjauan instansi, **varian per peran** (7.10A) | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian) |
-| 12  | `/403`                               | Akses ditolak                                                               | Semua                                                               | P3                            |
-| 13  | `*`                                  | 404                                                                         | Semua                                                               | P3                            |
-| 14  | `/rekomendasi` (tanpa ID)            | Redirect ke konflik aktif teratas, atau tampilkan pemilih konflik           | Peran operasional                                                   | P3                            |
-| 15  | `/superadmin`                        | Ringkasan Super Admin                                                       | Super Admin                                                         | P2                            |
-| 16  | `/superadmin/pengguna`               | Kelola pengguna dan peran                                                   | Super Admin                                                         | P2                            |
-| 17  | `/superadmin/peran`                  | Peran dan matriks hak akses                                                 | Super Admin                                                         | P2 (baca saja)                |
-| 18  | `/superadmin/aktivitas-login`        | Riwayat login (dan sesi aktif)                                              | Super Admin                                                         | P2 (riwayat), P3 (sesi aktif) |
+| #   | Rute                                 | Halaman                                                           | Akses                                                               | Prioritas                     |
+| --- | ------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------- |
+| 1   | `/`                                  | Landing Warga (pilih kelurahan, hasil langsung)                   | Publik. Pengguna internal yang sedang login → redirect `/dashboard` | P1 (versi lengkap P2)         |
+| 2   | `/publik` (`?kel=…`)                 | Portal Publik satu halaman                                        | Semua                                                               | P1                            |
+| 3   | `/publik/proyek/:id`                 | Detail Pekerjaan Jalan                                            | Semua                                                               | P2                            |
+| 4   | `/login`                             | Masuk + Mode Demo                                                 | Tamu                                                                | P1                            |
+| 5   | `/dashboard`                         | Ringkasan                                                         | Internal                                                            | P1                            |
+| 6   | `/proyek`                            | Daftar rencana proyek                                             | Internal                                                            | P2                            |
+| 7   | `/proyek/tambah`                     | Tambah proyek                                                     | Internal                                                            | P1                            |
+| 8   | `/proyek/:id`                        | Detail, validasi izin, update progres                             | Admin & pemilik; pihak konflik (tampilan terbatas)                  | P2                            |
+| 9   | `/proyek/:id/edit`                   | Edit proyek (form yang sama dengan #7)                            | Admin & pemilik                                                     | P2                            |
+| 10  | `/konflik` dan `/konflik/:konflikId` | Laporan peringatan dini konflik                                   | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian) |
+| 11  | `/rekomendasi/:konflikId`            | Rekomendasi koordinasi AI & tinjauan instansi                     | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian) |
+| 12  | `/403`                               | Akses ditolak                                                     | Semua                                                               | P3                            |
+| 13  | `*`                                  | 404                                                               | Semua                                                               | P3                            |
+| 14  | `/rekomendasi` (tanpa ID)            | Redirect ke konflik aktif teratas, atau tampilkan pemilih konflik | Peran operasional                                                   | P3                            |
+| 15  | `/superadmin`                        | Ringkasan Super Admin                                             | Super Admin                                                         | P2                            |
+| 16  | `/superadmin/pengguna`               | Kelola pengguna dan peran                                         | Super Admin                                                         | P2                            |
+| 17  | `/superadmin/peran`                  | Peran dan matriks hak akses                                       | Super Admin                                                         | P2 (baca saja)                |
+| 18  | `/superadmin/aktivitas-login`        | Riwayat login (dan sesi aktif)                                    | Super Admin                                                         | P2 (riwayat), P3 (sesi aktif) |
 
 **Guard rute:** belum login ke rute internal → `/login?next=<rute>`. Peran tidak berhak → `/403`. ID tidak ada → 404.
 
 **Aturan Super Admin (v2.1):** rute `/superadmin/*` hanya untuk `SUPER_ADMIN`. Sebaliknya, `SUPER_ADMIN` yang membuka rute operasional (`/dashboard`, `/proyek*`, `/konflik*`, `/rekomendasi*`) mendapat `/403`. Halaman awal setelah login: `SUPER_ADMIN` → `/superadmin`, peran lain → `/dashboard`.
 
-**Rute `/konflik` dan `/rekomendasi` memakai satu URL untuk semua peran;** komponen halamannya dipilih dari `role` pengguna di server (lihat 7.10A).
+**Rute `/konflik` dan `/rekomendasi` memakai satu halaman untuk semua peran;** server hanya mengirim data sesuai peran (7.10A).
 
 ---
 
 ## 7. Spesifikasi Halaman
 
 Format tiap halaman: **Tujuan • Akses • Isi • Perilaku • State • AC**.
+
+**Halaman petugas (7.5 sampai 7.16) ditulis ulang 19 Desember 2026.** Aturannya:
+
+- Satu halaman menjawab satu pertanyaan. Yang harus dikerjakan tampil paling atas, dengan satu tombol utama.
+- Gayanya sama dengan `/publik`: judul besar, garis tegas, sudut siku, satu kolom, dan menu di atas (tanpa sidebar).
+- Rincian yang jarang dibutuhkan dilipat. Penjelasan cara kerja sistem tidak ditulis di layar.
+- Semua peran memakai halaman yang sama. Yang berbeda hanya data dan tombolnya, sesuai RBAC.
 
 ---
 
@@ -460,51 +468,36 @@ Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna
 
 ---
 
-### 7.5 `/dashboard` — Ringkasan Infrastruktur
+### 7.5 `/dashboard` — Beranda Petugas
 
-**Tujuan:** gambaran lintas instansi dalam satu layar. **Akses:** semua peran internal; data menyesuaikan peran. Semua halaman internal memakai layout sidebar + header yang sama (lihat Bagian 8.1).
+**Tujuan:** menjawab "apa yang harus saya kerjakan sekarang?". **Akses:** semua peran operasional; data mengikuti peran.
 
-**Susunan bersama semua peran (diperbarui 19 Desember 2026):**
+**Isi, berurutan:**
 
-- **Peringatan dini paling atas**, di atas judul: maksimal 3 konflik aktif dengan pasangan instansi, ruas jalan, lama bentrok, status, dan tombol `Lihat rekomendasi`. Urutan: belum disepakati, tingkat (merah, ungu, kuning), lalu jadwal terdekat. Konflik aktif harus terlihat tanpa menggulir.
-- Kotak judul ringkas, lalu 4 kartu metrik.
-- `Sedang dikerjakan` (instansi): penggeser progres proyek berjalan yang tersimpan ke server.
+1. Nama instansi, jumlah `hal menunggu Anda`, dan tombol `Tambah proyek`.
+2. `Perlu dikerjakan`: satu baris per tugas dengan kata kerja yang jelas. Admin: `Periksa izin`, `Pertemukan`. Instansi: `Pilih cara kerja`, `Jawab usulan`, `Terapkan jadwal`. Dinas PU juga: `Beri tinjauan`. Setelah tugas dikerjakan, barisnya hilang.
+3. Peta 3D yang sama dengan `/publik`, ditambah penggeser tanggal (7.17) dan legenda warna.
+4. `Sedang dikerjakan`: kemajuan tiap proyek yang berjalan.
+5. `Aspal baru, jangan digali dulu` (hanya Dinas PU): jalan dalam masa tunggu 90 hari.
 
-**Isi boleh berbeda per peran.** Metrik dan panel khusus: Admin → antrean validasi izin dan matriks konflik; Dinas PU → jendela proteksi pengaspalan dan tinjauan teknis; PDAM/PLN → aktivitas pihak lain di sekitar; ISP → peluang menumpang galian. Daftar periksa kesiapan dihapus karena tidak tersimpan. Antrean verifikasi Admin tampil di panelnya sendiri, bukan di Peringatan dini. Daftar di bawah berlaku untuk Admin.
+Kartu metrik, matriks konflik, tabel proyek, dan panel khusus per peran dihapus karena tidak menyuruh pengguna melakukan apa pun. Server tetap mengirim `metrics` untuk uji otomatis (Bagian 13).
 
-**Isi:**
+**State:** bila tidak ada tugas, tampil satu kalimat yang menyatakannya.
 
-1. Judul `Dashboard infrastruktur`, tombol `+ Rencana proyek` → `/proyek/tambah`.
-2. **4 kartu metrik** (dihitung dari data, bukan hardcode, diperbarui lewat polling 5 detik):
-
-| Kartu              | Definisi                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `Total proyek`     | Jumlah proyek yang boleh dilihat peran (Admin: semua; instansi: milik sendiri).              |
-| `Sedang berjalan`  | Proyek dengan `statusPelaksanaan = Sedang berjalan` (cakupan sama).                          |
-| `Potensi konflik`  | Jumlah **konflik aktif** (status ≠ `Terselesaikan`; semua tingkat) yang boleh dilihat peran. |
-| `Perlu koordinasi` | Jumlah **proyek unik** yang terlibat dalam konflik aktif (cakupan sama).                     |
-
-3. **Peta proyek lintas instansi** (3D default, tombol 2D): semua koridor dari semua proyek; warna: **merah** = konflik lokasi & jadwal, **kuning** = jadwal berdekatan, **ungu** = potensi gali-tutup-gali, **biru** = tanpa konflik, **abu** = selesai. Koridor instansi lain tampil sebagai zona terpakai (tanpa detail sensitif). Legenda tampil.
-4. **Matriks konflik**: semua pasangan instansi dengan jenis, ruas, jarak, dan waktu. Klik → `/konflik/:id`.
-5. **Tabel `Rencana proyek terbaru`** (5 baris): nama, instansi, ruas, tanggal, status izin (badge). Klik baris pemilik → `/proyek/:id`.
-6. Label `Mode demo • Data simulasi` (sidebar).
-
-**State:** skeleton saat memuat; kosong ("Belum ada rencana proyek"); galat dengan tombol coba lagi.
-
-**AC:** [P1] Dengan seed, Admin melihat Total 8, Sedang berjalan 2, Potensi konflik 3, Perlu koordinasi 6 (lihat Bagian 13). [P1] Menambah proyek bentrok mengubah metrik tanpa memuat ulang halaman.
+**AC:** [P1] Dengan seed, Dinas PU melihat konflik Jl. Aroepala dan Jl. Penghibur di `Perlu dikerjakan`. [P1] Menambah proyek bentrok memunculkan tugas baru tanpa memuat ulang halaman.
 
 ---
 
-### 7.6 `/proyek` — Daftar Rencana Proyek
+### 7.6 `/proyek` — Daftar Proyek
 
-**Tujuan:** menemukan dan menyaring proyek. **Akses:** semua peran internal; **RBAC diterapkan di data**, bukan hanya UI.
+**Tujuan:** menemukan proyek. **Akses:** semua peran operasional; **RBAC diterapkan di data**, bukan hanya UI.
 
-**Isi:** kolom pencarian ruas jalan; filter `Instansi`, `Jenis pekerjaan`, `Status izin`, `Status pelaksanaan`, (P2) `Kelurahan`; tabel dengan kolom nama, instansi, jenis, ruas, kelurahan, tanggal, status izin, status pelaksanaan, progres.
+**Isi:** tab `Semua`, `Dikerjakan`, `Belum mulai`, `Selesai`; pencarian nama jalan; daftar baris berisi tanggal, jalan, jenis pekerjaan, dan status izin.
 
-- Admin: semua baris, semua kolom, tautan ke detail.
-- Instansi: baris miliknya lengkap + tautan; baris instansi lain **hanya** zona terpakai (instansi, jenis, ruas, tanggal) tanpa tautan detail dan tanpa nama proyek/PIC.
+- Admin: semua proyek, dengan tautan ke detail.
+- Instansi: proyek miliknya. `Jalan yang dipakai instansi lain` dilipat di bawah dan **hanya** berisi zona terpakai (instansi, jenis, ruas, tanggal), tanpa tautan, nama proyek, atau PIC.
 
-**AC:** [P2] Non-admin tidak pernah menerima data detail proyek lain (cek respons di tab Network dan tes otomatis). [P2] Filter dan pencarian bekerja kombinasi.
+**AC:** [P2] Non-admin tidak pernah menerima data detail proyek lain (cek respons di tab Network dan tes otomatis). [P2] Tab dan pencarian bekerja bersama.
 
 ---
 
@@ -518,8 +511,8 @@ Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna
 | ---------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------- |
 | `Nama proyek`                      | teks                                | wajib                                                                                         |
 | `Instansi`                         | pilihan                             | terkunci ke instansi pengguna; Admin bebas memilih                                            |
-| `Jenis pekerjaan`                  | pilihan                             | enum di Bagian 11.2; wajib                                                                    |
-| `Ruas jalan`                       | teks + saran                        | wajib; saran dari daftar ruas master (dari data jalan BIG)                                    |
+| `Jenis pekerjaan`                  | pilihan                             | hanya jenis milik instansi tersebut (11.2), ditegakkan server; wajib                          |
+| `Ruas jalan`                       | teks + saran                        | wajib; saran dari 14 ruas jalan; peta dan kelurahan menyesuaikan                              |
 | `Kelurahan terdampak`              | multi-pilih (Kecamatan → Kelurahan) | wajib ≥ 1; **disarankan otomatis** dari poligon kelurahan yang dilewati koridor, dapat diubah |
 | `Penanggung jawab`                 | nama + kontak                       | wajib; tidak dipublikasikan, tidak dikirim ke Gemini                                          |
 | `Tanggal mulai`, `Tanggal selesai` | tanggal                             | wajib; `selesai ≥ mulai`                                                                      |
@@ -545,44 +538,29 @@ Peta menampilkan koridor proyek lain yang belum selesai sebagai zona terpakai (h
 
 ---
 
-### 7.8 `/proyek/:id` — Detail Proyek, Validasi Izin, Update Progres
+### 7.8 `/proyek/:id` — Detail Proyek
 
-**Tujuan:** profil lengkap proyek, tempat Admin memvalidasi izin dan pemilik memperbarui progres. **Akses:** Admin dan pemilik. Pihak lawan dalam konflik mendapat **tampilan terbatas read-only** (dari _snapshot_ konflik, bukan membaca dokumen proyek). Lainnya → `/403`.
+**Tujuan:** melihat satu proyek, memeriksa izinnya (Admin), dan memperbarui kemajuannya (pemilik). **Akses:** Admin dan pemilik. Lainnya → `/403`.
 
-**Isi:** profil (nama, instansi, jenis, ruas, kelurahan, tanggal, PIC, dampak akses); pratinjau peta koridor (3D, tombol 2D); daftar konflik terkait (klik → `/konflik/:id`); indikator `Tampil di portal publik: Ya/Tidak` (+ tautan ke detail publik bila Ya).
+**Isi, berurutan:** nama jalan dan pekerjaan; empat fakta (`Jadwal`, `Kemajuan`, `Izin`, `Akses jalan`); peta 3D koridor; konflik terkait; form; lalu `Rincian proyek` dan `Halaman untuk warga` yang dilipat.
 
-**Kontrol Admin** (label: `Status izin (simulasi — sinkron dari sistem perizinan)`): `Dalam pengajuan` / `Berizin` / `Perlu revisi`. `Perlu revisi` mewajibkan catatan yang tampil ke pemilik. Memilih `Berizin` → buat `ringkasanWarga` (Gemini, sekali) dan proyek tampil ke warga. Pilihan ini diblokir sesuai aturan penerbitan izin (5.3). Mengubah menjadi bukan `Berizin` → proyek hilang dari halaman warga.
+**`Periksa izin` (Admin):** `Izinkan` / `Minta diperbaiki` / `Tunda`. `Minta diperbaiki` mewajibkan catatan yang tampil ke pemilik. `Izinkan` membuat `ringkasanWarga` (Gemini, sekali) dan proyek tampil ke warga; pilihan ini ditolak sesuai aturan 5.3. Selain `Izinkan`, proyek hilang dari halaman warga.
 
-**Kontrol pemilik/Admin:** `Status pelaksanaan` (`Direncanakan` → `Sedang berjalan` → `Selesai`; mundur tidak diperbolehkan, kecuali Admin) dan **progres** 0–100% (slider/angka). Memilih `Selesai` mengisi progres 100. Perubahan progres/status/tanggal langsung terlihat di halaman warga bila `Berizin`. Tombol `Edit` → `/proyek/:id/edit`.
+**`Perbarui kemajuan` (pemilik/Admin):** `Belum mulai` → `Dikerjakan` → `Selesai` (tidak bisa mundur, kecuali Admin) dan kemajuan 0–100%. `Selesai` mengisi kemajuan 100. Perubahan langsung terlihat di halaman warga bila proyek sudah berizin.
 
-**AC:** [P2] Admin mengubah izin → proyek muncul/hilang di portal publik. [P2] Pemilik memperbarui progres → angka di portal publik ikut berubah. [P2] Non-pemilik yang bukan pihak konflik mendapat 403.
-
-[P1] Proyek dengan konflik merah/ungu yang belum disepakati tidak bisa dijadikan `Berizin`, baik dari UI maupun permintaan langsung ke server (v2.2).
+**AC:** [P2] Admin mengubah izin → proyek muncul/hilang di portal publik. [P2] Pemilik memperbarui kemajuan → angka di portal publik ikut berubah. [P2] Non-pemilik mendapat 403. [P1] Proyek dengan konflik merah/ungu yang belum disepakati tidak bisa diizinkan, baik dari UI maupun permintaan langsung ke server (v2.2).
 
 ---
 
-### 7.10 `/konflik` dan `/konflik/:konflikId` — Peringatan Dini Konflik & Linimasa
+### 7.10 `/konflik` dan `/konflik/:konflikId` — Daftar Konflik
 
-**Tujuan:** melihat dan memahami semua konflik. **Akses:** semua peran operasional; non-admin hanya konflik yang melibatkan instansinya.
+**Tujuan:** melihat semua konflik dan membuka salah satunya. **Akses:** semua peran operasional; non-admin hanya konflik yang melibatkan instansinya.
 
-**Varian per peran (v2.1):** bagian di bawah ini adalah **kerangka dan komponen bersama**. Tiap peran mendapat halaman yang berbeda penyajiannya (judul, KPI, modul khas, sudut pandang AI); lihat **7.10A**. Versi dasar ini dibangun lebih dulu (P1).
+**Isi:** tab `Semua`, `Belum dibahas`, `Sedang dibahas`, `Disepakati`, `Selesai`; satu baris per konflik berisi tugas pengguna (atau lama irisan), nama jalan, kedua instansi, jarak, dan jenis konflik; lalu peta 3D seluruh konflik dengan zona 50 m. Klik baris → `/rekomendasi/:konflikId`. `/konflik/:konflikId` membuka halaman yang sama dengan peta terarah ke konflik itu.
 
-**Tata letak _split view_:** kiri daftar konflik, kanan detail konflik terpilih. Pada ponsel: daftar → detail (layar bertumpuk).
+Linimasa dan kontak pindah ke 7.11, supaya satu konflik dibahas di satu halaman.
 
-**Daftar:** judul `Peringatan dini konflik`; filter tingkat (`Tinggi/Sedang`), jenis, status; tiap item: badge tingkat, pasangan instansi, ruas, rentang irisan, status. Urut: tingkat lalu irisan terdekat.
-
-**Detail (kartu `Detail konflik`):**
-
-- Jenis dan tingkat (warna), Proyek A vs Proyek B (nama, instansi, jenis), ruas jalan, kelurahan, jarak koridor (m).
-- `Irisan jadwal` (rentang tanggal + jumlah hari) atau `Jarak waktu` (hari) untuk jadwal berdekatan dan gali-tutup-gali.
-- Kartu kontak koordinasi: nama dan kontak PIC pihak lawan (hanya pihak konflik dan Admin).
-- Status konflik (Bagian 5.4).
-- **`Peta potensi tumpang tindih`:** kedua koridor + **zona merah** (lingkaran radius 50 m di titik terdekat/irisan) untuk konflik merah; warna menyesuaikan jenis. 3D default, tombol 2D.
-- **`Linimasa pekerjaan`:** Gantt sederhana per instansi (komponen kustom CSS/SVG, bukan pustaka berat). Batang tiap proyek; **segmen irisan disorot merah**; garis vertikal `Hari ini`; rentang sumbu = min(mulai) − 3 hari sampai max(selesai) + 3 hari.
-- Tombol `Lihat rekomendasi koordinasi` → `/rekomendasi/:konflikId`.
-- **Simulasi jadwal** (7.17) di atas peta dan linimasa.
-
-**AC:** [P1] Konflik baru dari langkah 2 DoD langsung muncul di daftar, dengan zona merah di peta dan batang bertumpuk di Gantt. [P1] Non-admin tidak melihat konflik yang tidak melibatkan instansinya.
+**AC:** [P1] Konflik baru dari langkah 2 DoD langsung muncul di daftar, dengan zona merah di peta. [P1] Non-admin tidak melihat konflik yang tidak melibatkan instansinya.
 
 ---
 
@@ -590,14 +568,14 @@ Peta menampilkan koridor proyek lain yang belum selesai sebagai zona terpakai (h
 
 **Tujuan:** menyajikan usulan Gemini dan memfasilitasi keputusan antarinstansi. **Akses:** pihak konflik dan Admin.
 
-**Varian per peran (v2.1):** usulan inti Gemini (Opsi 1, Opsi 2, Pertimbangan) **identik** untuk semua peran. Yang berbeda per peran adalah blok **Sudut pandang {Peran}** dan modul pendampingnya; lihat **7.10A** dan **10.1A**.
+**Isi, berurutan:**
 
-**Isi:**
-
-- Judul `Rekomendasi koordinasi`; `Konflik terpilih` (mis. `Dinas PU × PDAM • Jl. Aroepala`) + ringkasan 1 baris + tautan kembali ke `/konflik/:id`.
-- Kotak **`Usulan asisten Gemini`** (keluaran nyata Gemini, Bagian 10.1), tiga bagian: `Opsi 1 — Koordinasi Dig Once` (penggabungan tahapan galian bila teknis memungkinkan), `Opsi 2 — Penyesuaian jadwal` (urutan kerja agar pemulihan jalan cukup sekali; tanggalnya berasal dari saran tanggal aman 9.8, dengan badge hasil validasi algoritma: `Jadwal usulan tidak menimbulkan konflik baru` atau `Jadwal usulan masih bentrok dengan …`), dan `Pertimbangan` (kesiapan izin, kebutuhan teknis, akses warga, ketersediaan tim). Badge `Disusun oleh Gemini • {waktu}`. Tombol `Buat ulang rekomendasi`.
-- Panel **`Tinjauan instansi`:** satu baris per instansi pihak konflik dengan status `Menunggu konfirmasi` / `Sepakat` / `Minta penyesuaian`, alasan (bila ada), dan waktu.
-- Catatan wajib di bagian bawah: **`Keputusan tetap pada manusia`** — "Rekomendasi tidak otomatis mengubah jadwal atau menerbitkan izin."
+1. Nama jalan, jenis konflik, dan status.
+2. Kalimat yang menyatakan langkah berikutnya, misalnya `PDAM mengusulkan Opsi 2. Setuju?`.
+3. `Opsi 1` (gali sekali) dan `Opsi 2` (geser jadwal, dengan tanggal dari 9.8) sebagai dua kartu. Isinya dari Gemini (10.1) dan **identik** untuk semua peran. Bila jadwal Opsi 2 masih bentrok, tampil peringatannya. Di bawahnya: tombol aksi, sumber dan waktu pembuatan, dan `Ini hanya saran, keputusan tetap di tangan Anda.`
+4. Linimasa kedua pekerjaan dengan bagian yang bertumpuk diarsir.
+5. Peta 3D kedua koridor dengan zona 50 m dan penggeser tanggal (7.17).
+6. Dilipat: `Jawaban instansi` (jawaban, kontak, riwayat), `Alasan di balik saran`, dan `Catatan untuk {instansi}` (10.1A). Dinas PU juga mendapat `Tinjauan teknis jalan`.
 
 **Aksi dan semantik (MUST — mengganti spesifikasi lama):**
 
@@ -612,78 +590,27 @@ Setiap aksi menulis ke database (bukan hanya state UI). Setiap instansi hanya me
 
 Opsi 1 (gali sekali) tidak wajib mengubah tanggal: konflik tetap `Disepakati`, dan jadwal yang beririsan memang disengaja. Proyeknya boleh diberi `Berizin`, dan peta menampilkan `Disepakati`, bukan `Bentrok`.
 
-**State:** pertama kali dibuka dan belum ada rekomendasi → otomatis memanggil Gemini dengan skeleton "Gemini sedang menyusun rekomendasi…" (timeout 20 detik); bila gagal → pesan jelas dan, bila ada, tampilkan hasil tersimpan sebelumnya berlabel waktu pembuatannya.
+**State:** pertama kali dibuka dan belum ada rekomendasi → otomatis memanggil Gemini dengan tulisan "Saran sedang disusun, tunggu sebentar…" (timeout 20 detik); bila gagal → pesan jelas dan, bila ada, tampilkan hasil tersimpan sebelumnya berlabel waktu pembuatannya.
 
 **AC:** [P1] Halaman menampilkan keluaran nyata Gemini (bukan teks statis). [P1] Klik `Ajukan koordinasi` mengubah status `Tinjauan instansi` dan status konflik di database (langkah 4 DoD). [P2] Berganti ke instansi lawan (role switcher) memunculkan tombol `Setujui usulan` / `Minta penyesuaian`; dua-duanya tercatat. [P2] Badge validasi algoritma muncul untuk Opsi 2.
 
 ---
 
-### 7.10A — Varian Halaman Laporan per Peran (v2.1)
+### 7.10A — Perbedaan per Peran (diperbarui 19 Desember 2026)
 
-**Keputusan produk:** bagian **pelaporan** (peringatan dini konflik, linimasa, rekomendasi AI, tinjauan instansi) memiliki **halaman yang berbeda untuk setiap peran**: Admin Pemkot, Dinas PU, PDAM, PLN, dan ISP. Halaman lain (dashboard, daftar/form/detail proyek, portal publik) tetap **bersama**; hanya datanya yang difilter menurut peran.
+Lima varian halaman laporan dari v2.1 (judul, 4 KPI, modul khas, dan daftar periksa per peran) **dihapus**. Tim menilai layarnya penuh istilah dan sulit dipahami. Semua peran kini memakai halaman yang sama dengan data sesuai RBAC. Perbedaan yang tersisa:
 
-**Cara mewujudkannya (MUST):**
+| Peran        | Yang khusus                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| Admin Pemkot | Tugas `Periksa izin` dan `Pertemukan`; bisa mengajukan opsi sebagai fasilitator.                  |
+| Dinas PU     | Jalan yang aspalnya masih dilindungi 90 hari; `Tinjauan teknis jalan` yang hanya bisa ditulis PU. |
+| PDAM         | Jenis pekerjaan air minum (11.2).                                                                 |
+| PLN          | Jenis pekerjaan jaringan listrik (11.2).                                                          |
+| ISP          | Jenis pekerjaan jaringan telekomunikasi (11.2).                                                   |
 
-- **URL tetap** `/konflik`, `/konflik/:konflikId`, `/rekomendasi/:konflikId`. Komponen halaman dipilih dari `role` pengguna di server (`ReportPageByRole`). Alasannya: tautan notifikasi dan tautan dari dashboard berlaku untuk semua peran, dan tidak ada alamat khusus peran yang bisa ditebak.
-- **Kerangka bersama, isi berbeda.** Setiap varian merangkai blok yang sama (`KpiStrip`, `ConflictMap`, `ConflictList`, `GanttTimeline`, `ReviewPanel`, `RecommendationCore`) dengan konfigurasi berbeda: judul dan teks, 4 KPI, satu **modul khas**, fokus peta, aksi khas, dan blok **Sudut pandang** AI. Jangan menulis lima halaman dari nol.
-- **Data tetap dibatasi RBAC (Bagian 3).** Varian hanya mengubah penyajian, tidak membuka data baru.
-- **Fakta identik.** Jenis, tingkat, tanggal, jarak konflik, serta Opsi 1/Opsi 2/Pertimbangan dari Gemini **sama persis** di semua varian.
-- **Semua KPI dan modul di bawah dihitung deterministik dari data** (bukan oleh Gemini).
+**Tinjauan teknis Dinas PU:** `Setuju` / `Setuju dengan syarat` / `Keberatan` + catatan, disimpan di kolom `tinjauan_teknis`. Terpisah dari jawaban `Setuju` / `Minta perubahan`, dan ditolak server bila dikirim peran lain.
 
-#### 1) Admin Pemkot — "Laporan Koordinasi Kota"
-
-- **KPI:** `Konflik aktif` (status ≠ Terselesaikan) • `Menunggu tanggapan` (status `Dalam koordinasi` dengan ≥ 1 instansi `Menunggu konfirmasi`) • `Belum diajukan` (status `Baru`) • `Terselesaikan 7 hari terakhir`.
-- **Modul khas:** (a) **Matriks konflik antarinstansi**: jumlah konflik aktif per pasangan instansi (PU, PDAM, PLN, ISP); klik sel untuk menyaring daftar. (b) **Antrean tindakan Admin**: proyek `Dalam pengajuan` yang menunggu validasi izin (→ `/proyek/:id`); konflik macet (`Dalam koordinasi` tanpa perubahan ≥ `STALE_DAYS` = 3 hari); konflik Tinggi berstatus `Baru`.
-- **Peta:** seluruh kota; filter kelurahan dan instansi.
-- **Aksi khas:** `Ajukan koordinasi` sebagai fasilitator; buka proyek untuk validasi izin; `Lihat di portal publik` untuk proyek yang sudah berizin.
-- **Sudut pandang AI:** _Pemkot sebagai fasilitator_: prioritas bagi kota, dampak ke warga dan lalu lintas, pertanyaan untuk tiap instansi. (P3) **Ringkasan eksekutif** kondisi koordinasi kota (± 5 kalimat) dari data agregat tanpa PIC.
-
-#### 2) Dinas PU — "Laporan Teknis Jalan & Drainase"
-
-- **KPI:** `Konflik melibatkan PU` • `Potensi gali-tutup-gali di ruas PU` (konflik ungu aktif yang melibatkan PU) • `Pengaspalan PU berjalan/direncanakan` (jenis `PENGASPALAN`, status `Direncanakan` atau `Sedang berjalan`) • `Menunggu tinjauan teknis PU` (konflik aktif yang melibatkan PU dan `tinjauanTeknis` masih kosong).
-- **Modul khas: Jendela pengaspalan.** Untuk tiap proyek `PENGASPALAN` milik PU yang belum `Selesai` atau selesai ≤ 90 hari lalu, tampilkan galian ≤ 50 m beserta relasinya: `Sebelum pengaspalan (aman)` bila `endGalian < startPengaspalan`; `Bersamaan (konflik)` bila jadwal beririsan; `Setelah ≤ 90 hari (gali-tutup-gali)`; selain itu disembunyikan. Saran tindakan deterministik: bila ada relasi `Bersamaan` atau `Setelah ≤ 90 hari` → "Pertimbangkan menunda pengaspalan atau mengoordinasikan galian."
-- **Peta:** pengaspalan dan drainase ditonjolkan; ruas yang masih dalam masa tunggu 90 hari diberi pita.
-- **Aksi khas: Tinjauan teknis.** Pilihan `Mendukung` / `Mendukung dengan syarat` / `Keberatan` + catatan, disimpan di kolom `tinjauan_teknis` pada konflik. **Hanya Dinas PU yang bisa menulisnya** (ditegakkan policy Laravel). Terpisah dari status `Sepakat` / `Minta penyesuaian`.
-- **Sudut pandang AI:** _pemilik ruas jalan_: urutan pemulihan jalan, jendela pengaspalan, kualitas permukaan.
-
-#### 3) PDAM — "Laporan Jaringan Air"
-
-- **KPI:** `Konflik melibatkan PDAM` • `Menunggu tanggapan PDAM` (status `Dalam koordinasi` dan baris PDAM `Menunggu konfirmasi`) • `Proyek PDAM sedang berjalan` • `Proyek PDAM menunggu izin` (status izin `Dalam pengajuan`).
-- **Modul khas: Aktivitas pihak lain di sekitar proyek PDAM.** Zona terpakai ≤ 50 m dari tiap koridor PDAM (instansi, jenis, rentang tanggal, jarak), diurut dari yang terdekat. Hanya data zona terpakai, tanpa nama proyek dan PIC.
-- **Peta:** koridor PDAM + zona pihak lain di sekitarnya.
-- **Sudut pandang AI:** _jaringan pipa dan kontinuitas layanan_: urutan pemasangan pipa terhadap drainase dan pengaspalan, dampak ke layanan.
-- **Daftar periksa kesiapan (P3, templat):** pemberitahuan ke pelanggan terdampak, rencana pengalihan pasokan sementara, rencana pemulihan permukaan jalan.
-
-#### 4) PLN — "Laporan Jaringan Listrik"
-
-- **KPI:** `Konflik melibatkan PLN` • `Menunggu tanggapan PLN` • `Proyek PLN sedang berjalan` • `Galian pihak lain berdekatan` (galian instansi lain ≤ 50 m dari proyek PLN berstatus `Sedang berjalan` dengan jadwal beririsan).
-- **Modul khas: Pantauan keselamatan galian berdekatan.** Daftar galian pihak lain yang memenuhi KPI ke-4, dengan lencana `Perlu koordinasi keselamatan`.
-- **Sudut pandang AI:** _jaringan kabel dan keselamatan kerja_.
-- **Daftar periksa (P3, templat):** koordinasi keselamatan kerja, pemberitahuan gangguan terencana bila ada, rencana pemulihan permukaan jalan.
-
-#### 5) ISP — "Laporan Jaringan Fiber Optik"
-
-- **KPI:** `Konflik melibatkan ISP` • `Menunggu tanggapan ISP` • `Peluang menumpang galian` (galian non-ISP: `PIPA_AIR`, `KABEL_LISTRIK`, `DRAINASE`, yang `tanggalMulai` jatuh 0–30 hari ke depan dan berjarak ≤ 50 m dari koridor proyek ISP yang belum `Selesai`) • `Potensi gali-tutup-gali pada proyek ISP`.
-- **Modul khas: Peluang menumpang galian.** Daftar galian pada KPI ke-3 (instansi, tanggal, jarak) + tombol `Sesuaikan jadwal proyek saya` → `/proyek/:id/edit`.
-- **Sudut pandang AI:** _fiber optik dan peluang berbagi galian_, termasuk penggunaan saluran bersama bila secara teknis memungkinkan (sebagai pertimbangan, bukan keputusan).
-- **Daftar periksa (P3, templat):** kesiapan izin, koordinasi jadwal dengan pelaksana galian, rencana pemulihan permukaan jalan.
-
-#### Halaman `/rekomendasi/:konflikId` per peran
-
-1. Konflik terpilih + **Usulan asisten Gemini inti** (identik untuk semua peran).
-2. Blok **Sudut pandang {Peran}** (10.1A).
-3. Modul peran: Admin → ringkasan status semua pihak + `Ajukan koordinasi (fasilitator)`; Dinas PU → panel **Tinjauan teknis**; PDAM/PLN/ISP → daftar periksa kesiapan (P3) + `Setujui usulan` / `Minta penyesuaian` pada barisnya.
-4. `Tinjauan instansi` (hanya baris sendiri yang bisa diubah) + label **`Keputusan tetap pada manusia`**.
-
-**Prioritas:** P1 = satu versi dasar (7.10 dan 7.11) yang cukup untuk DoD langkah 1–5. P2 = lima varian dengan KPI dan modul khas di atas. P2/P3 = blok sudut pandang Gemini. P3 = daftar periksa.
-
-**AC (7.10A):**
-
-- [P2] Dengan seed, Dinas PU, PDAM, dan ISP yang bergantian membuka `/konflik` melihat **tiga halaman yang berbeda** (judul, KPI, modul khas) dengan nilai KPI sesuai Bagian 13.
-- [P2] Opsi 1/Opsi 2/Pertimbangan untuk konflik yang sama identik di semua peran.
-- [P2] Dinas PU bisa menyimpan Tinjauan teknis; peran lain tidak melihat kontrolnya dan server menolak tulisan dari peran lain.
-- [P2] Tidak ada data di luar RBAC yang terlihat pada varian mana pun.
-- [P3] Blok sudut pandang AI dan daftar periksa berfungsi.
+**AC:** [P2] Opsi 1/Opsi 2 untuk konflik yang sama identik di semua peran. [P2] Dinas PU bisa menyimpan tinjauan teknis; peran lain tidak melihat kontrolnya dan server menolak tulisannya. [P2] Tidak ada data di luar RBAC yang terlihat.
 
 ---
 
@@ -755,7 +682,7 @@ Tidak menampilkan data proyek, konflik, PIC, atau rekomendasi (pemisahan tugas).
 
 ### 7.17 Simulasi Jadwal di Peta 3D (v2.2)
 
-**Tujuan:** menjawab "kapan mulai, kapan selesai, dan apa yang terjadi kalau jadwalnya digeser?" secara visual. Ini komponen di `/dashboard` dan `/konflik`, bukan halaman baru. **Akses:** semua peran operasional.
+**Tujuan:** menjawab "kapan mulai, kapan selesai, dan apa yang terjadi kalau jadwalnya digeser?" secara visual. Ini komponen di peta `/dashboard`, `/proyek/:id`, dan `/rekomendasi/:id`, bukan halaman baru. **Akses:** semua peran operasional.
 
 **1. Putar waktu (P1).** Penggeser tanggal dengan tombol putar/jeda. Warna koridor mengikuti tanggal yang dipilih:
 
@@ -781,7 +708,9 @@ Keterangan di samping peta: jumlah pekerjaan berjalan, jumlah bentrok, dan `Sele
 
 ### 8.1 Layout internal
 
-Sidebar: `Ringkasan`, `Rencana proyek`, `Deteksi konflik`, `Rekomendasi AI`, `Portal publik` (membuka `/publik` di tab baru; bagi Admin berfungsi sebagai pratinjau). Header: breadcrumb, **lonceng notifikasi**, **role switcher** (mode demo), nama/peran pengguna. Di dasar sidebar: `Mode demo • Data simulasi`. Responsif untuk tablet; ponsel boleh _drawer_. Judul halaman `/konflik` dan `/rekomendasi` mengikuti varian peran (7.10A). **Sidebar Super Admin (v2.1):** `Ringkasan`, `Pengguna`, `Peran & akses`, `Aktivitas login`; tanpa menu operasional.
+Menu di atas, sama seperti `/publik` dan tanpa sidebar. Petugas: `Beranda`, `Proyek`, `Konflik`. Super Admin: `Ringkasan`, `Pengguna`, `Peran`, `Login`. Di kanan: lonceng pemberitahuan dan tombol akun (pengaturan akun, lihat halaman warga, keluar). Kaki halaman: nama tim, `Mode demo • Data simulasi`, dan atribusi peta. Di ponsel, menu turun ke baris kedua.
+
+**Pengaturan akun** berisi `Profil` dan `Kata sandi`, seluruhnya berbahasa Indonesia. Halaman Appearance dan mode gelap dari starter kit dihapus.
 
 ### 8.2 Role switcher (mode demo) — P2
 
@@ -810,17 +739,16 @@ Warna tidak boleh menjadi satu-satunya pembeda; selalu sertakan teks atau ikon.
 
 ### 8.6 Label wajib
 
-| Teks                                                     | Lokasi                                    |
-| -------------------------------------------------------- | ----------------------------------------- |
-| `Mode demo • Data simulasi`                              | Sidebar internal, `/login`                |
-| `Data simulasi bukan informasi aktual`                   | Landing, seluruh `/publik`, detail publik |
-| `Keputusan tetap pada manusia`                           | `/rekomendasi/:id`                        |
-| `Disusun oleh Gemini • {waktu}`                          | Kotak usulan Gemini                       |
-| `Status izin (simulasi — sinkron dari sistem perizinan)` | Kontrol izin di `/proyek/:id`             |
+| Teks                                               | Lokasi                                    |
+| -------------------------------------------------- | ----------------------------------------- |
+| `Mode demo • Data simulasi`                        | Kaki halaman petugas, `/login`            |
+| `Data simulasi bukan informasi aktual`             | Landing, seluruh `/publik`, detail publik |
+| `Ini hanya saran, keputusan tetap di tangan Anda.` | `/rekomendasi/:id`                        |
+| `Disusun oleh Gemini • {waktu}`                    | Kotak usulan Gemini                       |
 
 ### 8.6.1 Status UI standar
 
-Setiap halaman yang membaca data punya: _loading_ (skeleton), _kosong_, _galat + coba lagi_. Aksi tulis menampilkan _toast_ sukses/gagal dan menonaktifkan tombol saat berjalan.
+Setiap halaman yang membaca data punya: _loading_ (garis tipis di atas halaman), _kosong_, _galat + coba lagi_. Aksi tulis menampilkan _toast_ sukses/gagal dan menonaktifkan tombol saat berjalan.
 
 ### 8.7 Identitas visual (v2.2)
 
@@ -829,7 +757,7 @@ Setiap halaman yang membaca data punya: _loading_ (skeleton), _kosong_, _galat +
 - **Font:** Satoshi untuk seluruh website, termasuk `/publik`, disimpan di server sendiri. Lisensi ITF FFL melarang file-nya disebarkan lewat repository, jadi file diunduh otomatis dari Fontshare saat `npm run dev`/`npm run build` (`scripts/ambil-font.mjs`).
 - **Ukuran huruf setelah login:** banyak penggunanya berusia di atas 40 tahun. Isi utama 15–16 px, keterangan 14 px, judul bagian 20 px, dan tidak ada teks di bawah 13 px. Teks abu-abu di latar putih minimal berkontras 4,5:1.
 - **Logo:** logo teks SIPAKAINGE dengan Satoshi dan aksen gradasi hijau.
-- **Komponen:** shadcn/Radix dari starter kit, ditata dengan Tailwind. Gaya ramah seperti daisyUI: sudut membulat, warna jelas, bentuk sederhana. AffectUI dan paket daisyUI tidak dipasang.
+- **Komponen:** halaman petugas dan warga memakai CSS sendiri (`resources/css/publik.css`, `petugas.css`): garis tegas, sudut siku, satu tombol utama per layar. Komponen shadcn hanya tersisa di halaman sandi.
 - Hijau juga berarti `Berizin` dan `Baru selesai`; badge status selalu memakai ikon dan teks agar tidak tertukar dengan warna merek.
 
 ---
@@ -1012,21 +940,30 @@ Nama kolom memakai `snake_case`. Nama `camelCase` di bagian lain PRD merujuk ke 
 
 ### 11.2 Enum
 
-| Enum                                   | Nilai (kode → label)                                                                                                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `instansi`                             | `PEMKOT` Admin Pemkot/Kominfo • `DINAS_PU` Dinas PU • `PDAM` • `PLN` • `ISP`                                                                                                                                       |
-| `role` (v2.1)                          | `SUPER_ADMIN` • `ADMIN_PEMKOT` • `DINAS_PU` • `PDAM` • `PLN` • `ISP`                                                                                                                                               |
-| `tinjauanTeknis.sikap` (v2.1)          | `MENDUKUNG` • `MENDUKUNG_DENGAN_SYARAT` • `KEBERATAN`                                                                                                                                                              |
-| `login.status` / `login.metode` (v2.1) | `BERHASIL` • `GAGAL` / `EMAIL` • `MODE_DEMO`                                                                                                                                                                       |
-| `jenisPekerjaan`                       | `PIPA_AIR` Pemasangan pipa air • `KABEL_LISTRIK` Kabel listrik • `FIBER_OPTIK` Fiber optik • `DRAINASE` Drainase • `PENGASPALAN` Pengaspalan/perbaikan jalan • `PAVING_TROTOAR` Paving/trotoar • `LAINNYA` Lainnya |
-| `statusIzin`                           | `DALAM_PENGAJUAN` • `BERIZIN` • `PERLU_REVISI`                                                                                                                                                                     |
-| `statusPelaksanaan`                    | `DIRENCANAKAN` • `SEDANG_BERJALAN` • `SELESAI`                                                                                                                                                                     |
-| `dampakAkses`                          | `TIDAK_ADA` • `PENYEMPITAN_LAJUR` • `PENUTUPAN_SEBAGIAN` • `PENUTUPAN_TOTAL`                                                                                                                                       |
-| `konflik.tipe`                         | `LOKASI_JADWAL` • `JADWAL_BERDEKATAN` • `GALI_TUTUP_GALI`                                                                                                                                                          |
-| `konflik.status`                       | `BARU` • `DALAM_KOORDINASI` • `DISEPAKATI` • `TERSELESAIKAN`                                                                                                                                                       |
-| `review.status`                        | `MENUNGGU` • `SEPAKAT` • `MINTA_PENYESUAIAN`                                                                                                                                                                       |
+| Enum                                   | Nilai (kode → label)                                                         |
+| -------------------------------------- | ---------------------------------------------------------------------------- |
+| `instansi`                             | `PEMKOT` Admin Pemkot/Kominfo • `DINAS_PU` Dinas PU • `PDAM` • `PLN` • `ISP` |
+| `role` (v2.1)                          | `SUPER_ADMIN` • `ADMIN_PEMKOT` • `DINAS_PU` • `PDAM` • `PLN` • `ISP`         |
+| `tinjauanTeknis.sikap` (v2.1)          | `MENDUKUNG` • `MENDUKUNG_DENGAN_SYARAT` • `KEBERATAN`                        |
+| `login.status` / `login.metode` (v2.1) | `BERHASIL` • `GAGAL` / `EMAIL` • `MODE_DEMO`                                 |
+| `jenisPekerjaan`                       | Bergantung pada instansi, lihat tabel di bawah                               |
+| `statusIzin`                           | `DALAM_PENGAJUAN` • `BERIZIN` • `PERLU_REVISI`                               |
+| `statusPelaksanaan`                    | `DIRENCANAKAN` • `SEDANG_BERJALAN` • `SELESAI`                               |
+| `dampakAkses`                          | `TIDAK_ADA` • `PENYEMPITAN_LAJUR` • `PENUTUPAN_SEBAGIAN` • `PENUTUPAN_TOTAL` |
+| `konflik.tipe`                         | `LOKASI_JADWAL` • `JADWAL_BERDEKATAN` • `GALI_TUTUP_GALI`                    |
+| `konflik.status`                       | `BARU` • `DALAM_KOORDINASI` • `DISEPAKATI` • `TERSELESAIKAN`                 |
+| `review.status`                        | `MENUNGGU` • `SEPAKAT` • `MINTA_PENYESUAIAN`                                 |
 
-Saran jenis default per instansi (hanya sebagai nilai awal form): PDAM → `PIPA_AIR`, PLN → `KABEL_LISTRIK`, ISP → `FIBER_OPTIK`, Dinas PU → `DRAINASE`.
+**Jenis pekerjaan per instansi** (`app/Support/JenisPekerjaan.php`; yang pertama menjadi nilai awal form, dan `LAINNYA` tersedia untuk semua):
+
+| Instansi | Jenis                                                   | Sumber istilah                                                                                                                                              |
+| -------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dinas PU | `DRAINASE`, `PENGASPALAN`, `PAVING_TROTOAR`, `JEMBATAN` | Situs resmi [dpu.makassarkota.go.id](https://dpu.makassarkota.go.id/kontrak-paket-pekerjaan/): paket pekerjaan dan halaman tiap seksi                       |
+| PDAM     | `PIPA_AIR`, `SAMBUNGAN_AIR`, `KEBOCORAN_PIPA`           | [PP 122/2015](https://peraturan.go.id/files/pp122-2015bt.pdf) dan berita; situs resmi PDAM Makassar masih berisi templat kosong saat dicek 19 Desember 2026 |
+| PLN      | `KABEL_LISTRIK`, `TIANG_LISTRIK`, `GARDU_LISTRIK`       | Cuplikan siaran pers dan laporan PLN; situs resminya tidak bisa dibuka saat dicek. **Perlu dicek ulang oleh tim**                                           |
+| ISP      | `FIBER_OPTIK`, `SALURAN_KABEL`, `TIANG_TELEKOMUNIKASI`  | [Permenkominfo 5/2021](https://peraturan.bpk.go.id/Details/203070/permenkominfo-no-5-tahun-2021)                                                            |
+
+`PENGASPALAN` dan `PAVING_TROTOAR` tidak dihitung sebagai galian oleh detektor. Nilai ini dan proyek seed tetap simulasi, bukan rencana kerja resmi instansi.
 
 ### 11.3 Keamanan dan hak akses (MUST, v2.2)
 
@@ -1055,12 +992,12 @@ RBAC ditegakkan di server dengan **policy dan query scope Laravel**, bukan hanya
 | -------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Bangunan 3D          | Overture Maps, rilis 2026-12-16 (ODbL)          | Ubin di `public/peta/bangunan`, dibuat `scripts/buat-bangunan.py`. Sebagian besar tinggi adalah **perkiraan** dari jenis dan luas bangunan. |
 | Batas kelurahan      | BIG, `BATASWILAYAH/BATAS_DESAKEL_AR`            | Diambil sekali, disimpan di database                                                                                                        |
-| Nama dan garis jalan | OpenStreetMap                                   | Diambil sekali untuk koridor seed dan peta ilustrasi. Layanan jalan BIG kini memerlukan token.                                              |
+| Nama dan garis jalan | OpenStreetMap                                   | Diambil sekali untuk koridor seed dan titik pusat ruas jalan. Layanan jalan BIG kini memerlukan token.                                      |
 | Peta dasar           | OpenFreeMap (gaya Positron, data OpenStreetMap) | Dimuat langsung, tanpa kunci                                                                                                                |
 
-- **3D adalah default** di `/dashboard` dan `/proyek/:id`. `/publik` dan `/publik/proyek/:id` memakai peta yang sama. `/publik` dibuka dari atas dengan semua pekerjaan terlihat; bangunan 3D tampil setelah satu pekerjaan dipilih. `/konflik` belum memuat peta. Tombol `2D` memakai peta yang sama: kamera tegak lurus dan bangunan disembunyikan.
+- **3D adalah default** di `/dashboard` dan `/proyek/:id`. `/publik` dan `/publik/proyek/:id` memakai peta yang sama. `/publik` dibuka dari atas dengan semua pekerjaan terlihat; bangunan 3D tampil setelah satu pekerjaan dipilih. `/konflik`, `/rekomendasi/:id`, dan form proyek juga memakai peta asli; tidak ada lagi peta tiruan. Tombol `2D` memakai peta yang sama: kamera tegak lurus dan bangunan disembunyikan.
 - **Hanya Makassar:** pergerakan kamera dan zoom dibatasi ke area kota agar data yang dimuat tetap sedikit.
-- **Pindah otomatis ke 2D** bila ubin bangunan gagal dimuat. Bila peta dasar gagal atau WebGL bermasalah, tampilkan peta ilustrasi. Keduanya disertai pesan singkat, bukan galat.
+- **Pindah otomatis ke 2D** bila ubin bangunan gagal dimuat. Bila peta dasar gagal atau WebGL bermasalah, tampilkan pesan singkat, bukan galat.
 - **Landing `/` tidak memuat peta.** Pustaka peta hanya dimuat di halaman yang memerlukannya.
 - **Zona konflik:** lingkaran radius 50 m di titik terdekat kedua koridor, isi transparan sesuai warna jenis konfliknya.
 - **Koordinat seed** mengikuti garis jalan OpenStreetMap, dan kelurahannya dicek dengan batas BIG, lalu diperiksa secara visual.
@@ -1097,18 +1034,6 @@ Semua tanggal relatif terhadap "hari ini" (dihitung saat seed/reset dijalankan).
 
 **Akun demo:** satu akun per peran (**Super Admin**, Admin Pemkot, Dinas PU, PDAM, PLN, ISP) dengan `role` dan `instansi`. Tambahkan beberapa akun simulasi lain agar `/superadmin/pengguna` terlihat nyata (mis. 2 akun PDAM, 2 akun ISP, 1 akun `Nonaktif`; total ± 9 pengguna) dan ± 15 entri `login_events` simulasi untuk 7 hari terakhir dengan variasi peran dan perangkat (ditandai simulasi).
 
-**KPI halaman laporan per peran dari seed (AC 7.10A)**, dengan semua konflik berstatus `Baru`:
-
-| Peran        | KPI 1                       | KPI 2                            | KPI 3                                      | KPI 4                              |
-| ------------ | --------------------------- | -------------------------------- | ------------------------------------------ | ---------------------------------- |
-| Admin Pemkot | Konflik aktif **3**         | Menunggu tanggapan **0**         | Belum diajukan **3**                       | Terselesaikan 7 hari **0**         |
-| Dinas PU     | Konflik melibatkan PU **2** | Gali-tutup-gali di ruas PU **1** | Pengaspalan PU berjalan/direncanakan **0** | Menunggu tinjauan teknis **2**     |
-| PDAM         | Konflik **1**               | Menunggu tanggapan **0**         | Proyek berjalan **1**                      | Menunggu izin **0**                |
-| PLN          | Konflik **1**               | Menunggu tanggapan **0**         | Proyek berjalan **1**                      | Galian pihak lain berdekatan **0** |
-| ISP          | Konflik **2**               | Menunggu tanggapan **0**         | Peluang menumpang galian **1** (S3)        | Potensi gali-tutup-gali **1**      |
-
-Setelah satu pihak menekan `Ajukan koordinasi` pada konflik S1×S2, `Menunggu tanggapan` bagi Admin menjadi 1 dan `Belum diajukan` menjadi 2.
-
 ---
 
 ## 14. Persyaratan Non-Fungsional
@@ -1144,8 +1069,8 @@ app/Http/Resources/              # PublicProject, OccupiedZone, Project, Conflic
 config/sipakainge.php            # konstanta aturan (9.1)
 database/seeders/                # kelurahan, akun demo, delapan proyek
 resources/js/pages/              # halaman Inertia
-resources/js/components/map/     # peta 3D/2D, simulasi jadwal
-resources/js/components/reports/ # blok laporan per peran
+resources/js/components/peta/    # peta 3D/2D dan pemilih jalur
+resources/js/components/petugas/ # baris, form, dialog, peta petugas
 tests/                           # Pest
 docs/adr/                        # alasan keputusan teknis
 GLOSSARY.md                      # istilah baku
@@ -1164,7 +1089,7 @@ GLOSSARY.md                      # istilah baku
 4. **Terakhir (P3):** tab Info, 403/404, rapikan landing, "Perlu update", polesan visual.
 5. **Deploy ke Hostinger**, setelah aplikasi berjalan di laptop. Sisakan waktu untuk menguji peta dan Gemini dari server sebelum code freeze 20 Desember.
 
-**Tambahan v2.1:** setelah inti demo (P1) selesai, kerjakan **P2**: lima varian halaman laporan (7.10A, berbasis konfigurasi dari blok bersama) dan halaman Super Admin (pengguna, peran baca saja, riwayat login). **P3**: blok sudut pandang Gemini per peran, daftar periksa, sesi aktif/paksa keluar, pencatatan login gagal, perkiraan lokasi dari IP.
+**Tambahan v2.1:** setelah inti demo (P1) selesai, kerjakan **P2**: halaman Super Admin (pengguna, peran baca saja, riwayat login). **P3**: blok sudut pandang Gemini per peran, daftar periksa, sesi aktif/paksa keluar, pencatatan login gagal, perkiraan lokasi dari IP.
 
 **Pembagian peran tim (acuan proposal 3H):** Hacker — detektor, Laravel, Gemini, peta 3D; Hipster — UI/UX, landing, peta; Hustler — seed data, naskah demo, validasi alur dan label.
 
@@ -1198,7 +1123,7 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 6. Ganti peran ke PDAM lalu Dinas PU: notifikasi terlihat, masing-masing `Setujui usulan` → kedua konflik `Disepakati`. `Minta penyesuaian` juga berfungsi dan tercatat.
 7. Admin mengubah proyek ISP ke **`Berizin`**; buka `/publik` (ponsel): proyek muncul di peta, daftar, dan pencarian. Buka **`/`**: panel cek kelurahan tampil; memilih kelurahannya menampilkan proyek ISP di **"Segera dimulai"** dan S1 di **"Sedang dikerjakan"**; kelurahan tanpa proyek menampilkan empty state.
 8. ISP mengubah jadwal ke tanggal "bebas semua konflik" (`+35 → +45`) → kedua konflik menjadi `Terselesaikan` dan metrik Admin menjadi 9 / 2 / 3 / 6 tanpa muat ulang. Izin tetap `Berizin`, tetapi proyek tidak lagi tampil ke warga karena mulainya lebih dari 30 hari lagi.
-9. **Laporan per peran (P2):** Dinas PU, PDAM, dan ISP membuka `/konflik`: tiga halaman berbeda (judul, KPI, modul khas). Opsi 1/2 Gemini identik untuk konflik yang sama; Dinas PU dapat menyimpan Tinjauan teknis.
+9. **Peran (P2):** Dinas PU, PDAM, dan ISP membuka `/konflik`: masing-masing hanya melihat konfliknya sendiri. Opsi 1/2 Gemini identik untuk konflik yang sama; Dinas PU dapat menyimpan Tinjauan teknis.
 10. **Super Admin (P2):** `/superadmin/aktivitas-login` menampilkan login barusan; mengubah peran satu pengguna berlaku setelah login ulang dan tercatat di `role_audits`; Super Admin yang membuka `/dashboard` atau `/proyek` mendapat 403.
 
 **Uji otomatis:** `npm run uji:demo` menjalankan langkah 1–10 dua kali dengan server dan database sementara, memakai Gemini asli, lalu mengulang rekomendasi dengan Gemini dimatikan. Tampilan peta dan ponsel tetap diperiksa manual.
@@ -1240,7 +1165,7 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 1. **Model Gemini:** `gemini/gemini-3.8-flash` untuk rekomendasi, `gemini/gemini-3.5-flash-lite` untuk ringkasan warga.
 2. **Domain:** belum ditentukan; diputuskan saat deploy.
 3. **Tautan "Petugas instansi" di footer landing:** dipertahankan kecil agar juri mudah ke `/login`.
-4. **Arti "pelaporan":** `/konflik` dan `/rekomendasi`. Dashboard dan halaman lain tetap bersama.
+4. **Arti "pelaporan":** `/konflik` dan `/rekomendasi`. Semua halaman kini dipakai bersama (7.10A).
 5. **Arti "dimana saja login":** riwayat login, bukan pembatasan lokasi.
 6. **Super Admin tanpa akses data proyek:** tetap berlaku.
 7. **Estimasi hari gangguan jalan yang dihindari:** P3, hanya bila sempat, berlabel simulasi.
@@ -1261,7 +1186,6 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 | **OPD**                    | Organisasi Perangkat Daerah                                                                               |
 | **Lontara+**               | Superapps layanan Pemkot Makassar (rujukan integrasi, bukan integrasi nyata di MVP)                       |
 | **Super Admin**            | Peran pengelola akun, peran, dan keamanan akses; terpisah dari Admin Pemkot dan tidak membaca data proyek |
-| **Varian laporan**         | Halaman `/konflik` dan `/rekomendasi` yang penyajiannya berbeda per peran dengan fakta yang sama          |
 | **Sudut pandang (AI)**     | Blok tambahan dari Gemini yang menyoroti konflik dari lensa satu peran, tanpa mengubah rekomendasi inti   |
 | **Tinjauan teknis**        | Catatan dan sikap Dinas PU atas konflik, terpisah dari status Sepakat/Minta penyesuaian                   |
 | **Simulasi jadwal**        | Mencoba atau memutar jadwal di peta tanpa mengubah data                                                   |

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\AgencyNotifier;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -56,12 +57,12 @@ class HandleInertiaRequests extends Middleware
                     'updated_at' => $user->updated_at,
                 ] : null,
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'notifications' => fn (): array => $user ? app(AgencyNotifier::class)->terbaruUntuk($user) : [],
-            'flash' => [
-                'success' => fn () => $request->session()->get('success'),
-                'error' => fn () => $request->session()->get('error'),
-            ],
+            // Selalu ikut, agar polling parsial tidak mengulang pesan lama.
+            'flash' => Inertia::always(fn (): array => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ]),
         ];
     }
 }

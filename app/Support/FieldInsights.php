@@ -36,27 +36,6 @@ final class FieldInsights
     }
 
     /**
-     * Pekerjaan pihak lain di sekitar proyek ini.
-     *
-     * @param  array<string, mixed>  $project
-     * @return list<array<string, mixed>>
-     */
-    public function zonaSekitar(array $project): array
-    {
-        return array_map(fn (array $pasangan): array => [
-            'id' => $pasangan['lain']['id'],
-            'instansi' => $pasangan['lain']['instansi'],
-            'jenisLabel' => $pasangan['lain']['jenisLabel'],
-            'ruasJalan' => $pasangan['lain']['ruasJalan'],
-            'tanggalMulai' => $pasangan['lain']['tanggalMulai'],
-            'tanggalSelesai' => $pasangan['lain']['tanggalSelesai'],
-            'jarakM' => $pasangan['konflik']['jarakM'],
-            'relasi' => $pasangan['konflik']['tipeLabel'].' • '.$pasangan['konflik']['ringkasanWaktu'],
-            'severity' => $pasangan['konflik']['tingkat'],
-        ], $this->pasangan($project));
-    }
-
-    /**
      * Masa perlindungan setelah pengaspalan, atau null bila bukan pengaspalan.
      *
      * @param  array<string, mixed>  $project

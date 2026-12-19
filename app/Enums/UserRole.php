@@ -63,12 +63,12 @@ enum UserRole: string
     public function description(): string
     {
         return match ($this) {
-            self::SUPER_ADMIN => 'Mengelola pengguna, menetapkan peran, dan memantau riwayat aktivitas login tanpa akses ke data proyek.',
-            self::ADMIN_PEMKOT => 'Koordinator lintas instansi, memantau seluruh proyek/konflik kota, dan memvalidasi status izin.',
-            self::DINAS_PU => 'Pengelola proyek jalan & drainase, penjaga jendela pengaspalan 90 hari, dan pemberi tinjauan teknis.',
-            self::PDAM => 'Pengelola jaringan pipa air bersih dan koordinasi galian utilitas di sekitar koridor pipa.',
-            self::PLN => 'Pengelola jaringan kabel listrik serta pemantau keselamatan galian di sekitar jalur kelistrikan.',
-            self::ISP => 'Pengelola jaringan fiber optik dan pencari peluang galian bersama (dig once).',
+            self::SUPER_ADMIN => 'Mengatur akun petugas. Tidak melihat data proyek.',
+            self::ADMIN_PEMKOT => 'Melihat semua proyek dan memeriksa izin.',
+            self::DINAS_PU => 'Mengerjakan jalan dan drainase. Memberi pendapat teknis soal galian.',
+            self::PDAM => 'Mengerjakan pipa air bersih.',
+            self::PLN => 'Mengerjakan kabel, tiang, dan gardu listrik.',
+            self::ISP => 'Mengerjakan kabel internet.',
         };
     }
 

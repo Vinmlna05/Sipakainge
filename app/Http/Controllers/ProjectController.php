@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Services\ProjectRegistry;
 use App\Support\FieldInsights;
 use App\Support\Instansi;
+use App\Support\JenisPekerjaan;
 use App\Support\Kelurahan;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -30,62 +31,26 @@ class ProjectController extends Controller
         'ISP' => 'ISP',
     ];
 
-    private const JENIS = [
-        'PIPA_AIR' => 'Pemasangan pipa air',
-        'KABEL_LISTRIK' => 'Kabel listrik',
-        'FIBER_OPTIK' => 'Fiber optik',
-        'DRAINASE' => 'Drainase',
-        'PENGASPALAN' => 'Pengaspalan/perbaikan jalan',
-        'PAVING_TROTOAR' => 'Paving/trotoar',
-        'LAINNYA' => 'Lainnya',
-    ];
-
-    private const DEFAULT_JENIS = [
-        'PEMKOT' => 'LAINNYA',
-        'DINAS_PU' => 'DRAINASE',
-        'PDAM' => 'PIPA_AIR',
-        'PLN' => 'KABEL_LISTRIK',
-        'ISP' => 'FIBER_OPTIK',
-    ];
-
     /**
-     * @var list<string>
+     * Saran kelurahan dan titik tengah ruas (OpenStreetMap) untuk form.
+     *
+     * @var array<string, array{kelurahan: list<string>, pusat: array{0: float, 1: float}}>
      */
-    private const ROAD_SUGGESTIONS = [
-        'Jl. Aroepala',
-        'Jl. Pengayoman',
-        'Jl. Penghibur',
-        'Jl. Perintis Kemerdekaan',
-        'Jl. Andi Pangerang Pettarani',
-        'Jl. Letjen Hertasning',
-        'Jl. Sultan Alauddin',
-        'Jl. Urip Sumoharjo',
-        'Jl. Dr. Ratulangi',
-        'Jl. Cendrawasih',
-        'Jl. Ahmad Yani',
-        'Jl. Veteran Selatan',
-        'Jl. Boulevard',
-        'Jl. Metro Tanjung Bunga',
-    ];
-
-    /**
-     * @var array<string, list<string>>
-     */
-    private const ROAD_KELURAHAN_SUGGESTIONS = [
-        'Jl. Aroepala' => ['Gunung Sari', 'Karunrung'],
-        'Jl. Pengayoman' => ['Masale'],
-        'Jl. Penghibur' => ['Losari'],
-        'Jl. Perintis Kemerdekaan' => ['Tamalanrea', 'Daya'],
-        'Jl. Andi Pangerang Pettarani' => ['Gunung Sari', 'Tamamaung'],
-        'Jl. Letjen Hertasning' => ['Gunung Sari', 'Minasa Upa'],
-        'Jl. Sultan Alauddin' => ['Karunrung', 'Kassi-Kassi'],
-        'Jl. Urip Sumoharjo' => ['Panaikang', 'Sinrijala'],
-        'Jl. Dr. Ratulangi' => ['Mangkura', 'Sawerigading'],
-        'Jl. Cendrawasih' => ['Mangkura', 'Maloku'],
-        'Jl. Ahmad Yani' => ['Baraya', 'Bontoala'],
-        'Jl. Veteran Selatan' => ['Maradekaya', 'Mangkura'],
-        'Jl. Boulevard' => ['Masale', 'Tamamaung'],
-        'Jl. Metro Tanjung Bunga' => ['Tanjung Mardeka'],
+    private const RUAS_JALAN = [
+        'Jl. Aroepala' => ['kelurahan' => ['Gunung Sari', 'Karunrung'], 'pusat' => [119.4566, -5.17603]],
+        'Jl. Pengayoman' => ['kelurahan' => ['Masale'], 'pusat' => [119.4473, -5.15952]],
+        'Jl. Penghibur' => ['kelurahan' => ['Losari'], 'pusat' => [119.40815, -5.1438]],
+        'Jl. Perintis Kemerdekaan' => ['kelurahan' => ['Tamalanrea', 'Daya'], 'pusat' => [119.49902, -5.12936]],
+        'Jl. Andi Pangerang Pettarani' => ['kelurahan' => ['Gunung Sari', 'Tamamaung'], 'pusat' => [119.43752, -5.15073]],
+        'Jl. Letjen Hertasning' => ['kelurahan' => ['Gunung Sari', 'Minasa Upa'], 'pusat' => [119.44537, -5.16409]],
+        'Jl. Sultan Alauddin' => ['kelurahan' => ['Karunrung', 'Kassi-Kassi'], 'pusat' => [119.43567, -5.17622]],
+        'Jl. Urip Sumoharjo' => ['kelurahan' => ['Panaikang', 'Sinrijala'], 'pusat' => [119.44421, -5.13819]],
+        'Jl. Dr. Ratulangi' => ['kelurahan' => ['Mangkura', 'Sawerigading'], 'pusat' => [119.41675, -5.15848]],
+        'Jl. Cendrawasih' => ['kelurahan' => ['Mangkura', 'Maloku'], 'pusat' => [119.41231, -5.15757]],
+        'Jl. Ahmad Yani' => ['kelurahan' => ['Baraya', 'Bontoala'], 'pusat' => [119.41311, -5.13306]],
+        'Jl. Veteran Selatan' => ['kelurahan' => ['Maradekaya', 'Mangkura'], 'pusat' => [119.42411, -5.15541]],
+        'Jl. Boulevard' => ['kelurahan' => ['Masale', 'Tamamaung'], 'pusat' => [119.43909, -5.15544]],
+        'Jl. Metro Tanjung Bunga' => ['kelurahan' => ['Tanjung Mardeka'], 'pusat' => [119.39095, -5.1811]],
     ];
 
     /**
@@ -239,8 +204,8 @@ class ProjectController extends Controller
             'isZoneOnly' => false,
         ];
 
-        $fieldPanel = $fullAccess && ! $isAdmin
-            ? $this->buildFieldPanel($roleEnum, $project, $projectConflicts, new FieldInsights($projects, $projectConflicts, $today))
+        $aspal = $fullAccess
+            ? (new FieldInsights($projects, $projectConflicts, $today))->jendelaPengaspalan($project)
             : null;
 
         $publicUrl = route('publik.proyek', ['id' => $project['id']], false);
@@ -260,7 +225,7 @@ class ProjectController extends Controller
             'canUpdateProgress' => $fullAccess,
             'project' => $projectPayload,
             'conflicts' => $visibleConflicts,
-            'fieldPanel' => $fieldPanel,
+            'aspalDilindungiSampai' => $aspal['protectionEndsAt'] ?? null,
             'qrDataUri' => $qrDataUri,
             'publicDetailAvailable' => Project::query()->visibleToPublic()->whereKey(Project::idDariKode($id))->exists(),
             'publicUrl' => $publicUrl,
@@ -281,8 +246,7 @@ class ProjectController extends Controller
             'id' => null,
             'nama' => '',
             'instansi' => $defaultInstansi,
-            'jenisPekerjaan' => self::DEFAULT_JENIS[$defaultInstansi] ?? 'LAINNYA',
-            'jenisLabel' => Project::labelJenis(self::DEFAULT_JENIS[$defaultInstansi] ?? 'LAINNYA'),
+            'jenisPekerjaan' => array_key_first(JenisPekerjaan::untuk($defaultInstansi)),
             'ruasJalan' => '',
             'kelurahan' => [],
             'picNama' => $defaultPic['nama'],
@@ -427,7 +391,7 @@ class ProjectController extends Controller
     private function projectData(Request $request): array
     {
         [, $instansi, $isAdmin] = $this->roleContext($request);
-        $data = $this->validateProject($request);
+        $data = $this->validateProject($request, $isAdmin ? (string) $request->input('instansi') : $instansi);
 
         return [
             'nama' => $data['nama'],
@@ -482,11 +446,13 @@ class ProjectController extends Controller
             'instansiLocked' => ! $isAdmin,
             'initial' => $initial,
             'instansiOptions' => self::INSTANSI,
-            'jenisOptions' => self::JENIS,
+            'jenisPerInstansi' => array_map(
+                JenisPekerjaan::untuk(...),
+                array_combine(array_keys(self::INSTANSI), array_keys(self::INSTANSI)),
+            ),
             'dampakOptions' => Project::DAMPAK_LABEL,
             'kelurahanGroups' => Kelurahan::GRUP,
-            'roadSuggestions' => self::ROAD_SUGGESTIONS,
-            'roadKelurahanSuggestions' => self::ROAD_KELURAHAN_SUGGESTIONS,
+            'ruasJalan' => self::RUAS_JALAN,
             'zonaTerpakai' => $this->zonaTerpakai($initial['id']),
             'today' => $today->format('Y-m-d'),
             'conflictReport' => $request->session()->get('projectConflictReport'),
@@ -529,7 +495,6 @@ class ProjectController extends Controller
             'nama' => $project['nama'],
             'instansi' => $project['instansi'],
             'jenisPekerjaan' => $project['jenisPekerjaan'],
-            'jenisLabel' => $project['jenisLabel'] ?? Project::labelJenis($project['jenisPekerjaan']),
             'ruasJalan' => $project['ruasJalan'],
             'kelurahan' => $project['kelurahan'],
             'picNama' => $project['picNama'] ?? $pic['nama'],
@@ -551,12 +516,12 @@ class ProjectController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validateProject(Request $request): array
+    private function validateProject(Request $request, string $instansi): array
     {
         $validator = Validator::make($request->all(), [
             'nama' => ['required', 'string', 'max:120'],
             'instansi' => ['required', 'string', 'in:'.implode(',', array_keys(self::INSTANSI))],
-            'jenisPekerjaan' => ['required', 'string', 'in:'.implode(',', array_keys(self::JENIS))],
+            'jenisPekerjaan' => ['required', 'string', Rule::in(array_keys(JenisPekerjaan::untuk($instansi)))],
             'ruasJalan' => ['required', 'string', 'max:160'],
             'kelurahan' => ['required', 'array', 'min:1', 'max:30'],
             'kelurahan.*' => ['string', 'max:80'],
@@ -574,7 +539,7 @@ class ProjectController extends Controller
             'instansi.required' => 'Instansi wajib dipilih.',
             'instansi.in' => 'Instansi tidak valid.',
             'jenisPekerjaan.required' => 'Jenis pekerjaan wajib dipilih.',
-            'jenisPekerjaan.in' => 'Jenis pekerjaan tidak valid.',
+            'jenisPekerjaan.in' => 'Jenis pekerjaan ini bukan milik instansi tersebut.',
             'ruasJalan.required' => 'Ruas jalan wajib diisi.',
             'ruasJalan.max' => 'Ruas jalan maksimal 160 karakter.',
             'kelurahan.required' => 'Pilih minimal satu kelurahan terdampak.',
@@ -680,26 +645,6 @@ class ProjectController extends Controller
         }
 
         return false;
-    }
-
-    /**
-     * @param  array<string, mixed>  $project
-     * @param  list<array<string, mixed>>  $conflicts
-     * @return array<string, mixed>
-     */
-    private function buildFieldPanel(UserRole $role, array $project, array $conflicts, FieldInsights $insights): array
-    {
-        $isUtility = in_array($role, [UserRole::PDAM, UserRole::PLN], true);
-
-        return [
-            'role' => $role->value,
-            'pavingWindows' => $role === UserRole::DINAS_PU
-                ? array_filter([$insights->jendelaPengaspalan($project)])
-                : [],
-            'technicalReviews' => $role === UserRole::DINAS_PU ? $conflicts : [],
-            'nearbyZones' => $isUtility ? $insights->zonaSekitar($project) : [],
-            'digOnceOpportunities' => $role === UserRole::ISP ? $insights->peluangGaliBersama($project) : [],
-        ];
     }
 
     private function makeQrDataUri(string $content): ?string

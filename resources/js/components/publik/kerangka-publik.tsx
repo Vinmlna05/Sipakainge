@@ -31,6 +31,24 @@ function DaftarMenu({ menu, onPilih }: { menu: Menu[]; onPilih?: () => void }) {
     );
 }
 
+export function KakiSitus({ children }: { children?: ReactNode }) {
+    return (
+        <footer className="pb-kaki">
+            <p>Tim “Izin Kompe”. All rights reserved.</p>
+            {children && <p>{children}</p>}
+            <small>
+                Bangunan <a href="https://overturemaps.org">Overture Maps</a>{' '}
+                (tinggi perkiraan) · Peta{' '}
+                <a href="https://openfreemap.org">OpenFreeMap</a>{' '}
+                <a href="https://www.openmaptiles.org">© OpenMapTiles</a>{' '}
+                <a href="https://www.openstreetmap.org/copyright">
+                    © OpenStreetMap
+                </a>
+            </small>
+        </footer>
+    );
+}
+
 /** Kerangka halaman warga: menu di atas, lalu logo dan tombol menu melayang. */
 export function KerangkaPublik({
     menu,
@@ -121,19 +139,7 @@ export function KerangkaPublik({
                 {children}
             </main>
 
-            <footer className="pb-kaki">
-                <p>Tim “Izin Kompe”. All rights reserved.</p>
-                <small>
-                    Bangunan{' '}
-                    <a href="https://overturemaps.org">Overture Maps</a> (tinggi
-                    perkiraan) · Peta{' '}
-                    <a href="https://openfreemap.org">OpenFreeMap</a>{' '}
-                    <a href="https://www.openmaptiles.org">© OpenMapTiles</a>{' '}
-                    <a href="https://www.openstreetmap.org/copyright">
-                        © OpenStreetMap
-                    </a>
-                </small>
-            </footer>
+            <KakiSitus />
         </div>
     );
 }

@@ -35,6 +35,8 @@ export type ConflictItem = {
     jarakM: number;
     ringkasanWaktu: string;
     center: [number, number];
+    /** Langkah berikutnya per instansi; kosong bila tinggal menunggu. */
+    tugas: Record<string, 'USULKAN' | 'JAWAB' | 'TERAPKAN'>;
     tinjauanTeknis?: {
         sikap: string;
         catatan: string | null;
@@ -46,19 +48,8 @@ export type NotificationItem = {
     tipe: string;
     pesan: string;
     waktu: string;
+    tautan: string | null;
     unread: boolean;
-};
-
-export type NearbyZoneItem = {
-    id: string;
-    instansi: string;
-    jenisLabel: string;
-    ruasJalan: string;
-    tanggalMulai: string;
-    tanggalSelesai: string;
-    jarakM: number;
-    relasi: string;
-    severity: 'TINGGI' | 'SEDANG' | 'UNGU';
 };
 
 export type PavingWindowItem = {
@@ -104,7 +95,6 @@ export type DashboardProps = {
     projects: ProjectItem[];
     conflicts: ConflictItem[];
     roleInsights: {
-        nearbyZones: NearbyZoneItem[];
         pavingWindows: PavingWindowItem[];
         digOnceOpportunities: DigOnceOpportunityItem[];
     };
@@ -141,8 +131,6 @@ export type ProjectListProps = {
 
 export type ProjectDetailAccess = 'full' | 'limited';
 
-export type ProjectFieldPanelRole = 'DINAS_PU' | 'PDAM' | 'PLN' | 'ISP';
-
 export type ProjectDetailItem = Omit<
     ProjectItem,
     'statusIzin' | 'statusPelaksanaan' | 'progres'
@@ -153,14 +141,6 @@ export type ProjectDetailItem = Omit<
     picNama: string | null;
     picKontak: string | null;
     catatanAdmin: string | null;
-};
-
-export type ProjectFieldPanel = {
-    role: ProjectFieldPanelRole;
-    pavingWindows: PavingWindowItem[];
-    technicalReviews: ConflictItem[];
-    nearbyZones: NearbyZoneItem[];
-    digOnceOpportunities: DigOnceOpportunityItem[];
 };
 
 export type ProjectDetailProps = {
@@ -175,7 +155,7 @@ export type ProjectDetailProps = {
     canUpdateProgress: boolean;
     project: ProjectDetailItem;
     conflicts: ConflictItem[];
-    fieldPanel: ProjectFieldPanel | null;
+    aspalDilindungiSampai: string | null;
     qrDataUri: string | null;
     publicDetailAvailable: boolean;
     publicUrl: string;
@@ -202,7 +182,6 @@ export type ProjectFormInitial = {
     nama: string;
     instansi: string;
     jenisPekerjaan: string;
-    jenisLabel: string;
     ruasJalan: string;
     kelurahan: string[];
     picNama: string;
@@ -231,11 +210,10 @@ export type ProjectFormProps = {
     instansiLocked: boolean;
     initial: ProjectFormInitial;
     instansiOptions: Record<string, string>;
-    jenisOptions: Record<string, string>;
+    jenisPerInstansi: Record<string, Record<string, string>>;
     dampakOptions: Record<string, string>;
     kelurahanGroups: KelurahanGroup[];
-    roadSuggestions: string[];
-    roadKelurahanSuggestions: Record<string, string[]>;
+    ruasJalan: Record<string, { kelurahan: string[]; pusat: [number, number] }>;
     zonaTerpakai: ZonaTerpakai[];
     today: string;
     conflictReport: ProjectConflictReport | null;
@@ -362,34 +340,6 @@ export type ConflictDetailItem = Omit<ConflictItem, 'tinjauanTeknis'> & {
     } | null;
 };
 
-export type RoleVariantItem = {
-    label: string;
-    value: string;
-    hint: string;
-    tag: string;
-    href?: string;
-    actionLabel?: string;
-};
-
-export type RoleVariantModule = {
-    title: string;
-    description: string;
-    items: RoleVariantItem[];
-};
-
-export type RoleVariant = {
-    title: string;
-    eyebrow: string;
-    subtitle: string;
-    kpis: {
-        label: string;
-        value: number | string;
-        hint: string;
-        dotColor: string;
-    }[];
-    module: RoleVariantModule;
-};
-
 export type KonflikWorkspaceProps = {
     today: string;
     role: UserRoleCode;
@@ -398,7 +348,6 @@ export type KonflikWorkspaceProps = {
     isAdmin: boolean;
     conflicts: ConflictDetailItem[];
     selectedConflict: ConflictDetailItem | null;
-    roleVariant: RoleVariant;
 };
 
 export type RecommendationCoreData = {

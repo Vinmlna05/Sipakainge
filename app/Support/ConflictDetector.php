@@ -13,14 +13,6 @@ final class ConflictDetector
 
     public const POST_PAVING_DAYS = 90;
 
-    private const EXCAVATION_TYPES = [
-        'PIPA_AIR',
-        'KABEL_LISTRIK',
-        'FIBER_OPTIK',
-        'DRAINASE',
-        'LAINNYA',
-    ];
-
     public const TIPE_LABEL = [
         'LOKASI_JADWAL' => 'Konflik lokasi & jadwal',
         'GALI_TUTUP_GALI' => 'Potensi gali-tutup-gali',
@@ -325,7 +317,7 @@ final class ConflictDetector
         $paving = $aPaving ? $a : $b;
         $excavation = $aPaving ? $b : $a;
 
-        if (! in_array($excavation['jenisPekerjaan'] ?? null, self::EXCAVATION_TYPES, true)) {
+        if (! JenisPekerjaan::menggali($excavation['jenisPekerjaan'] ?? null)) {
             return null;
         }
 
