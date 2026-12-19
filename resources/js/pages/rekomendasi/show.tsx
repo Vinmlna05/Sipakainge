@@ -14,6 +14,7 @@ import {
     DuaPilihan,
     judulJarak,
     SIKAP,
+    teksPendapat,
 } from '@/components/petugas/rincian-konflik';
 import { labelInstansi } from '@/lib/instansi';
 import { warnaKonflik } from '@/lib/keadaan-peta';
@@ -22,11 +23,15 @@ import {
     ajukan,
     buatUlang,
     mintaPenyesuaian,
+    pendapat,
     setujui,
     terapkanJadwal,
-    tinjauanTeknis,
 } from '@/routes/rekomendasi';
-import type { PerspectiveData, RekomendasiProps } from '@/types/sipakainge';
+import type {
+    PendapatInstansi,
+    PerspectiveData,
+    RekomendasiProps,
+} from '@/types/sipakainge';
 
 /** Satu kalimat: apa yang harus terjadi sekarang. */
 function langkahSekarang({
@@ -70,12 +75,14 @@ function SudutPandang({ data }: { data: PerspectiveData }) {
     );
 }
 
-function FormTinjauan({
+function FormPendapat({
     idKonflik,
+    instansi,
     tersimpan,
 }: {
     idKonflik: string;
-    tersimpan: RekomendasiProps['technicalReview'];
+    instansi: string;
+    tersimpan: PendapatInstansi | undefined;
 }) {
     const form = useForm({
         sikap: tersimpan?.sikap ?? '',
@@ -87,14 +94,14 @@ function FormTinjauan({
             className="pt-form"
             onSubmit={(e) => {
                 e.preventDefault();
-                form.post(tinjauanTeknis(idKonflik).url, {
+                form.post(pendapat(idKonflik).url, {
                     preserveScroll: true,
                     onSuccess: () => form.setDefaults(),
                 });
             }}
         >
             <Pilihan
-                judul="Pendapat Dinas PU"
+                judul={`Pendapat ${instansi}`}
                 nilai={form.data.sikap}
                 onUbah={(sikap) => form.setData('sikap', sikap)}
                 pilihan={Object.entries(SIKAP).map(([nilai, teks]) => ({
@@ -105,7 +112,7 @@ function FormTinjauan({
             {form.errors.sikap && (
                 <p className="pt-salah">{form.errors.sikap}</p>
             )}
-            <Isian label="Catatan teknis" galat={form.errors.catatan}>
+            <Isian label="Catatan" galat={form.errors.catatan}>
                 {(a) => (
                     <textarea
                         {...a}
@@ -201,7 +208,6 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                 'reviews',
                 'permissions',
                 'applyPreview',
-                'technicalReview',
                 'reviewsNotifications',
                 'notifications',
             ],
@@ -218,7 +224,6 @@ export default function RekomendasiShow(props: RekomendasiProps) {
         coordination,
         permissions,
         applyPreview,
-        technicalReview,
         reviewsNotifications,
     } = props;
     const [pilihan, setPilihan] = useState<1 | 2>(1);
@@ -251,6 +256,11 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                 onFinish: () => setMenyusun(false),
             },
         );
+    // Dua proyek bisa milik instansi yang sama.
+    const pihak = [conflict.projectA, conflict.projectB].filter(
+        (p, i, semua) =>
+            semua.findIndex((q) => q.instansi === p.instansi) === i,
+    );
     const aiBekerja = menyusun || !recommendation;
 
     return (
@@ -420,29 +430,37 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                     </div>
                 </details>
 
-                {(permissions.canSaveTechnicalReview || technicalReview) && (
-                    <details open={permissions.canSaveTechnicalReview}>
-                        <summary>Tinjauan teknis jalan</summary>
-                        <div className="pt-rinci">
-                            {permissions.canSaveTechnicalReview ? (
-                                <FormTinjauan
-                                    idKonflik={conflict.id}
-                                    tersimpan={technicalReview}
-                                />
-                            ) : (
-                                <p>
-                                    Dinas PU:{' '}
-                                    <b>
-                                        {SIKAP[technicalReview?.sikap ?? ''] ??
-                                            technicalReview?.sikap}
-                                    </b>
-                                    {technicalReview?.catatan &&
-                                        `. ${technicalReview.catatan}`}
-                                </p>
-                            )}
-                        </div>
-                    </details>
-                )}
+                <details open={permissions.canGiveOpinion}>
+                    <summary>Pendapat instansi</summary>
+                    <div className="pt-rinci">
+                        <dl className="pt-data">
+                            {pihak
+                                .filter(
+                                    (p) =>
+                                        !permissions.canGiveOpinion ||
+                                        p.instansi !==
+                                            permissions.actorInstansi,
+                                )
+                                .map((p) => (
+                                    <div key={p.id} className="contents">
+                                        <dt>{p.instansiLabel}</dt>
+                                        <dd>
+                                            {teksPendapat(conflict, p.instansi)}
+                                        </dd>
+                                    </div>
+                                ))}
+                        </dl>
+                        {permissions.canGiveOpinion && (
+                            <FormPendapat
+                                idKonflik={conflict.id}
+                                instansi={permissions.actorRoleLabel}
+                                tersimpan={
+                                    conflict.pendapat[permissions.actorInstansi]
+                                }
+                            />
+                        )}
+                    </div>
+                </details>
 
                 {inti && (
                     <details>

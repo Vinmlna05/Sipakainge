@@ -91,8 +91,8 @@ function daftarTugas({
 
             if (tugas) return [tugasKonflik(k, TUGAS[tugas])];
 
-            return instansi === 'DINAS_PU' && !k.tinjauanTeknis
-                ? [tugasKonflik(k, 'Beri tinjauan')]
+            return instansi === 'DINAS_PU' && !k.pendapat.DINAS_PU
+                ? [tugasKonflik(k, 'Beri pendapat')]
                 : [];
         }),
     ];

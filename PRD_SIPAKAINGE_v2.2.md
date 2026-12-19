@@ -207,7 +207,7 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 5. Setelah sepakat: **Terapkan jadwal yang disepakati** atau **Edit** jadwal → konflik otomatis `Terselesaikan`.
 6. Memperbarui status pelaksanaan dan progres saat proyek berjalan.
 
-**Dinas PU** — menerima notifikasi konflik, memberi tinjauan teknis (alasan/catatan), **Setujui** atau **Minta penyesuaian**; juga melihat jadwal utilitas lain sebagai zona terpakai.
+**Dinas PU** — menerima notifikasi konflik, memberi pendapat (sikap dan catatan), **Setujui** atau **Minta penyesuaian**; juga melihat jadwal utilitas lain sebagai zona terpakai.
 
 **Admin Pemkot** — memantau semua proyek dan konflik, **memvalidasi Status izin** (`Dalam pengajuan` → `Berizin` / `Perlu revisi`), memicu terbitnya proyek ke portal warga, dan mengajukan koordinasi sebagai fasilitator.
 
@@ -476,7 +476,7 @@ Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna
 **Isi, berurutan:**
 
 1. Nama instansi, jumlah `hal menunggu Anda`, dan tombol `Tambah proyek`.
-2. `Perlu dikerjakan`: satu baris per tugas dengan kata kerja yang jelas. Admin: `Periksa izin`, `Pertemukan`. Instansi: `Pilih cara kerja`, `Jawab usulan`, `Terapkan jadwal`. Dinas PU juga: `Beri tinjauan`. Setelah tugas dikerjakan, barisnya hilang.
+2. `Perlu dikerjakan`: satu baris per tugas dengan kata kerja yang jelas. Admin: `Periksa izin`, `Pertemukan`. Instansi: `Pilih cara kerja`, `Jawab usulan`, `Terapkan jadwal`. Dinas PU juga: `Beri pendapat`. Setelah tugas dikerjakan, barisnya hilang.
 3. Peta 3D yang sama dengan `/publik`, ditambah penggeser tanggal (7.17) dan legenda warna.
 4. `Sedang dikerjakan`: kemajuan tiap proyek yang berjalan.
 5. `Aspal baru, jangan digali dulu` (hanya Dinas PU): jalan dalam masa tunggu 90 hari.
@@ -589,7 +589,7 @@ Linimasa dan kontak pindah ke 7.11, supaya satu konflik dibahas di satu halaman.
 3. `Opsi 1` (gali sekali) dan `Opsi 2` (geser jadwal, dengan tanggal dari 9.8) sebagai dua kartu. Isinya dari Gemini (10.1) dan **identik** untuk semua peran. Bila jadwal Opsi 2 masih bentrok, tampil peringatannya. Di bawahnya: tombol aksi, sumber dan waktu pembuatan, dan `Ini hanya saran, keputusan tetap di tangan Anda.` Lalu bagian `Berdasarkan`: aturan resmi yang dipakai, pasalnya, akibatnya bagi kedua proyek, dan tautan ke sumbernya (10.1).
 4. Linimasa kedua pekerjaan dengan bagian yang bertumpuk diarsir.
 5. Peta 3D kedua koridor dengan zona 50 m dan penggeser tanggal (7.17).
-6. Dilipat: `Jawaban instansi` (jawaban, kontak, riwayat), `Alasan di balik saran`, dan `Catatan untuk {instansi}` (10.1A). Dinas PU juga mendapat `Tinjauan teknis jalan`.
+6. Dilipat: `Jawaban instansi` (jawaban, kontak, riwayat), `Alasan di balik saran`, dan `Catatan untuk {instansi}` (10.1A). `Pendapat instansi` terbuka untuk pihak konflik.
 
 **Aksi dan semantik (MUST — mengganti spesifikasi lama):**
 
@@ -597,7 +597,7 @@ Linimasa dan kontak pindah ke 7.11, supaya satu konflik dibahas di satu halaman.
 | -------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`Ajukan koordinasi`**                      | Salah satu pihak konflik (atau Admin sebagai fasilitator)                          | Memilih opsi (1 atau 2) → konflik menjadi `Dalam koordinasi`; baris instansi pengaju = `Sepakat` (Admin: tidak mengubah baris mana pun); pihak lain = `Menunggu konfirmasi`; kirim notifikasi "Diajukan oleh {instansi}: Opsi {n}". Tidak aktif bila sudah ada pengajuan aktif. |
 | **`Setujui usulan`**                         | Instansi pihak lain, pada barisnya sendiri                                         | Baris sendiri = `Sepakat`. Bila semua `Sepakat` → konflik `Disepakati`.                                                                                                                                                                                                         |
-| **`Minta penyesuaian`**                      | Instansi pihak lain, pada barisnya sendiri                                         | Baris sendiri = `Minta penyesuaian`; **alasan wajib** (ini juga sarana tinjauan teknis Dinas PU); kirim notifikasi ke pengaju.                                                                                                                                                  |
+| **`Minta penyesuaian`**                      | Instansi pihak lain, pada barisnya sendiri                                         | Baris sendiri = `Minta penyesuaian`; **alasan wajib**; kirim notifikasi ke pengaju.                                                                                                                                                                                             |
 | **`Terapkan jadwal yang disepakati`** (v2.2) | Pemilik proyek yang tanggalnya berubah, setelah konflik `Disepakati` dengan Opsi 2 | Menampilkan tanggal lama dan baru, lalu menyimpan tanggal baru setelah dikonfirmasi. Detektor berjalan lagi. Tidak pernah berjalan otomatis.                                                                                                                                    |
 
 Setiap aksi menulis ke database (bukan hanya state UI). Setiap instansi hanya mengubah barisnya sendiri. Admin tidak bisa memberi `Sepakat` atas nama instansi lain.
@@ -614,17 +614,17 @@ Opsi 1 (gali sekali) tidak wajib mengubah tanggal: konflik tetap `Disepakati`, d
 
 Lima varian halaman laporan dari v2.1 (judul, 4 KPI, modul khas, dan daftar periksa per peran) **dihapus**. Tim menilai layarnya penuh istilah dan sulit dipahami. Semua peran kini memakai halaman yang sama dengan data sesuai RBAC. Perbedaan yang tersisa:
 
-| Peran        | Yang khusus                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| Admin Pemkot | Tugas `Periksa izin` dan `Pertemukan`; bisa mengajukan opsi sebagai fasilitator.                  |
-| Dinas PU     | Jalan yang aspalnya masih dilindungi 90 hari; `Tinjauan teknis jalan` yang hanya bisa ditulis PU. |
-| PDAM         | Jenis pekerjaan air minum (11.2).                                                                 |
-| PLN          | Jenis pekerjaan jaringan listrik (11.2).                                                          |
-| ISP          | Jenis pekerjaan jaringan telekomunikasi (11.2).                                                   |
+| Peran        | Yang khusus                                                                      |
+| ------------ | -------------------------------------------------------------------------------- |
+| Admin Pemkot | Tugas `Periksa izin` dan `Pertemukan`; bisa mengajukan opsi sebagai fasilitator. |
+| Dinas PU     | Jalan yang aspalnya masih dilindungi 90 hari.                                    |
+| PDAM         | Jenis pekerjaan air minum (11.2).                                                |
+| PLN          | Jenis pekerjaan jaringan listrik (11.2).                                         |
+| ISP          | Jenis pekerjaan jaringan telekomunikasi (11.2).                                  |
 
-**Tinjauan teknis Dinas PU:** `Setuju` / `Setuju dengan syarat` / `Keberatan` + catatan, disimpan di kolom `tinjauan_teknis`. Terpisah dari jawaban `Setuju` / `Minta perubahan`, dan ditolak server bila dikirim peran lain.
+**Pendapat instansi (diperbarui 20 Desember 2026):** setiap instansi yang terlibat bisa menulis `Setuju` / `Setuju dengan syarat` / `Keberatan` + catatan, kapan saja, tanpa menunggu usulan. Disimpan per instansi di kolom `pendapat`. Semua pihak, Admin Pemkot, dan Super Admin bisa membacanya. Pendapat terpisah dari jawaban `Setuju` / `Minta perubahan`, jadi tidak mengubah status konflik. Server menolak tulisan dari luar pihak konflik.
 
-**AC:** [P2] Opsi 1/Opsi 2 untuk konflik yang sama identik di semua peran. [P2] Dinas PU bisa menyimpan tinjauan teknis; peran lain tidak melihat kontrolnya dan server menolak tulisannya. [P2] Tidak ada data di luar RBAC yang terlihat.
+**AC:** [P2] Opsi 1/Opsi 2 untuk konflik yang sama identik di semua peran. [P2] Setiap pihak bisa menyimpan pendapatnya sendiri; Admin dan instansi lain hanya membaca atau ditolak server. [P2] Tidak ada data di luar RBAC yang terlihat.
 
 ---
 
@@ -944,7 +944,7 @@ Nama kolom memakai `snake_case`. Nama `camelCase` di bagian lain PRD merujuk ke 
 | `kelurahan`                   | `kode`, `nama`, `kecamatan`, `lat`, `lng`, `batas` (GeoJSON)                                                                                                                                                                                                                                                          |
 | `projects`                    | `nama`, `instansi`, `jenis_pekerjaan`, `ruas_jalan`, `pic_nama`, `pic_kontak`, `tanggal_mulai`, `tanggal_selesai`, `koridor` (JSON `[[lng,lat],…]`), `cara_kerja` (JSON), `dokumen` (JSON), `status_izin`, `catatan_admin`, `status_pelaksanaan`, `progres`, `dampak_akses`, `dampak_keterangan`, `created_by`, waktu |
 | `kelurahan_project`           | Relasi proyek dan kelurahan terdampak                                                                                                                                                                                                                                                                                 |
-| `conflicts`                   | `project_a_id`, `project_b_id` (unik berpasangan), `tipe`, `tingkat`, `jarak_m`, `irisan_mulai`, `irisan_selesai`, `gap_hari`, `status`, `opsi_dipilih`, `jadwal_disepakati` (JSON), `diajukan_oleh`, `tinjauan_teknis` (JSON), `detected_at`, `resolved_at`                                                          |
+| `conflicts`                   | `project_a_id`, `project_b_id` (unik berpasangan), `tipe`, `tingkat`, `jarak_m`, `irisan_mulai`, `irisan_selesai`, `gap_hari`, `status`, `opsi_dipilih`, `jadwal_disepakati` (JSON), `diajukan_oleh`, `pendapat` (JSON), `detected_at`, `resolved_at`                                                                 |
 | `conflict_reviews`            | `conflict_id`, `instansi`, `status`, `alasan`, `user_id`, waktu                                                                                                                                                                                                                                                       |
 | `recommendations`             | `conflict_id`, `keluaran` (JSON), `validasi_algoritma` (JSON), `input_hash`, `model`, waktu                                                                                                                                                                                                                           |
 | `recommendation_perspectives` | `recommendation_id`, `role`, `keluaran` (JSON)                                                                                                                                                                                                                                                                        |
@@ -969,7 +969,7 @@ Nama kolom memakai `snake_case`. Nama `camelCase` di bagian lain PRD merujuk ke 
 | -------------------------------------- | ---------------------------------------------------------------------------- |
 | `instansi`                             | `PEMKOT` Admin Pemkot/Kominfo • `DINAS_PU` Dinas PU • `PDAM` • `PLN` • `ISP` |
 | `role` (v2.1)                          | `SUPER_ADMIN` • `ADMIN_PEMKOT` • `DINAS_PU` • `PDAM` • `PLN` • `ISP`         |
-| `tinjauanTeknis.sikap` (v2.1)          | `MENDUKUNG` • `MENDUKUNG_DENGAN_SYARAT` • `KEBERATAN`                        |
+| `pendapat.{instansi}.sikap`            | `MENDUKUNG` • `MENDUKUNG_DENGAN_SYARAT` • `KEBERATAN`                        |
 | `login.status` / `login.metode` (v2.1) | `BERHASIL` • `GAGAL` / `EMAIL`                                               |
 | `jenisPekerjaan`                       | Bergantung pada instansi, lihat tabel di bawah                               |
 | `statusIzin`                           | `DALAM_PENGAJUAN` • `BERIZIN` • `PERLU_REVISI`                               |
@@ -1000,7 +1000,7 @@ RBAC ditegakkan di server dengan **policy dan query scope Laravel**, bukan hanya
 | Detail proyek                | Admin; instansi pemilik                          | Admin; instansi pemilik. `status_izin` hanya Admin        |
 | Zona terpakai                | Semua peran operasional                          | Tidak ada                                                 |
 | Konflik                      | Admin; instansi pihak konflik                    | Detektor; baris tinjauan hanya oleh instansi bersangkutan |
-| Tinjauan teknis              | Pihak konflik; Admin                             | Hanya `DINAS_PU`                                          |
+| Pendapat instansi            | Pihak konflik; Admin; Super Admin                | Hanya instansi bersangkutan                               |
 | Notifikasi                   | Instansi penerima                                | Sistem                                                    |
 | Pengguna, login, audit peran | Super Admin (profil sendiri untuk tiap pengguna) | Server, atas aksi Super Admin                             |
 | Proyek, konflik, rekomendasi | **Tidak** untuk Super Admin                      | Tidak untuk Super Admin                                   |
@@ -1148,7 +1148,7 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 6. Ganti peran ke PDAM lalu Dinas PU: notifikasi terlihat, masing-masing `Setujui usulan` → kedua konflik `Disepakati`. `Minta penyesuaian` juga berfungsi dan tercatat.
 7. Admin mengubah proyek ISP ke **`Berizin`**; buka `/publik` (ponsel): proyek muncul di peta, daftar, dan pencarian. Buka **`/`**: panel cek kelurahan tampil; memilih kelurahannya menampilkan proyek ISP di **"Segera dimulai"** dan S1 di **"Sedang dikerjakan"**; kelurahan tanpa proyek menampilkan empty state.
 8. ISP mengubah jadwal ke tanggal "bebas semua konflik" (`+35 → +45`) → kedua konflik menjadi `Terselesaikan` dan metrik Admin menjadi 9 / 2 / 3 / 6 tanpa muat ulang. Izin tetap `Berizin`, tetapi proyek tidak lagi tampil ke warga karena mulainya lebih dari 30 hari lagi.
-9. **Peran (P2):** Dinas PU, PDAM, dan ISP membuka `/konflik`: masing-masing hanya melihat konfliknya sendiri. Opsi 1/2 Gemini identik untuk konflik yang sama; Dinas PU dapat menyimpan Tinjauan teknis.
+9. **Peran (P2):** Dinas PU, PDAM, dan ISP membuka `/konflik`: masing-masing hanya melihat konfliknya sendiri. Opsi 1/2 Gemini identik untuk konflik yang sama; setiap pihak dapat menyimpan pendapat.
 10. **Super Admin (P2):** `/superadmin/aktivitas-login` menampilkan login barusan; mengubah peran satu pengguna berlaku setelah login ulang dan tercatat di `role_audits`; Super Admin yang membuka `/dashboard` atau `/proyek` mendapat 403.
 
 **Uji otomatis:** `npm run uji:alur` menjalankan langkah 1–10 dua kali dengan server dan database sementara, memakai Gemini asli, lalu mengulang rekomendasi dengan Gemini dimatikan. Tampilan peta dan ponsel tetap diperiksa manual.
@@ -1212,7 +1212,7 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 | **Lontara+**               | Superapps layanan Pemkot Makassar (rujukan integrasi, bukan integrasi nyata di MVP)                                 |
 | **Super Admin**            | Peran pengelola akun, peran, dan keamanan akses; terpisah dari Admin Pemkot dan hanya membaca daftar konflik jadwal |
 | **Sudut pandang (AI)**     | Blok tambahan dari Gemini yang menyoroti konflik dari lensa satu peran, tanpa mengubah rekomendasi inti             |
-| **Tinjauan teknis**        | Catatan dan sikap Dinas PU atas konflik, terpisah dari status Sepakat/Minta penyesuaian                             |
+| **Pendapat instansi**      | Sikap dan catatan satu instansi atas konflik, terpisah dari status Sepakat/Minta penyesuaian                        |
 | **Simulasi jadwal**        | Mencoba atau memutar jadwal di peta tanpa mengubah data                                                             |
 | **Tanggal aman**           | Tanggal hasil hitungan algoritma yang tidak menimbulkan konflik merah atau ungu                                     |
 | **BIG**                    | Badan Informasi Geospasial, sumber batas kelurahan                                                                  |

@@ -107,7 +107,6 @@ class KonflikController extends Controller
             ],
             'reviews' => $this->reviewsPayload($conflict),
             'option' => $conflict->opsi_dipilih,
-            'technicalReview' => $detail['tinjauanTeknis'],
             'recommendation' => $core === null ? null : $this->recommendationPresentation($core),
         ]);
     }
@@ -180,32 +179,29 @@ class KonflikController extends Controller
         return back()->with('success', 'Permintaan penyesuaian dikirim ke instansi pengaju.');
     }
 
-    public function saveTechnicalReview(Request $request, string $konflikId): RedirectResponse
+    public function saveOpinion(Request $request, string $konflikId): RedirectResponse
     {
-        [$roleEnum] = $this->roleContext($request);
-        $conflict = $this->scopedModel($request, $konflikId);
-
-        abort_unless($roleEnum === UserRole::DINAS_PU, 403);
+        $conflict = $this->scopedModel($request, $konflikId, agenciesOnly: true);
 
         $validated = $request->validate([
             'sikap' => ['required', 'string', 'in:MENDUKUNG,MENDUKUNG_DENGAN_SYARAT,KEBERATAN'],
             'catatan' => ['nullable', 'required_unless:sikap,MENDUKUNG', 'string', 'max:500'],
         ], [
-            'sikap.required' => 'Pilih sikap tinjauan teknis.',
-            'sikap.in' => 'Sikap tinjauan teknis tidak valid.',
+            'sikap.required' => 'Pilih pendapat Anda.',
+            'sikap.in' => 'Pilihan pendapat tidak valid.',
             'catatan.required_unless' => 'Catatan wajib diisi untuk dukungan bersyarat atau keberatan.',
             'catatan.max' => 'Catatan maksimal 500 karakter.',
         ]);
         $catatan = trim((string) ($validated['catatan'] ?? ''));
 
-        $this->coordination->simpanTinjauanTeknis(
+        $this->coordination->simpanPendapat(
             $conflict,
             $this->actor($request),
             $validated['sikap'],
             $catatan === '' ? null : $catatan,
         );
 
-        return back()->with('success', 'Tinjauan teknis Dinas PU tersimpan.');
+        return back()->with('success', 'Pendapat Anda tersimpan.');
     }
 
     public function regenerateRecommendation(Request $request, string $konflikId): RedirectResponse
@@ -403,10 +399,6 @@ class KonflikController extends Controller
             && ($applyPreview['oldMulai'] !== $applyPreview['newMulai']
                 || $applyPreview['oldSelesai'] !== $applyPreview['newSelesai']);
 
-        $technicalReview = is_array($detail['tinjauanTeknis'] ?? null)
-            ? $detail['tinjauanTeknis']
-            : null;
-
         return [
             'recommendation' => $intiTersimpan !== null
                 ? $this->recommendationPresentation($intiTersimpan)
@@ -431,7 +423,7 @@ class KonflikController extends Controller
                 'canApprove' => $canRespond && ! $hasAgreed,
                 'canRequestAdjustment' => $canRespond,
                 'canApplySchedule' => $canApplySchedule,
-                'canSaveTechnicalReview' => $roleEnum === UserRole::DINAS_PU && in_array('DINAS_PU', $agencies, true),
+                'canGiveOpinion' => $isParty,
                 'canRegenerate' => true,
                 'actorRole' => $roleEnum->value,
                 'actorRoleLabel' => $roleEnum->shortLabel(),
@@ -449,7 +441,6 @@ class KonflikController extends Controller
                 'oldLabel' => $this->formatDateId($applyPreview['oldMulai']).' - '.$this->formatDateId($applyPreview['oldSelesai']),
                 'newLabel' => $this->formatDateId($applyPreview['newMulai']).' - '.$this->formatDateId($applyPreview['newSelesai']),
             ] : null,
-            'technicalReview' => $technicalReview,
             'reviewsNotifications' => $this->notifier->riwayatKonflik($conflict, $instansi),
             'reviewStatusLabels' => self::REVIEW_LABEL,
         ];
@@ -587,7 +578,7 @@ class KonflikController extends Controller
             'rangeLabel' => $interval !== null
                 ? 'Irisan '.$interval['days'].' hari'
                 : 'Jarak waktu '.$gapDays.' hari',
-            'tinjauanTeknis' => $conflict['tinjauanTeknis'] ?? null,
+            'pendapat' => (object) ($conflict['pendapat'] ?? []),
         ];
     }
 

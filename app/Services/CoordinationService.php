@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Siklus koordinasi sebuah konflik: ajukan, setujui, minta penyesuaian, tinjau.
+ * Siklus koordinasi sebuah konflik: ajukan, setujui, minta penyesuaian, beri pendapat.
  *
  * Setiap aksi memeriksa ulang status di bawah kunci baris, karena instansi lain
  * bisa bertindak pada saat yang sama. Hak akses diperiksa oleh pemanggil.
@@ -97,19 +97,25 @@ final class CoordinationService
         });
     }
 
-    public function simpanTinjauanTeknis(Conflict $conflict, User $pelaku, string $sikap, ?string $catatan): void
+    /** Pendapat tidak mengubah status koordinasi; hanya pihak konflik yang boleh menulisnya. */
+    public function simpanPendapat(Conflict $conflict, User $pelaku, string $sikap, ?string $catatan): void
     {
         $this->terkunci($conflict, function (Conflict $conflict) use ($pelaku, $sikap, $catatan): void {
-            $conflict->update(['tinjauan_teknis' => [
-                'sikap' => $sikap,
-                'catatan' => $catatan,
-                'waktu' => now('Asia/Makassar')->toIso8601String(),
+            $instansi = (string) $pelaku->roleEnum()->instansi();
+
+            $conflict->update(['pendapat' => [
+                ...($conflict->pendapat ?? []),
+                $instansi => [
+                    'sikap' => $sikap,
+                    'catatan' => $catatan,
+                    'waktu' => now('Asia/Makassar')->toIso8601String(),
+                ],
             ]]);
 
             $this->notifier->tentangKonflik(
                 $conflict,
-                'TINJAUAN_TEKNIS',
-                'Dinas PU menyimpan tinjauan teknis konflik di '.$conflict->projectA->ruas_jalan.'.',
+                'PENDAPAT',
+                $pelaku->roleEnum()->shortLabel().' memberi pendapat tentang konflik di '.$conflict->projectA->ruas_jalan.'.',
                 $pelaku,
             );
         });

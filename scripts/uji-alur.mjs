@@ -426,15 +426,14 @@ async function putaran(server, serverKedua, adaGemini) {
         assert.ok(Array.isArray(conflicts));
     }
     await pu.buka('/rekomendasi/S1__S2');
-    const tinjauan = await pu.kirim(
-        'POST',
-        '/rekomendasi/S1__S2/tinjauan-teknis',
-        { sikap: 'MENDUKUNG', catatan: '' },
-    );
-    assert.equal(tinjauan.props.technicalReview.sikap, 'MENDUKUNG');
+    const tinjauan = await pu.kirim('POST', '/rekomendasi/S1__S2/pendapat', {
+        sikap: 'MENDUKUNG',
+        catatan: '',
+    });
+    assert.equal(tinjauan.props.conflict.pendapat.DINAS_PU.sikap, 'MENDUKUNG');
     langkah(
         9,
-        'Daftar konflik tiap peran terbuka; tinjauan teknis Dinas PU tersimpan',
+        'Daftar konflik tiap peran terbuka; pendapat Dinas PU tersimpan',
     );
 
     const superAdmin = perangkat('Super Admin');

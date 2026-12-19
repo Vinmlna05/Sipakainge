@@ -120,7 +120,7 @@ class DashboardController extends Controller
                 'sedangBerjalan' => count(array_filter($scopedProjects, fn (array $p): bool => $p['statusPelaksanaan'] === 'SEDANG_BERJALAN')),
                 'potensiKonflik' => count($activeConflicts),
                 'galiTutupGali' => count(array_filter($activeConflicts, fn (array $c): bool => $c['tipe'] === 'GALI_TUTUP_GALI')),
-                'menungguTinjauan' => count(array_filter($activeConflicts, $this->awaitsTechnicalReview(...))),
+                'menungguTinjauan' => count(array_filter($activeConflicts, $this->menungguPendapatPu(...))),
                 'perluKoordinasi' => count($conflictProjectIds),
             ],
             UserRole::PDAM => [
@@ -205,8 +205,8 @@ class DashboardController extends Controller
     /**
      * @param  array<string, mixed>  $conflict
      */
-    private function awaitsTechnicalReview(array $conflict): bool
+    private function menungguPendapatPu(array $conflict): bool
     {
-        return $conflict['tinjauanTeknis'] === null;
+        return ! isset($conflict['pendapat']['DINAS_PU']);
     }
 }

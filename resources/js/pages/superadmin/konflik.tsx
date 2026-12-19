@@ -14,7 +14,7 @@ import {
     DuaJadwal,
     DuaPilihan,
     judulJarak,
-    SIKAP,
+    teksPendapat,
 } from '@/components/petugas/rincian-konflik';
 import { warnaKonflik } from '@/lib/keadaan-peta';
 import { JEDA_POLLING } from '@/lib/polling';
@@ -27,10 +27,12 @@ function RincianProyek({
     p,
     akun,
     jawaban,
+    pendapat,
 }: {
     p: ConflictProjectDetail;
     akun: string | null;
     jawaban: string;
+    pendapat: string;
 }) {
     const baris: [string, string | null | undefined][] = [
         ['Pekerjaan', `${p.jenisLabel}, ${p.nama}`],
@@ -49,6 +51,7 @@ function RincianProyek({
         ]),
         ['Didaftarkan oleh', akun ?? 'Data contoh'],
         ['Jawaban', jawaban],
+        ['Pendapat', pendapat],
     ];
 
     return (
@@ -76,7 +79,6 @@ export default function SuperAdminKonflik({
     akun,
     reviews,
     option,
-    technicalReview,
     recommendation,
 }: SuperAdminKonflikProps) {
     usePoll(JEDA_POLLING, {}, { background: 'pause' });
@@ -127,6 +129,7 @@ export default function SuperAdminKonflik({
                                 key={p.id}
                                 p={p}
                                 akun={akun[p.id] ?? null}
+                                pendapat={teksPendapat(conflict, p.instansi)}
                                 jawaban={
                                     option === null || !jawab
                                         ? 'Belum ada usulan'
@@ -138,17 +141,6 @@ export default function SuperAdminKonflik({
                         );
                     })}
                 </div>
-                {technicalReview && (
-                    <p className="pt-catatan mt-6">
-                        <b>
-                            Tinjauan teknis Dinas PU:{' '}
-                            {SIKAP[technicalReview.sikap] ??
-                                technicalReview.sikap}
-                        </b>
-                        {technicalReview.catatan &&
-                            `. ${technicalReview.catatan}`}
-                    </p>
-                )}
             </section>
 
             <section className="pt-bagian">
