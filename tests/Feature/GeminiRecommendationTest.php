@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Conflict;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\GeminiRecommendationService;
 use App\Services\ProjectRegistry;
 use App\Support\ConflictDetector;
 use Carbon\CarbonImmutable;
@@ -22,7 +23,7 @@ beforeEach(function () {
 });
 
 /** Jawaban Gemini yang lolos validasi, untuk rekomendasi inti maupun sudut pandang. */
-function jawabanGemini(string $ringkasan = 'Ringkasan uji', array $urutanKerja = []): Closure
+function jawabanGemini(string $ringkasan = 'Ringkasan uji', array $urutanKerja = [], ?array $dasar = null): Closure
 {
     return fn (Request $request) => Http::response(['choices' => [['message' => ['content' => json_encode(
         str_contains((string) $request['messages'][0]['content'], 'sudutPandang')
@@ -39,6 +40,7 @@ function jawabanGemini(string $ringkasan = 'Ringkasan uji', array $urutanKerja =
                 'opsi1' => ['judul' => 'Dig Once', 'uraian' => 'Uraian', 'langkah' => ['a'], 'syarat' => ['b']],
                 'opsi2' => ['judul' => 'Jadwal', 'uraian' => 'Uraian', 'urutanKerja' => $urutanKerja],
                 'pertimbangan' => [['aspek' => 'Akses warga', 'catatan' => 'Catatan']],
+                'dasar' => $dasar ?? [['id' => 'PDAM_LAYANAN', 'penerapan' => 'Warga diberi tahu.'], ['id' => 'UU_KARANGAN', 'penerapan' => 'Palsu.']],
             ],
     )]]]]);
 }
@@ -187,4 +189,52 @@ test('opsi 2 boleh mempertahankan jadwal satu pihak, tetapi bukan semuanya', fun
     Cache::flush();
     geminiMenjadi(jawabanGemini('Dinas PU bergeser', [$tetap[0], $bergeser]));
     expect(propSusulan($this->pdam, 'recommendation')['source'])->toBe('gemini');
+});
+
+test('AI menerima cara kerja dan aturan, dan sumber di luar daftar dibuang', function () {
+    Http::fake(jawabanGemini());
+
+    expect(propSusulan($this->pdam, 'recommendation')['dasar'])->toBe([[
+        'id' => 'PDAM_LAYANAN',
+        'instansi' => 'Aturan untuk PDAM',
+        'judul' => 'PP 122/2015 tentang Sistem Penyediaan Air Minum',
+        'pasal' => 'Pasal 28 dan 29',
+        'penerapan' => 'Warga diberi tahu.',
+        'url' => 'https://peraturan.bpk.go.id/Details/5701/pp-no-122-tahun-2015',
+    ]]);
+
+    Http::assertSent(function (Request $request): bool {
+        $masukan = json_decode($request['messages'][1]['content'], true);
+
+        return in_array('PDAM_LAYANAN', array_column($masukan['aturan'] ?? [], 'id'), true)
+            && ! in_array('PLN_KESELAMATAN', array_column($masukan['aturan'], 'id'), true)
+            && $masukan['proyek'][0]['caraKerja']['Kedalaman'] === '1,5 m';
+    });
+});
+
+test('tahap penyusunan mengikuti proses, hanya untuk pihak yang terlibat', function () {
+    $tahap = fn () => $this->actingAs($this->pdam)->getJson(route('rekomendasi.tahap', 'S1__S2'));
+    $saatMenyusun = null;
+    $benar = jawabanGemini();
+    Http::fake(function (Request $request) use (&$saatMenyusun, $benar) {
+        $saatMenyusun ??= app(GeminiRecommendationService::class)->tahap('S1__S2');
+
+        return $benar($request);
+    });
+
+    $tahap()->assertExactJson(['tahap' => null]);
+    $this->actingAs($this->pdam)->post(route('rekomendasi.buat-ulang', 'S1__S2'))->assertSessionHas('success');
+
+    expect($saatMenyusun)->toBe(GeminiRecommendationService::TAHAP_MENYUSUN);
+    $tahap()->assertExactJson(['tahap' => null]);
+    $this->actingAs(User::factory()->withRole(UserRole::PLN)->create())
+        ->getJson(route('rekomendasi.tahap', 'S1__S2'))
+        ->assertForbidden();
+});
+
+test('aturan khusus instansi tetap tampil walau AI melewatkannya', function () {
+    Http::fake(jawabanGemini(dasar: [['id' => 'PU_PETUNJUK', 'penerapan' => 'Dinas PU mengawasi.']]));
+
+    expect(array_column(propSusulan($this->pdam, 'recommendation')['dasar'], 'id'))
+        ->toBe(['PU_PETUNJUK', 'PDAM_LAYANAN']);
 });

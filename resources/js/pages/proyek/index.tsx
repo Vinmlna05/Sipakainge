@@ -2,6 +2,7 @@ import { Head, Link, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
 import { Baris, Kepala } from '@/components/petugas/bagian';
 import { IZIN, PELAKSANAAN, rentang } from '@/components/petugas/data-petugas';
+import { useHalaman } from '@/components/petugas/halaman';
 import { tanggalSingkat } from '@/components/publik/publik-data';
 import { labelInstansi } from '@/lib/instansi';
 import { JEDA_POLLING } from '@/lib/polling';
@@ -13,7 +14,7 @@ const PILIHAN: Saringan[] = ['', 'SEDANG_BERJALAN', 'DIRENCANAKAN', 'SELESAI'];
 
 function lencana(p: ProjectListItem) {
     if (p.izinBlockedReason) {
-        return { teks: 'Izin tertahan konflik', nada: 'merah' };
+        return { teks: 'Izin tertahan', nada: 'merah' };
     }
 
     return p.statusIzin ? IZIN[p.statusIzin] : undefined;
@@ -66,6 +67,8 @@ export default function ProyekIndex({
             (!instansi || p.instansi === instansi) &&
             cocok(p, cari),
     );
+    const utama = useHalaman(tampil, `${status}|${instansi}|${cari}`);
+    const zona = useHalaman(lain);
 
     return (
         <>
@@ -129,15 +132,16 @@ export default function ProyekIndex({
             </div>
 
             <section className="pt-bagian" aria-live="polite">
-                {tampil.length > 0 ? (
+                {utama.isi.length > 0 ? (
                     <ul>
-                        {tampil.map((p) => (
+                        {utama.isi.map((p) => (
                             <BarisProyek key={p.id} p={p} hariIni={today} />
                         ))}
                     </ul>
                 ) : (
                     <p className="pt-kosong">Tidak ada proyek yang cocok.</p>
                 )}
+                {utama.tombol}
             </section>
 
             {lain.length > 0 && (
@@ -147,7 +151,7 @@ export default function ProyekIndex({
                             Jalan yang dipakai instansi lain ({lain.length})
                         </summary>
                         <ul>
-                            {lain.map((p) => (
+                            {zona.isi.map((p) => (
                                 <li key={p.id} className="pb-baris">
                                     <span className="pb-baris__tgl">
                                         <small>
@@ -165,6 +169,7 @@ export default function ProyekIndex({
                                 </li>
                             ))}
                         </ul>
+                        {zona.tombol}
                     </details>
                 </section>
             )}

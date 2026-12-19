@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Models\Conflict;
 use App\Models\LoginEvent;
+use App\Models\Project;
 use App\Models\RoleAudit;
 use App\Models\User;
+use App\Support\Instansi;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +21,8 @@ use Inertia\Response;
 
 class SuperAdminController extends Controller
 {
+    private const MAKS_CATATAN_LOGIN = 500;
+
     public function index(Request $request, string $section = 'ringkasan'): Response
     {
         $allowedSections = ['ringkasan', 'pengguna', 'peran', 'aktivitas'];
@@ -70,7 +75,7 @@ class SuperAdminController extends Controller
 
         $recentEventsRaw = LoginEvent::query()
             ->orderByDesc('created_at')
-            ->limit(40)
+            ->limit(self::MAKS_CATATAN_LOGIN)
             ->get();
 
         $seenHashesPerUser = [];
@@ -164,11 +169,43 @@ class SuperAdminController extends Controller
                 'activeSuperAdmins' => $activeSuperAdmins,
             ],
             'alerts' => $alerts,
+            'bentrok' => $this->bentrok(),
             'users' => $users,
             'roles' => $roles,
             'loginEvents' => $loginEvents,
             'roleAudits' => $roleAudits,
         ]);
+    }
+
+    /**
+     * Konflik yang belum selesai, hanya untuk dibaca. Nama proyek, PIC, izin, dan
+     * kemajuan sengaja tidak ikut: Super Admin tidak mengoperasikan proyek.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function bentrok(): array
+    {
+        $pihak = fn (Project $p): array => [
+            'instansi' => Instansi::label($p->instansi),
+            'akun' => $p->pembuat?->name,
+            'mulai' => $p->tanggal_mulai,
+            'selesai' => $p->tanggal_selesai,
+        ];
+
+        return array_values(Conflict::query()
+            ->with(['projectA.pembuat', 'projectB.pembuat'])
+            ->where('status', '!=', 'TERSELESAIKAN')
+            ->latest('detected_at')
+            ->get()
+            ->map(fn (Conflict $c): array => [
+                'id' => $c->kode(),
+                'ruasJalan' => $c->projectA->ruas_jalan,
+                'tipe' => $c->tipe,
+                'status' => $c->status,
+                'ringkasanWaktu' => $c->ringkasan_waktu,
+                'pihak' => [$pihak($c->projectA), $pihak($c->projectB)],
+            ])
+            ->all());
     }
 
     public function storeUser(Request $request): RedirectResponse

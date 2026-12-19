@@ -77,6 +77,14 @@ function daftarTugas({
         ...projects
             .filter((p) => !p.isZoneOnly && p.statusIzin === 'PERLU_REVISI')
             .map((p) => tugasIzin(p, 'Perbaiki')),
+        ...projects
+            .filter(
+                (p) =>
+                    !p.isZoneOnly &&
+                    p.statusIzin === 'DALAM_PENGAJUAN' &&
+                    (p.dokumenKurang ?? []).length > 0,
+            )
+            .map((p) => tugasIzin(p, 'Lengkapi')),
         ...conflicts.flatMap((k) => {
             const tugas = k.tugas[instansi ?? ''];
 

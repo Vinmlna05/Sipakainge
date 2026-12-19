@@ -7,6 +7,7 @@ import {
     STATUS_KONFLIK,
     TUGAS,
 } from '@/components/petugas/data-petugas';
+import { useHalaman } from '@/components/petugas/halaman';
 import { PetaPetugas } from '@/components/petugas/peta-petugas';
 import { JEDA_POLLING } from '@/lib/polling';
 import type {
@@ -39,6 +40,7 @@ export default function KonflikIndex({
 
     const aktif = conflicts.filter((k) => k.status !== 'TERSELESAIKAN');
     const tampil = conflicts.filter((k) => !status || k.status === status);
+    const { isi, tombol } = useHalaman(tampil, status);
     const proyek = [
         ...new Map(
             tampil
@@ -77,9 +79,9 @@ export default function KonflikIndex({
             </div>
 
             <section className="pt-bagian" aria-live="polite">
-                {tampil.length > 0 ? (
+                {isi.length > 0 ? (
                     <ul>
-                        {tampil.map((k) => {
+                        {isi.map((k) => {
                             const tugas = k.tugas[instansi ?? ''];
 
                             return (
@@ -103,6 +105,7 @@ export default function KonflikIndex({
                 ) : (
                     <p className="pt-kosong">Tidak ada konflik di sini.</p>
                 )}
+                {tombol}
             </section>
 
             {proyek.length > 0 && (

@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { BatasGalatPeta } from '@/components/peta/batas-galat-peta';
 import { Baris, Isian, Kepala } from '@/components/petugas/bagian';
 import { JENIS_KONFLIK, rentang } from '@/components/petugas/data-petugas';
+import { IsianCaraKerja } from '@/components/petugas/isian-cara-kerja';
 import { labelInstansi } from '@/lib/instansi';
 import type {
     ProjectConflictReport,
@@ -119,6 +120,7 @@ export default function ProyekForm({
     instansiOptions,
     jenisPerInstansi,
     dampakOptions,
+    caraKerjaForm,
     kelurahanGroups,
     ruasJalan,
     zonaTerpakai,
@@ -139,6 +141,8 @@ export default function ProyekForm({
         dampakAkses: initial.dampakAkses,
         dampakKeterangan: initial.dampakKeterangan ?? '',
         koridor: initial.koridor,
+        caraKerja: initial.caraKerja,
+        dokumen: initial.dokumen,
     });
     const jenis = jenisPerInstansi[data.instansi] ?? {};
     const contoh = CONTOH[data.instansi] ?? CONTOH.DINAS_PU;
@@ -196,7 +200,7 @@ export default function ProyekForm({
             )}
 
             <form className="pt-bagian" onSubmit={kirim}>
-                <div className="pt-form">
+                <div className="pt-form is-lebar">
                     <h2>Pekerjaan</h2>
                     {!instansiLocked && (
                         <Isian label="Instansi" galat={errors.instansi}>
@@ -355,20 +359,24 @@ export default function ProyekForm({
                             )}
                         </Isian>
                     </div>
-                    <BatasGalatPeta onGalat={() => undefined}>
-                        <Suspense
-                            fallback={<p className="pt-kosong">Memuat peta…</p>}
-                        >
-                            <PilihKoridor
-                                titik={data.koridor}
-                                onUbah={(koridor) =>
-                                    setData('koridor', koridor)
+                    <div className="pt-form__peta">
+                        <BatasGalatPeta onGalat={() => undefined}>
+                            <Suspense
+                                fallback={
+                                    <p className="pt-kosong">Memuat peta…</p>
                                 }
-                                zona={zonaTerpakai}
-                                pusat={ruasJalan[data.ruasJalan]?.pusat}
-                            />
-                        </Suspense>
-                    </BatasGalatPeta>
+                            >
+                                <PilihKoridor
+                                    titik={data.koridor}
+                                    onUbah={(koridor) =>
+                                        setData('koridor', koridor)
+                                    }
+                                    zona={zonaTerpakai}
+                                    pusat={ruasJalan[data.ruasJalan]?.pusat}
+                                />
+                            </Suspense>
+                        </BatasGalatPeta>
+                    </div>
                     {galatKoridor && (
                         <p role="alert" className="pt-salah">
                             {galatKoridor}
@@ -408,6 +416,16 @@ export default function ProyekForm({
                             )}
                         </Isian>
                     </div>
+
+                    <IsianCaraKerja
+                        instansi={data.instansi}
+                        bahan={caraKerjaForm}
+                        nilai={data.caraKerja}
+                        dokumen={data.dokumen}
+                        galat={errors as Record<string, string | undefined>}
+                        onUbah={(nilai) => setData('caraKerja', nilai)}
+                        onDokumen={(nilai) => setData('dokumen', nilai)}
+                    />
 
                     <h2 className="mt-6">Untuk warga</h2>
                     <div className="pt-form__baris">

@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Conflict;
 use App\Models\LoginEvent;
+use App\Models\Project;
 use App\Models\RoleAudit;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -166,4 +168,23 @@ test('waktu login tampil dalam WITA, bukan maju delapan jam', function () {
     $this->get(route('superadmin.aktivitas'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('loginEvents.0.timeFormatted', '19 Des 2026, 21:43 WITA'));
+});
+
+test('super admin melihat konflik jadwal tanpa data proyek lainnya', function () {
+    $this->seed(DatabaseSeeder::class);
+    $isp = User::query()->where('email', 'isp@gmail.com')->firstOrFail();
+    Project::query()->whereKey(4)->update(['created_by' => $isp->id, 'pic_nama' => 'PIC Rahasia', 'nama' => 'Nama Rahasia']);
+
+    $this->actingAs(User::query()->where('email', 'superadmin@gmail.com')->firstOrFail())
+        ->get(route('superadmin'))
+        ->assertOk()
+        ->assertDontSee('PIC Rahasia')
+        ->assertDontSee('Nama Rahasia')
+        ->assertInertia(function (Assert $page) use ($isp) {
+            $bentrok = collect($page->toArray()['props']['bentrok']);
+
+            expect($bentrok)->toHaveCount(Conflict::query()->where('status', '!=', 'TERSELESAIKAN')->count())
+                ->and($bentrok->flatMap(fn (array $k) => $k['pihak'])->pluck('akun'))->toContain($isp->name)
+                ->and(array_keys($bentrok->first()))->toBe(['id', 'ruasJalan', 'tipe', 'status', 'ringkasanWaktu', 'pihak']);
+        });
 });

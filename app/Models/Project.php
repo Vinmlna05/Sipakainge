@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -24,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string $tanggal_mulai
  * @property string $tanggal_selesai
  * @property list<array{0: float|int, 1: float|int}> $koridor
+ * @property array<string, string|float|int>|null $cara_kerja
+ * @property list<string>|null $dokumen
  * @property string $status_izin
  * @property string|null $catatan_admin
  * @property string $status_pelaksanaan
@@ -31,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property string $dampak_akses
  * @property string|null $dampak_keterangan
  * @property int|null $created_by
+ * @property-read User|null $pembuat
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -45,6 +49,8 @@ use Illuminate\Support\Carbon;
     'tanggal_mulai',
     'tanggal_selesai',
     'koridor',
+    'cara_kerja',
+    'dokumen',
     'status_izin',
     'catatan_admin',
     'status_pelaksanaan',
@@ -73,8 +79,20 @@ class Project extends Model
         return [
             'kelurahan' => 'array',
             'koridor' => 'array',
+            'cara_kerja' => 'array',
+            'dokumen' => 'array',
             'progres' => 'integer',
         ];
+    }
+
+    /**
+     * Akun yang mendaftarkan proyek, kosong untuk data contoh.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function pembuat(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /** Kode yang dilihat pengguna dan dipakai di URL, misalnya `S9`. */

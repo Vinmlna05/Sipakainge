@@ -43,6 +43,8 @@ function isianProyek(array $ubah = []): array
         'dampakAkses' => 'PENYEMPITAN_LAJUR',
         'dampakKeterangan' => null,
         'koridor' => [[119.4566, -5.17603], [119.4572, -5.1763]],
+        'caraKerja' => ['metode' => 'GALIAN_TERBUKA', 'posisi' => 'LUAR_BAHU', 'kedalaman' => 1.5, 'pemulihan' => 'SEMULA', 'lalulintas' => 'BERGANTIAN'],
+        'dokumen' => ['SURAT_PERMOHONAN', 'SURAT_PERNYATAAN', 'GAMBAR_TEKNIS', 'IZIN_USAHA', 'JAMINAN'],
         ...$ubah,
     ];
 }

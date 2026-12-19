@@ -35,6 +35,7 @@ Route::middleware(['auth', 'verified', 'role:ADMIN_PEMKOT,DINAS_PU,PDAM,PLN,ISP'
 
     Route::get('rekomendasi', [KonflikController::class, 'recommendationIndex'])->name('rekomendasi.index');
     Route::get('rekomendasi/{konflikId}', [KonflikController::class, 'recommendation'])->name('rekomendasi.show');
+    Route::get('rekomendasi/{konflikId}/tahap', [KonflikController::class, 'recommendationStage'])->name('rekomendasi.tahap');
     Route::post('rekomendasi/{konflikId}/ajukan', [KonflikController::class, 'submitCoordination'])->name('rekomendasi.ajukan');
     Route::post('rekomendasi/{konflikId}/setujui', [KonflikController::class, 'approveProposal'])->name('rekomendasi.setujui');
     Route::post('rekomendasi/{konflikId}/minta-penyesuaian', [KonflikController::class, 'requestAdjustment'])->name('rekomendasi.minta-penyesuaian');

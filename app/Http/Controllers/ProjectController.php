@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Models\Project;
 use App\Services\ProjectRegistry;
+use App\Support\CaraKerja;
 use App\Support\FieldInsights;
 use App\Support\Instansi;
 use App\Support\JenisPekerjaan;
@@ -201,6 +202,9 @@ class ProjectController extends Controller
             'picNama' => $fullAccess ? $project['picNama'] : null,
             'picKontak' => $fullAccess ? $project['picKontak'] : null,
             'catatanAdmin' => $fullAccess ? $project['catatanAdmin'] : null,
+            'caraKerja' => CaraKerja::baca($project['caraKerja']),
+            'terlaluDangkal' => CaraKerja::terlaluDangkal($project['caraKerja']),
+            'dokumenKurang' => $fullAccess ? $project['dokumenKurang'] : [],
             'isZoneOnly' => false,
         ];
 
@@ -259,6 +263,8 @@ class ProjectController extends Controller
             'statusPelaksanaan' => 'DIRENCANAKAN',
             'progres' => 0,
             'koridor' => [],
+            'caraKerja' => [],
+            'dokumen' => [],
         ];
 
         return Inertia::render(
@@ -406,6 +412,8 @@ class ProjectController extends Controller
             'dampak_akses' => $data['dampakAkses'],
             'dampak_keterangan' => $data['dampakKeterangan'],
             'koridor' => $data['koridor'],
+            'cara_kerja' => $data['caraKerja'],
+            'dokumen' => $data['dokumen'],
         ];
     }
 
@@ -451,6 +459,7 @@ class ProjectController extends Controller
                 array_combine(array_keys(self::INSTANSI), array_keys(self::INSTANSI)),
             ),
             'dampakOptions' => Project::DAMPAK_LABEL,
+            'caraKerjaForm' => CaraKerja::form(),
             'kelurahanGroups' => Kelurahan::GRUP,
             'ruasJalan' => self::RUAS_JALAN,
             'zonaTerpakai' => $this->zonaTerpakai($initial['id']),
@@ -510,6 +519,8 @@ class ProjectController extends Controller
                 fn (array $point): array => [(float) $point[0], (float) $point[1]],
                 $project['koridor'],
             ),
+            'caraKerja' => $project['caraKerja'] ?? [],
+            'dokumen' => $project['dokumen'] ?? [],
         ];
     }
 
@@ -533,7 +544,9 @@ class ProjectController extends Controller
             'dampakKeterangan' => ['nullable', 'string', 'max:140'],
             'koridor' => ['required', 'array', 'min:1', 'max:30'],
             'koridor.*' => ['array', 'size:2'],
+            ...CaraKerja::aturan($instansi, $request->input('caraKerja.metode')),
         ], [
+            ...CaraKerja::pesan(),
             'nama.required' => 'Nama proyek wajib diisi.',
             'nama.max' => 'Nama proyek maksimal 120 karakter.',
             'instansi.required' => 'Instansi wajib dipilih.',
@@ -622,6 +635,8 @@ class ProjectController extends Controller
         $data = $validator->validate();
 
         $data['kelurahan'] = array_values(array_unique(array_map('strval', $data['kelurahan'])));
+        $data['caraKerja'] = CaraKerja::rapikan($instansi, $data['caraKerja']);
+        $data['dokumen'] = array_values(array_unique($data['dokumen'] ?? []));
         $data['dampakKeterangan'] = isset($data['dampakKeterangan']) && trim((string) $data['dampakKeterangan']) !== ''
             ? trim((string) $data['dampakKeterangan'])
             : null;

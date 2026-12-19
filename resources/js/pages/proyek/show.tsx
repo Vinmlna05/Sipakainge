@@ -82,6 +82,12 @@ function FormIzin({ p }: { p: ProjectDetailItem }) {
                     Belum bisa diizinkan. {p.izinBlockedReason}
                 </p>
             )}
+            {p.terlaluDangkal && (
+                <p className="pt-catatan is-salah">
+                    Kedalaman galian kurang dari 1,5 m, batas di Permen PU
+                    20/2010 Pasal 12.
+                </p>
+            )}
             <Pilihan
                 judul="Keputusan"
                 nilai={status}
@@ -216,6 +222,24 @@ export default function ProyekShow({
                 </section>
             )}
 
+            {penuh &&
+                !canValidatePermit &&
+                p.statusIzin !== 'BERIZIN' &&
+                p.dokumenKurang.length > 0 && (
+                    <section className="pt-bagian is-putih">
+                        <p className="pt-catatan">
+                            <b>Lengkapi dokumen izin.</b> Belum ada:{' '}
+                            {p.dokumenKurang.join(', ')}.{' '}
+                            <Link
+                                href={`/proyek/${p.id}/edit`}
+                                className="pt-tautan"
+                            >
+                                Lengkapi
+                            </Link>
+                        </p>
+                    </section>
+                )}
+
             <dl className="pb-fakta">
                 <div>
                     <dt>Jadwal</dt>
@@ -235,9 +259,7 @@ export default function ProyekShow({
                         <dt>Izin</dt>
                         <dd>
                             {IZIN[p.statusIzin].teks}
-                            {p.izinBlockedReason && (
-                                <small>Tertahan konflik</small>
-                            )}
+                            {p.izinBlockedReason && <small>Tertahan</small>}
                         </dd>
                     </div>
                 )}
@@ -303,6 +325,12 @@ export default function ProyekShow({
                             <dd>{p.jenisLabel}</dd>
                             <dt>Kelurahan</dt>
                             <dd>{p.kelurahan.join(', ')}</dd>
+                            {p.caraKerja.map(({ label, nilai }) => (
+                                <div key={label} className="contents">
+                                    <dt>{label}</dt>
+                                    <dd>{nilai}</dd>
+                                </div>
+                            ))}
                             {p.picNama && (
                                 <>
                                     <dt>Penanggung jawab</dt>

@@ -6,6 +6,7 @@ use App\Exceptions\AksiDitolak;
 use App\Models\Conflict;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\CaraKerja;
 use App\Support\ConflictDetector;
 use App\Support\Instansi;
 use Carbon\CarbonImmutable;
@@ -265,6 +266,7 @@ final class ProjectRegistry
     {
         $penentuBerubah = $project->isDirty(self::KOLOM_PENENTU_KONFLIK);
         $pengunciLama = $this->idPengunci($project);
+        $dokumenDicabut = $project->isDirty(['dokumen', 'instansi']) && $this->dokumenKurang($project) !== [];
 
         $project->save();
 
@@ -279,6 +281,19 @@ final class ProjectRegistry
                 [$project->instansi, Instansi::PEMKOT],
                 'IZIN_DIUBAH',
                 'Izin '.$project->nama.' kembali ke Dalam pengajuan karena perubahan jadwal atau koridor menimbulkan konflik.',
+                $pelaku,
+            );
+        }
+
+        // Izin keluar berdasarkan dokumen itu, jadi ikut gugur bila dokumennya ditarik.
+        if ($project->status_izin === 'BERIZIN' && $dokumenDicabut) {
+            $project->update(['status_izin' => 'DALAM_PENGAJUAN']);
+
+            $this->notifier->tentangProyek(
+                $project,
+                [$project->instansi, Instansi::PEMKOT],
+                'IZIN_DIUBAH',
+                'Izin '.$project->nama.' kembali ke Dalam pengajuan karena dokumennya tidak lengkap lagi.',
                 $pelaku,
             );
         }
@@ -480,7 +495,9 @@ final class ProjectRegistry
             ->first();
 
         if ($pengunci === null) {
-            return null;
+            $kurang = $this->dokumenKurang($project);
+
+            return $kurang === [] ? null : 'Dokumen belum ada: '.implode(', ', $kurang).'.';
         }
 
         $lawan = $pengunci->project_a_id === $project->id ? $pengunci->projectB : $pengunci->projectA;
@@ -489,6 +506,14 @@ final class ProjectRegistry
             ? 'Konflik gali-tutup-gali (ungu)'
             : 'Konflik lokasi & jadwal (merah)')
             .' dengan '.Instansi::label($lawan->instansi).' belum disepakati.';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function dokumenKurang(Project $project): array
+    {
+        return CaraKerja::dokumenKurang($project->instansi, $project->dokumen);
     }
 
     /**
@@ -514,6 +539,9 @@ final class ProjectRegistry
             'dampakLabel' => $project->dampakLabel(),
             'dampakKeterangan' => $project->dampak_keterangan,
             'koridor' => $project->koridor,
+            'caraKerja' => $project->cara_kerja,
+            'dokumen' => $project->dokumen,
+            'dokumenKurang' => $this->dokumenKurang($project),
             'picNama' => $project->pic_nama,
             'picKontak' => $project->pic_kontak,
             'catatanAdmin' => $project->catatan_admin,

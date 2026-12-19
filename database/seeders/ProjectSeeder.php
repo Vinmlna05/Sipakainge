@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Project;
 use App\Services\ProjectRegistry;
+use App\Support\CaraKerja;
 use Illuminate\Database\Seeder;
 
 /**
@@ -23,6 +24,8 @@ class ProjectSeeder extends Seeder
     public function run(ProjectRegistry $registry): void
     {
         if (Project::query()->exists()) {
+            $this->lengkapiProyekLama();
+
             return;
         }
 
@@ -52,6 +55,7 @@ class ProjectSeeder extends Seeder
                 'tanggal_mulai' => $hariIni->addDays($mulai)->format('Y-m-d'),
                 'tanggal_selesai' => $hariIni->addDays($selesai)->format('Y-m-d'),
                 'koridor' => $koridor,
+                ...$this->caraKerja($instansi, $dampak),
                 'status_izin' => $izin,
                 'status_pelaksanaan' => $pelaksanaan,
                 'progres' => $progres,
@@ -63,5 +67,32 @@ class ProjectSeeder extends Seeder
         }
 
         $registry->periksaSemua();
+    }
+
+    /** Proyek contoh yang dibuat sebelum ada isian cara kerja. Proyek buatan pengguna tidak disentuh. */
+    private function lengkapiProyekLama(): void
+    {
+        Project::query()
+            ->whereNull('created_by')
+            ->whereNull('cara_kerja')
+            ->get()
+            ->each(fn (Project $p) => $p->update($this->caraKerja($p->instansi, $p->dampak_akses)));
+    }
+
+    /**
+     * @return array{cara_kerja: array<string, string|float>, dokumen: list<string>}
+     */
+    private function caraKerja(string $instansi, string $dampak): array
+    {
+        return [
+            'cara_kerja' => CaraKerja::rapikan($instansi, [
+                'metode' => $instansi === 'ISP' ? 'BOR_MENDATAR' : 'GALIAN_TERBUKA',
+                'posisi' => 'LUAR_BAHU',
+                'kedalaman' => CaraKerja::KEDALAMAN_MINIMAL,
+                'pemulihan' => 'SEMULA',
+                'lalulintas' => $dampak === 'TIDAK_ADA' ? 'RAMBU' : 'BERGANTIAN',
+            ]),
+            'dokumen' => CaraKerja::semuaDokumen($instansi),
+        ];
     }
 }
