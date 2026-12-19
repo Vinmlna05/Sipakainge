@@ -243,6 +243,20 @@ function proyekIsp(mulai, selesai) {
         dampakAkses: 'PENYEMPITAN_LAJUR',
         dampakKeterangan: null,
         koridor: KORIDOR_AROEPALA,
+        caraKerja: {
+            metode: 'BOR_MENDATAR',
+            posisi: 'LUAR_BAHU',
+            kedalaman: 1.5,
+            pemulihan: 'SEMULA',
+            lalulintas: 'BERGANTIAN',
+        },
+        dokumen: [
+            'SURAT_PERMOHONAN',
+            'SURAT_PERNYATAAN',
+            'GAMBAR_TEKNIS',
+            'IZIN_USAHA',
+            'JAMINAN',
+        ],
     };
 }
 
@@ -339,6 +353,10 @@ async function putaran(server, serverKedua, adaGemini) {
         );
         assert.equal(a.sudutPandang.source, sumber, a.sudutPandang.error);
         assert.equal(b.sudutPandang.source, sumber, b.sudutPandang.error);
+        assert.ok(
+            a.rekomendasi.dasar.length > 0,
+            'Saran harus menyebut sumber aturannya',
+        );
         assert.ok(a.tampil < 5000, 'Halaman harus tampil sebelum Gemini');
         assert.ok(!JSON.stringify(b).includes('PIC Rahasia'));
         langkah(

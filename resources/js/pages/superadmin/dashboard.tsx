@@ -1,8 +1,16 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
 import { Dialog, Isian, Kepala, Pilihan } from '@/components/petugas/bagian';
+import {
+    JENIS_KONFLIK,
+    rentang,
+    STATUS_KONFLIK,
+} from '@/components/petugas/data-petugas';
+import { useHalaman } from '@/components/petugas/halaman';
+import { JEDA_POLLING } from '@/lib/polling';
 import type { UserRoleCode } from '@/types/auth';
 import type {
+    BentrokItem,
     LoginEventItem,
     ManagedUserItem,
     RoleAuditItem,
@@ -14,8 +22,6 @@ import type {
 const TAUTAN_PERINGATAN: Record<string, string> = {
     'failed-logins': '/superadmin/aktivitas-login',
 };
-
-const ISI_PER_HALAMAN = 10;
 
 export default function SuperAdmin(props: SuperAdminProps) {
     switch (props.activeSection) {
@@ -30,7 +36,58 @@ export default function SuperAdmin(props: SuperAdminProps) {
     }
 }
 
-function Ringkasan({ stats, alerts }: SuperAdminProps) {
+function JadwalBentrok({ bentrok }: { bentrok: BentrokItem[] }) {
+    const { isi, tombol } = useHalaman(bentrok);
+
+    return (
+        <section className="pt-bagian">
+            <h2>
+                {bentrok.length > 0
+                    ? `${bentrok.length} konflik jadwal`
+                    : 'Konflik jadwal'}
+            </h2>
+            {isi.length > 0 ? (
+                <ul>
+                    {isi.map((k) => (
+                        <li key={k.id} className="pb-baris">
+                            <span className="pb-baris__tgl">
+                                <small>{STATUS_KONFLIK[k.status]}</small>
+                                {k.pihak.map((p) => p.instansi).join(' dan ')}
+                            </span>
+                            <span className="pb-baris__isi">
+                                <b>{k.ruasJalan}</b>
+                                {k.pihak.map((p, i) => (
+                                    <span key={i}>
+                                        {p.instansi}:{' '}
+                                        {rentang(p.mulai, p.selesai)}
+                                        {p.akun && `, oleh ${p.akun}`}
+                                    </span>
+                                ))}
+                            </span>
+                            <span
+                                className="pb-dampak"
+                                data-nada={JENIS_KONFLIK[k.tipe].nada}
+                            >
+                                {JENIS_KONFLIK[k.tipe].teks}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="pt-kosong">Tidak ada jadwal yang bentrok.</p>
+            )}
+            {tombol}
+        </section>
+    );
+}
+
+function Ringkasan({ stats, alerts, bentrok }: SuperAdminProps) {
+    usePoll(
+        JEDA_POLLING,
+        { only: ['bentrok', 'alerts', 'stats'] },
+        { background: 'pause' },
+    );
+
     return (
         <>
             <Head title="Ringkasan akun" />
@@ -62,6 +119,7 @@ function Ringkasan({ stats, alerts }: SuperAdminProps) {
                     <p className="pt-kosong">Semua aman.</p>
                 )}
             </section>
+            <JadwalBentrok bentrok={bentrok} />
             <dl className="pb-fakta">
                 <div>
                     <dt>Akun aktif</dt>
@@ -101,6 +159,7 @@ function Pengguna({
                 .toLowerCase()
                 .includes(cari.trim().toLowerCase()),
     );
+    const { isi, tombol } = useHalaman(tampil, `${peran}|${cari}`);
 
     return (
         <>
@@ -139,9 +198,9 @@ function Pengguna({
                 />
             </div>
             <section className="pt-bagian" aria-live="polite">
-                {tampil.length > 0 ? (
+                {isi.length > 0 ? (
                     <ul>
-                        {tampil.map((u) => (
+                        {isi.map((u) => (
                             <li key={u.id} className="pb-baris">
                                 <span className="pb-baris__tgl">
                                     <small>
@@ -176,6 +235,7 @@ function Pengguna({
                 ) : (
                     <p className="pt-kosong">Tidak ada akun yang cocok.</p>
                 )}
+                {tombol}
             </section>
             {dialog === 'baru' && (
                 <TambahAkun roles={roles} onTutup={() => setDialog(null)} />
@@ -431,9 +491,9 @@ function Peran({
 
 function Aktivitas({ events }: { events: LoginEventItem[] }) {
     const [status, setStatus] = useState<LoginEventItem['status'] | ''>('');
-    const [jumlah, setJumlah] = useState(ISI_PER_HALAMAN);
 
     const tampil = events.filter((e) => !status || e.status === status);
+    const { isi, tombol } = useHalaman(tampil, status);
 
     return (
         <>
@@ -458,10 +518,7 @@ function Aktivitas({ events }: { events: LoginEventItem[] }) {
                             key={teks}
                             type="button"
                             aria-pressed={status === nilai}
-                            onClick={() => {
-                                setStatus(nilai);
-                                setJumlah(ISI_PER_HALAMAN);
-                            }}
+                            onClick={() => setStatus(nilai)}
                         >
                             {teks}
                         </button>
@@ -469,9 +526,9 @@ function Aktivitas({ events }: { events: LoginEventItem[] }) {
                 </div>
             </div>
             <section className="pt-bagian" aria-live="polite">
-                {tampil.length > 0 ? (
+                {isi.length > 0 ? (
                     <ul>
-                        {tampil.slice(0, jumlah).map((e) => (
+                        {isi.map((e) => (
                             <li key={e.id} className="pb-baris">
                                 <span className="pb-baris__tgl">
                                     <small>{e.timeFormatted}</small>
@@ -496,15 +553,7 @@ function Aktivitas({ events }: { events: LoginEventItem[] }) {
                 ) : (
                     <p className="pt-kosong">Belum ada aktivitas.</p>
                 )}
-                {tampil.length > jumlah && (
-                    <button
-                        type="button"
-                        className="pt-tombol mt-5"
-                        onClick={() => setJumlah((n) => n + ISI_PER_HALAMAN)}
-                    >
-                        Tampilkan lagi
-                    </button>
-                )}
+                {tombol}
             </section>
         </>
     );

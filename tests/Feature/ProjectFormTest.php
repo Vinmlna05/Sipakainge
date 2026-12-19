@@ -26,6 +26,8 @@ function projectFormPayload(array $overrides = []): array
         'dampakAkses' => 'PENYEMPITAN_LAJUR',
         'dampakKeterangan' => 'Satu lajur ditutup sementara.',
         'koridor' => [[119.4566, -5.17603], [119.4572, -5.1763]],
+        'caraKerja' => ['metode' => 'GALIAN_TERBUKA', 'posisi' => 'LUAR_BAHU', 'kedalaman' => 1.5, 'pemulihan' => 'SEMULA', 'lalulintas' => 'BERGANTIAN'],
+        'dokumen' => ['SURAT_PERMOHONAN', 'SURAT_PERNYATAAN', 'GAMBAR_TEKNIS', 'IZIN_USAHA', 'JAMINAN'],
     ], $overrides);
 }
 
@@ -176,4 +178,49 @@ test('jenis pekerjaan harus milik instansi akun, bukan instansi yang dikirim for
     expect(Project::query()->latest('id')->first())
         ->instansi->toBe('PLN')
         ->jenis_pekerjaan->toBe('GARDU_LISTRIK');
+});
+
+test('utilitas wajib mengisi cara kerja, sedangkan Dinas PU hanya pengaturan lalu lintas', function () {
+    $this->actingAs(User::factory()->isp()->create())
+        ->post(route('proyek.store'), projectFormPayload(['caraKerja' => ['lalulintas' => 'RAMBU']]))
+        ->assertSessionHasErrors(['caraKerja.metode', 'caraKerja.posisi', 'caraKerja.kedalaman', 'caraKerja.pemulihan']);
+
+    $this->post(route('proyek.store'), projectFormPayload(['caraKerja' => [
+        'metode' => 'TANPA_GALIAN', 'posisi' => 'TROTOAR', 'kedalaman' => '', 'pemulihan' => 'SEMULA', 'lalulintas' => 'RAMBU',
+    ]]))->assertSessionHasNoErrors();
+    expect(Project::query()->latest('id')->first()->cara_kerja)->not->toHaveKey('kedalaman');
+
+    $this->actingAs(User::factory()->withRole(UserRole::DINAS_PU)->create())
+        ->post(route('proyek.store'), projectFormPayload([
+            'instansi' => 'DINAS_PU',
+            'jenisPekerjaan' => 'DRAINASE',
+            'caraKerja' => ['lalulintas' => 'RAMBU', 'metode' => 'diabaikan'],
+            'dokumen' => [],
+        ]))
+        ->assertSessionHasNoErrors();
+    expect(Project::query()->latest('id')->first()->cara_kerja)->toBe(['lalulintas' => 'RAMBU']);
+});
+
+test('izin terkunci selama dokumen belum lengkap dan gugur bila dokumennya ditarik', function () {
+    $isp = User::factory()->isp()->create();
+    $admin = User::factory()->withRole(UserRole::ADMIN_PEMKOT)->create();
+    $hari = CarbonImmutable::now('Asia/Makassar');
+    $bebas = fn (array $dokumen): array => projectFormPayload([
+        'tanggalMulai' => $hari->addDays(80)->format('Y-m-d'),
+        'tanggalSelesai' => $hari->addDays(90)->format('Y-m-d'),
+        'dokumen' => $dokumen,
+    ]);
+    $lengkap = projectFormPayload()['dokumen'];
+    $izinkan = fn () => $this->actingAs($admin)->patch(route('proyek.izin', 'S9'), ['statusIzin' => 'BERIZIN']);
+
+    $this->actingAs($isp)->post(route('proyek.store'), $bebas(['IZIN_USAHA']));
+    $izinkan()->assertSessionHas('error', fn (string $pesan): bool => str_contains($pesan, 'Surat permohonan')
+        && ! str_contains($pesan, 'Izin usaha'));
+
+    $this->actingAs($isp)->put(route('proyek.update', 'S9'), $bebas($lengkap));
+    $izinkan()->assertSessionHas('success');
+    expect(Project::query()->findOrFail(9)->status_izin)->toBe('BERIZIN');
+
+    $this->actingAs($isp)->put(route('proyek.update', 'S9'), $bebas(['IZIN_USAHA']));
+    expect(Project::query()->findOrFail(9)->status_izin)->toBe('DALAM_PENGAJUAN');
 });

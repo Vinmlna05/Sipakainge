@@ -18,6 +18,8 @@ export type ProjectItem = {
     koridor: [number, number][];
     conflictIds: string[];
     izinBlockedReason: string | null;
+    /** Hanya ada untuk proyek sendiri dan Admin. */
+    dokumenKurang?: string[];
     isZoneOnly: boolean;
 };
 
@@ -141,6 +143,9 @@ export type ProjectDetailItem = Omit<
     picNama: string | null;
     picKontak: string | null;
     catatanAdmin: string | null;
+    caraKerja: { label: string; nilai: string }[];
+    terlaluDangkal: boolean;
+    dokumenKurang: string[];
 };
 
 export type ProjectDetailProps = {
@@ -177,6 +182,14 @@ export type ProjectConflictReport = {
     statusPelaksanaan: ProjectItem['statusPelaksanaan'];
 };
 
+export type CaraKerja = {
+    metode?: string;
+    posisi?: string;
+    kedalaman?: number | string;
+    pemulihan?: string;
+    lalulintas?: string;
+};
+
 export type ProjectFormInitial = {
     id: string | null;
     nama: string;
@@ -194,6 +207,8 @@ export type ProjectFormInitial = {
     statusPelaksanaan: ProjectItem['statusPelaksanaan'];
     progres: number;
     koridor: [number, number][];
+    caraKerja: CaraKerja;
+    dokumen: string[];
 };
 
 export type KelurahanGroup = {
@@ -212,6 +227,12 @@ export type ProjectFormProps = {
     instansiOptions: Record<string, string>;
     jenisPerInstansi: Record<string, Record<string, string>>;
     dampakOptions: Record<string, string>;
+    caraKerjaForm: {
+        instansiUtilitas: string[];
+        pilihan: Record<string, Record<string, string>>;
+        dokumen: Record<string, string>;
+        kedalamanMinimal: number;
+    };
     kelurahanGroups: KelurahanGroup[];
     ruasJalan: Record<string, { kelurahan: string[]; pusat: [number, number] }>;
     zonaTerpakai: ZonaTerpakai[];
@@ -277,6 +298,21 @@ export type SuperAdminAlertItem = {
     detail: string;
 };
 
+/** Konflik yang belum selesai, tanpa nama proyek, PIC, maupun izin. */
+export type BentrokItem = {
+    id: string;
+    ruasJalan: string;
+    tipe: ConflictItem['tipe'];
+    status: ConflictItem['status'];
+    ringkasanWaktu: string;
+    pihak: {
+        instansi: string;
+        akun: string | null;
+        mulai: string;
+        selesai: string;
+    }[];
+};
+
 export type SuperAdminProps = {
     today: string;
     activeSection: SuperAdminSection;
@@ -289,6 +325,7 @@ export type SuperAdminProps = {
         activeSuperAdmins: number;
     };
     alerts: SuperAdminAlertItem[];
+    bentrok: BentrokItem[];
     users: ManagedUserItem[];
     roles: RoleMetadataItem[];
     loginEvents: LoginEventItem[];
@@ -386,6 +423,15 @@ export type RecommendationPayload = {
         konflikBaru: boolean;
         rincian: string[];
     } | null;
+    /** Aturan yang dipakai AI. Judul dan tautannya diisi server. */
+    dasar: {
+        id: string;
+        instansi: string;
+        judul: string;
+        pasal: string | null;
+        penerapan: string;
+        url: string;
+    }[];
     stale: boolean;
     error: string | null;
 };

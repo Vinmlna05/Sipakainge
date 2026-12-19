@@ -1,5 +1,6 @@
 import { Head, router, useForm, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
+import { AiMenyusun } from '@/components/petugas/ai-menyusun';
 import { Dialog, Isian, Kepala, Pilihan } from '@/components/petugas/bagian';
 import {
     JENIS_KONFLIK,
@@ -23,6 +24,7 @@ import type {
     ConflictDetailItem,
     PerspectiveData,
     RecommendationCoreData,
+    RecommendationPayload,
     RekomendasiProps,
 } from '@/types/sipakainge';
 
@@ -147,6 +149,34 @@ function Butir({ judul, isi }: { judul: string; isi: string[] }) {
             </ul>
         </>
     ) : null;
+}
+
+/** Aturan yang dipakai AI, dengan tautan ke sumber resminya. */
+function Dasar({ dasar }: { dasar: RecommendationPayload['dasar'] }) {
+    if (dasar.length === 0) return null;
+
+    return (
+        <div className="pt-dasar">
+            <h3>Berdasarkan</h3>
+            <ul>
+                {dasar.map((d) => (
+                    <li key={d.id}>
+                        <small>{d.instansi}</small>
+                        <a href={d.url} target="_blank" rel="noreferrer">
+                            {d.judul}
+                            {d.pasal && `, ${d.pasal}`}
+                        </a>
+                        <p>{d.penerapan}</p>
+                    </li>
+                ))}
+            </ul>
+            <p>
+                Ditambah jadwal, lokasi, dan cara kerja kedua proyek. SOP galian
+                internal PDAM, PLN, dan ISP belum kami temukan di situs
+                resminya.
+            </p>
+        </div>
+    );
 }
 
 function SudutPandang({ data }: { data: PerspectiveData }) {
@@ -317,6 +347,7 @@ export default function RekomendasiShow(props: RekomendasiProps) {
     } = props;
     const [pilihan, setPilihan] = useState<1 | 2>(1);
     const [mengirim, setMengirim] = useState(false);
+    const [menyusun, setMenyusun] = useState(false);
     const [dialog, setDialog] = useState<'ubah' | 'terapkan' | null>(null);
 
     const inti = recommendation?.data ?? null;
@@ -333,6 +364,18 @@ export default function RekomendasiShow(props: RekomendasiProps) {
             onFinish: () => setMengirim(false),
             onSuccess: () => setDialog(null),
         });
+
+    const susunUlang = () =>
+        router.post(
+            buatUlang(conflict.id).url,
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setMenyusun(true),
+                onFinish: () => setMenyusun(false),
+            },
+        );
+    const aiBekerja = menyusun || !recommendation;
 
     return (
         <>
@@ -352,7 +395,9 @@ export default function RekomendasiShow(props: RekomendasiProps) {
 
             <section className="pt-bagian is-putih">
                 <h2>{langkahSekarang(props)}</h2>
-                {inti ? (
+                {aiBekerja ? (
+                    <AiMenyusun idKonflik={conflict.id} />
+                ) : inti ? (
                     <DuaPilihan
                         inti={inti}
                         nilai={opsi}
@@ -361,19 +406,17 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                     />
                 ) : (
                     <p className="pt-kosong" role="status">
-                        {recommendation
-                            ? (recommendation.error ??
-                              'Saran belum bisa dibuat. Coba lagi.')
-                            : 'Saran sedang disusun, tunggu sebentar…'}
+                        {recommendation?.error ??
+                            'Saran belum bisa dibuat. Coba lagi.'}
                     </p>
                 )}
-                {validasi?.konflikBaru && (
+                {!aiBekerja && validasi?.konflikBaru && (
                     <p className="pt-catatan is-salah mt-5">
                         Opsi 2 belum sepenuhnya aman.{' '}
                         {validasi.rincian.join(' ')}
                     </p>
                 )}
-                {recommendation?.stale && (
+                {!aiBekerja && recommendation?.stale && (
                     <p className="pt-catatan mt-5">
                         Data proyek sudah berubah. Buat saran baru supaya
                         sesuai.
@@ -385,7 +428,7 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                         <button
                             type="button"
                             className="pt-tombol is-utama"
-                            disabled={mengirim || !inti}
+                            disabled={mengirim || aiBekerja || !inti}
                             onClick={() =>
                                 kirim(ajukan(conflict.id).url, { option: opsi })
                             }
@@ -427,18 +470,21 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                         <button
                             type="button"
                             className="pt-tombol"
-                            disabled={mengirim}
-                            onClick={() => kirim(buatUlang(conflict.id).url)}
+                            disabled={mengirim || menyusun}
+                            onClick={susunUlang}
                         >
-                            Buat saran baru
+                            {menyusun ? 'Menyusun…' : 'Buat saran baru'}
                         </button>
                     )}
                 </div>
-                {recommendation && (
+                {recommendation && !aiBekerja && (
                     <p className="mt-4">
                         {recommendation.badge}. Ini hanya saran, keputusan tetap
                         di tangan Anda.
                     </p>
+                )}
+                {recommendation && !aiBekerja && (
+                    <Dasar dasar={recommendation.dasar} />
                 )}
             </section>
 

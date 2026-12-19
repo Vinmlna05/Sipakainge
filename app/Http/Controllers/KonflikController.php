@@ -9,8 +9,11 @@ use App\Services\AgencyNotifier;
 use App\Services\CoordinationService;
 use App\Services\GeminiRecommendationService;
 use App\Services\ProjectRegistry;
+use App\Support\CaraKerja;
 use App\Support\Instansi;
+use App\Support\SumberAturan;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -73,6 +76,16 @@ class KonflikController extends Controller
             'conflict' => $detail,
             ...$payload,
         ]);
+    }
+
+    /**
+     * Tahap penyusunan saran yang sedang berjalan, untuk halaman yang menunggu.
+     */
+    public function recommendationStage(Request $request, string $konflikId): JsonResponse
+    {
+        $this->scopedModel($request, $konflikId);
+
+        return response()->json(['tahap' => $this->gemini->tahap($konflikId)]);
     }
 
     public function recommendationIndex(Request $request): RedirectResponse
@@ -432,6 +445,7 @@ class KonflikController extends Controller
             'badge' => $badge,
             'data' => $this->tulisNamaInstansi($core['data'] ?? null),
             'validasiAlgoritma' => $this->tulisNamaInstansi($core['validasiAlgoritma'] ?? null),
+            'dasar' => $this->tulisNamaInstansi(SumberAturan::lengkapi($core['data']['dasar'] ?? [])),
             'stale' => (bool) ($core['stale'] ?? false),
             'error' => $core['error'] ?? null,
         ];
@@ -568,6 +582,7 @@ class KonflikController extends Controller
             'koridor' => $project['koridor'],
             'picNama' => $project['picNama'],
             'picKontak' => $project['picKontak'],
+            'caraKerja' => CaraKerja::baca($project['caraKerja']),
         ];
     }
 

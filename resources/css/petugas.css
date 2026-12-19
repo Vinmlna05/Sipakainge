@@ -2,6 +2,13 @@
 .pt {
     --sisi: clamp(18px, 5vw, 96px);
     --tepi: var(--sisi);
+    /* Kaki halaman tetap di bawah layar walau isinya sedikit. */
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+}
+.pt > main {
+    flex: 1 0 auto;
 }
 
 /* ---------- Menu ---------- */
@@ -212,6 +219,7 @@
 
 /* ---------- Bagian ---------- */
 .pt-bagian {
+    scroll-margin-top: 80px;
     padding: clamp(32px, 4vw, 64px) var(--sisi);
 }
 .pt-bagian + .pt-bagian:not(.is-putih) {
@@ -366,8 +374,15 @@
     border-top: 1px solid var(--garis);
 }
 .pt-form .pb-peta {
-    height: 440px;
-    border: 1.5px solid var(--tinta);
+    height: clamp(460px, 74vh, 800px);
+    border-block: 1.5px solid var(--tinta);
+}
+.pt-form__peta {
+    margin-inline: calc(var(--sisi) * -1);
+}
+.pt-form__peta > .pt-aksi,
+.pt-form__peta > .pt-kosong {
+    margin: 18px var(--sisi) 0;
 }
 .pt-peta-alat {
     display: flex;
@@ -430,6 +445,9 @@
     display: grid;
     max-width: 820px;
     gap: 22px;
+}
+.pt-form.is-lebar {
+    max-width: none;
 }
 .pt-form__baris {
     display: grid;
@@ -515,6 +533,31 @@
     background: #e9eee0;
     cursor: not-allowed;
 }
+.pt-centang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+.pt-centang label {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+    border: 1.5px solid var(--tinta);
+    font-weight: 700;
+    background: #fff;
+    cursor: pointer;
+}
+.pt-centang label:has(:checked) {
+    background: #eff4d5;
+}
+.pt-centang input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--hijau-tua);
+}
 .pt-kel {
     display: flex;
     flex-wrap: wrap;
@@ -569,6 +612,142 @@
 }
 .pt-opsi .pt-data {
     gap: 4px 20px;
+}
+
+/* ---------- AI sedang menyusun ---------- */
+.pt-ai {
+    display: grid;
+    max-width: 720px;
+    gap: 18px;
+    padding: 24px 26px;
+    border: 1.5px solid var(--tinta);
+    background: #fff;
+    box-shadow: 8px 8px 0 var(--lime);
+}
+.pt-ai b {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+.pt-ai ol {
+    display: grid;
+    gap: 12px;
+}
+.pt-ai li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+}
+.pt-ai li[data-keadaan='nanti'] {
+    color: var(--redup);
+    font-weight: 500;
+}
+.pt-ai i {
+    position: relative;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border: 1.5px solid var(--garis);
+    border-radius: 50%;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 800;
+}
+.pt-ai li[data-keadaan='selesai'] i {
+    border-color: var(--hijau-tua);
+    color: #fff;
+    background: var(--hijau-tua);
+}
+.pt-ai li[data-keadaan='jalan'] i {
+    border-color: transparent;
+}
+.pt-ai li[data-keadaan='jalan'] i::after {
+    position: absolute;
+    inset: -2px;
+    border: 4px solid #dbe5d6;
+    border-top-color: var(--hijau-tua);
+    border-radius: 50%;
+    content: '';
+    animation: pt-putar 0.9s linear infinite;
+}
+@keyframes pt-putar {
+    to {
+        rotate: 1turn;
+    }
+}
+
+/* ---------- Sumber saran AI ---------- */
+.pt-dasar {
+    display: grid;
+    gap: 14px;
+    margin-top: 28px;
+}
+.pt-dasar h3 {
+    font-size: 20px;
+    font-weight: 800;
+}
+.pt-dasar ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 20px 40px;
+}
+.pt-dasar li {
+    padding-top: 12px;
+    border-top: 1.5px solid var(--tinta);
+}
+.pt-dasar small {
+    display: block;
+    color: var(--redup);
+    font-size: 14px;
+}
+.pt-dasar a {
+    color: var(--hijau-tua);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.pt-dasar > p {
+    max-width: 76ch;
+    color: var(--redup);
+}
+
+.pt .pb-baris__isi > span {
+    display: block;
+}
+
+/* ---------- Nomor halaman ---------- */
+.pt-halaman {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+}
+.pt-halaman button {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--tinta);
+    font-weight: 700;
+    background: #fff;
+    cursor: pointer;
+}
+.pt-halaman button[aria-current] {
+    color: #fff;
+    background: var(--tinta);
+}
+.pt-halaman button:disabled {
+    border-color: var(--garis);
+    color: var(--redup);
+    background: transparent;
+    cursor: not-allowed;
+}
+.pt-halaman p {
+    margin-left: 12px;
+    color: var(--redup);
 }
 
 /* ---------- Dua jadwal berdampingan ---------- */
@@ -658,7 +837,8 @@
 @media (hover: hover) {
     .pt-tombol:not(:disabled):hover,
     .pt-nav__alat > button:hover,
-    .pt-kel button:hover {
+    .pt-kel button:hover,
+    .pt-halaman button:not(:disabled):hover {
         box-shadow: 4px 4px 0 var(--lime);
     }
     .pt .pt-turun li > a:hover,
@@ -728,7 +908,8 @@
     .pt-turun:popover-open {
         animation: none;
     }
-    .pt-muat i {
+    .pt-muat i,
+    .pt-ai li[data-keadaan='jalan'] i::after {
         animation-duration: 4s;
     }
 }

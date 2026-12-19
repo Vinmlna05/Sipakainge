@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Support\ConflictDetector;
+use App\Support\SumberAturan;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -21,6 +22,13 @@ class GeminiRecommendationService
 
     /** Setelah gagal, permintaan lain tidak mencoba lagi selama sekian detik. */
     private const JEDA_SETELAH_GAGAL = 30;
+
+    /** Tahap yang benar-benar sedang dikerjakan, dibaca halaman selama menunggu. */
+    public const TAHAP_ATURAN = 2;
+
+    public const TAHAP_MENYUSUN = 3;
+
+    public const TAHAP_MEMERIKSA = 4;
 
     private const PERSPECTIVE_ROLES = [
         'PEMKOT' => 'Pemkot sebagai fasilitator',
@@ -52,6 +60,24 @@ class GeminiRecommendationService
         );
 
         return $this->dariCache($this->kunciInti($this->sidik($context)));
+    }
+
+    /** Null bila tidak ada saran yang sedang disusun untuk konflik ini. */
+    public function tahap(string $konflikId): ?int
+    {
+        $tahap = Cache::get($this->kunciTahap($konflikId));
+
+        return is_numeric($tahap) ? (int) $tahap : null;
+    }
+
+    private function catatTahap(string $konflikId, int $tahap): void
+    {
+        Cache::put($this->kunciTahap($konflikId), $tahap, 2 * self::BATAS_KUNCI);
+    }
+
+    private function kunciTahap(string $konflikId): string
+    {
+        return self::CACHE_PREFIX.'tahap.'.$konflikId;
     }
 
     /**
@@ -109,13 +135,17 @@ class GeminiRecommendationService
 
         $latestKey = $this->kunciTerakhir($conflict, $projectA, $projectB);
 
+        $konflikId = (string) $conflict['id'];
+        $this->catatTahap($konflikId, self::TAHAP_ATURAN);
+
         $result = $this->panggilSekali($cacheKey, $force, function () use (
-            $context, $projectA, $projectB, $projects, $suggestionsA, $suggestionsB, $generatedAt, $inputHash, $latestKey,
+            $konflikId, $context, $projectA, $projectB, $projects, $suggestionsA, $suggestionsB, $generatedAt, $inputHash, $latestKey,
         ): array {
-            $data = $this->validateCore(
-                $this->callGemini($this->coreSystemPrompt(), $context),
-                [$projectA['instansi'], $projectB['instansi']],
-            );
+            $this->catatTahap($konflikId, self::TAHAP_MENYUSUN);
+            $jawaban = $this->callGemini($this->coreSystemPrompt(), $context);
+            $this->catatTahap($konflikId, self::TAHAP_MEMERIKSA);
+
+            $data = $this->validateCore($jawaban, [$projectA['instansi'], $projectB['instansi']]);
             $this->assertDatesFromSuggestions($data, $projectA, $projectB, $suggestionsA, $suggestionsB);
 
             $result = $this->buildResult(
@@ -130,6 +160,7 @@ class GeminiRecommendationService
 
             return $result;
         });
+        Cache::forget($this->kunciTahap($konflikId));
 
         if ($result !== null) {
             return $result;
@@ -377,6 +408,15 @@ class GeminiRecommendationService
                     'saran' => $suggestionsB,
                 ],
             ],
+            'aturan' => array_map(
+                fn (array $aturan): array => [
+                    'id' => $aturan['id'],
+                    'berlakuUntuk' => $aturan['untuk'] === [] ? 'semua pekerjaan di jalan' : implode(', ', $aturan['untuk']),
+                    'sumber' => trim($aturan['judul'].' '.$aturan['pasal']),
+                    'isi' => $aturan['isi'],
+                ],
+                SumberAturan::untuk([$projectA['instansi'], $projectB['instansi']]),
+            ),
         ];
     }
 
@@ -398,6 +438,7 @@ class GeminiRecommendationService
             'statusPelaksanaan' => $project['statusPelaksanaan'],
             'progres' => $project['progres'],
             'dampakLabel' => $project['dampakLabel'],
+            'caraKerja' => array_column($project['caraKerja'], 'nilai', 'label'),
         ];
     }
 
@@ -409,7 +450,9 @@ class GeminiRecommendationService
             'Jangan menentukan ada atau tidaknya konflik; konflik sudah diberikan oleh detektor.',
             'Jangan mengarang fakta, instansi, atau tanggal. Tanggal usulan hanya boleh diambil persis dari saran tanggal aman yang diberikan, atau jadwal proyek saat ini bila proyek itu tidak bergeser.',
             'Jangan membuat keputusan final dan gunakan bahasa Indonesia yang lugas.',
-            'Skema: {"ringkasan":string,"opsi1":{"judul":string,"uraian":string,"langkah":string[],"syarat":string[]},"opsi2":{"judul":string,"uraian":string,"urutanKerja":[{"instansi":string,"mulai":"YYYY-MM-DD","selesai":"YYYY-MM-DD","catatan":string}]},"pertimbangan":[{"aspek":string,"catatan":string}]}.',
+            'Dasarkan langkah, syarat, dan pertimbangan pada cara kerja kedua proyek dan daftar aturan yang diberikan. Jangan menyebut aturan, pasal, atau tautan lain di luar daftar itu.',
+            'Isi dasar dengan 2 sampai 5 aturan yang paling menentukan saran ini. id disalin persis dari daftar aturan. penerapan adalah satu kalimat pendek tentang akibat aturan itu bagi kedua proyek ini, tanpa menyebut id. Aturan yang berlakuUntuk satu instansi saja wajib disertakan, minimal satu untuk setiap instansi yang memilikinya.',
+            'Skema: {"ringkasan":string,"opsi1":{"judul":string,"uraian":string,"langkah":string[],"syarat":string[]},"opsi2":{"judul":string,"uraian":string,"urutanKerja":[{"instansi":string,"mulai":"YYYY-MM-DD","selesai":"YYYY-MM-DD","catatan":string}]},"pertimbangan":[{"aspek":string,"catatan":string}],"dasar":[{"id":string,"penerapan":string}]}.',
             'Untuk opsi2, urutanKerja hanya boleh berisi instansi yang terlibat dan tanggal yang ada di saranTanggalAman milik instansi itu; minimal satu instansi bergeser, sedangkan yang tidak bergeser memakai tanggalMulai dan tanggalSelesai saat ini. Opsi1 tidak wajib mengubah tanggal.',
             'Pertimbangan wajib mencakup Kesiapan izin, Kebutuhan teknis, Akses warga, dan Ketersediaan tim.',
         ]);
@@ -546,7 +589,49 @@ class GeminiRecommendationService
                 'urutanKerja' => $urutanKerja,
             ],
             'pertimbangan' => $cleanPertimbangan,
+            'dasar' => $this->validateDasar($data['dasar'] ?? null, $allowedInstansi),
         ];
+    }
+
+    /**
+     * Aturan di luar daftar dibuang, jadi AI tidak bisa mengarang dasar hukum.
+     *
+     * @param  list<string>  $instansi
+     * @return list<array{id: string, penerapan: string}>
+     */
+    private function validateDasar(mixed $dasar, array $instansi): array
+    {
+        $dikenal = array_column(SumberAturan::untuk($instansi), 'id');
+        $bersih = [];
+
+        foreach (is_array($dasar) ? $dasar : [] as $item) {
+            $id = is_array($item) ? ($item['id'] ?? null) : null;
+
+            if (is_string($id) && in_array($id, $dikenal, true)) {
+                $bersih[$id] = [
+                    'id' => $id,
+                    'penerapan' => $this->requiredString($item['penerapan'] ?? null, 'dasar.penerapan'),
+                ];
+            }
+        }
+
+        if ($bersih === []) {
+            throw new RuntimeException('Gemini did not cite any known regulation.');
+        }
+
+        // Aturan khusus tiap instansi harus terwakili walau AI melewatkannya.
+        foreach ($instansi as $satu) {
+            $khusus = array_values(array_filter(
+                SumberAturan::untuk([$satu]),
+                fn (array $aturan): bool => $aturan['untuk'] === [$satu],
+            ));
+
+            if ($khusus !== [] && array_intersect(array_column($khusus, 'id'), array_keys($bersih)) === []) {
+                $bersih[$khusus[0]['id']] = ['id' => $khusus[0]['id'], 'penerapan' => $khusus[0]['isi']];
+            }
+        }
+
+        return array_values($bersih);
     }
 
     /**
@@ -784,6 +869,10 @@ class GeminiRecommendationService
                     'catatan' => 'Konfirmasi kesiapan tim dan peralatan '.$agencyA.' serta '.$agencyB.' pada rentang tanggal yang diusulkan.',
                 ],
             ],
+            'dasar' => array_map(
+                fn (array $aturan): array => ['id' => $aturan['id'], 'penerapan' => $aturan['isi']],
+                SumberAturan::untuk([$projectA['instansi'], $projectB['instansi']]),
+            ),
         ];
     }
 
