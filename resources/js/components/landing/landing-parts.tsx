@@ -4,6 +4,7 @@ import {
     useRef,
     useState,
     type CSSProperties,
+    type PointerEvent,
     type ReactNode,
 } from 'react';
 import { LANGKAH } from '@/components/landing/landing-data';
@@ -158,74 +159,63 @@ export function Terlihat({
     );
 }
 
-/** Layar pembuka: logo muncul, lingkaran warna melebar, lalu menutup. */
-export function Pemuat({ onSelesai }: { onSelesai: () => void }) {
-    const [tahap, setTahap] = useState<'muat' | 'buka' | 'selesai'>('muat');
+/** Geseran sejauh ini sudah cukup untuk mengganti kartu. */
+const BATAS_GESER = 70;
 
-    useEffect(() => {
-        let batal = false;
-        const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms));
-        const kecil = window.matchMedia('(max-width: 768px)').matches;
-        const dunia = new Image();
-        dunia.src = kecil ? '/landing/dunia-kecil.webp' : '/landing/dunia.webp';
-        const gambar = dunia.decode().catch(() => undefined);
-
-        // Tunggu gambar utama, tetapi tidak pernah lebih dari 5 detik.
-        void Promise.all([jeda(1300), Promise.race([gambar, jeda(5000)])])
-            .then(() => {
-                if (!batal) setTahap('buka');
-                return jeda(1750);
-            })
-            .then(() => {
-                if (batal) return;
-                setTahap('selesai');
-                onSelesai();
-            });
-
-        return () => {
-            batal = true;
-        };
-    }, [onSelesai]);
-
-    if (tahap === 'selesai') return null;
-
-    return (
-        <div
-            className={`ld-muat ${tahap === 'buka' ? 'is-buka' : ''}`}
-            role="status"
-        >
-            <span className="sr-only">Memuat halaman</span>
-            <div className="ld-muat__logo">
-                <div>
-                    <Wordmark />
-                </div>
-            </div>
-            <div className="ld-muat__bulat ld-muat__bulat--hijau" />
-            <div className="ld-muat__bulat ld-muat__bulat--lime" />
-        </div>
-    );
-}
-
-/** Tumpukan kartu langkah yang berganti sendiri. */
+/** Tumpukan kartu langkah: digeser dengan mouse, jari, atau tombol panah. */
 export function TumpukanKartu() {
     const [depan, setDepan] = useState(0);
+    const [geser, setGeser] = useState<number | null>(null);
     const [jeda, setJeda] = useState(false);
+    const awal = useRef(0);
     const jumlah = LANGKAH.length;
+
+    const pindah = (arah: 1 | -1) =>
+        setDepan((d) => (d + arah + jumlah) % jumlah);
 
     useEffect(() => {
         if (
             jeda ||
+            geser !== null ||
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ) {
             return;
         }
-        const t = setInterval(() => setDepan((d) => (d + 1) % jumlah), 5000);
-        return () => clearInterval(t);
-    }, [jeda, jumlah]);
+        const t = setTimeout(() => setDepan((depan + 1) % jumlah), 6000);
+        return () => clearTimeout(t);
+    }, [jeda, geser, depan, jumlah]);
+
+    const mulai = (e: PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        awal.current = e.clientX;
+        setGeser(0);
+    };
+    const gerak = (e: PointerEvent<HTMLDivElement>) => {
+        if (geser !== null) setGeser(e.clientX - awal.current);
+    };
+    const lepas = () => {
+        if (geser === null) return;
+        if (geser < -BATAS_GESER) pindah(1);
+        else if (geser > BATAS_GESER) pindah(-1);
+        setGeser(null);
+    };
 
     return (
         <div
-            className="ld-tumpuk"
+            className={`ld-tumpuk ${geser === null ? '' : 'is-geser'}`}
+            role="group"
+            aria-roledescription="korsel"
+            aria-label="Cara kerja, geser atau pakai tombol panah"
+            tabIndex={0}
+            onPointerDown={mulai}
+            onPointerMove={gerak}
+            onPointerUp={lepas}
+            onPointerCancel={() => setGeser(null)}
+            onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') pindah(1);
+                if (e.key === 'ArrowLeft') pindah(-1);
+            }}
             onMouseEnter={() => setJeda(true)}
             onMouseLeave={() => setJeda(false)}
             onFocus={() => setJeda(true)}
@@ -240,10 +230,18 @@ export function TumpukanKartu() {
                         className="ld-kartu"
                         data-urut={urut}
                         aria-hidden={urut !== 0}
+                        style={
+                            urut === 0 && geser !== null
+                                ? {
+                                      transform: `translateX(${geser}px) rotate(${geser / 28 - 4}deg)`,
+                                  }
+                                : undefined
+                        }
                     >
                         <img
                             src={l.gambar}
                             alt=""
+                            draggable={false}
                             style={{ objectPosition: l.posisi }}
                         />
                         <div className="ld-kartu__isi">
@@ -258,17 +256,6 @@ export function TumpukanKartu() {
                     </article>
                 );
             })}
-            <div className="ld-titik">
-                {LANGKAH.map((l, i) => (
-                    <button
-                        key={l.judul}
-                        type="button"
-                        aria-label={`Langkah ${i + 1}: ${l.judul}`}
-                        aria-current={i === depan}
-                        onClick={() => setDepan(i)}
-                    />
-                ))}
-            </div>
         </div>
     );
 }
@@ -299,7 +286,7 @@ export function Kursor() {
                     ? requestAnimationFrame(langkah)
                     : 0;
         };
-        const gerak = (e: PointerEvent) => {
+        const gerak = (e: globalThis.PointerEvent) => {
             x = e.clientX;
             y = e.clientY;
             el.classList.add('is-ada');

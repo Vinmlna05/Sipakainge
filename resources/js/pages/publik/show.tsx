@@ -3,8 +3,13 @@ import { toast } from 'sonner';
 import { tanggalPanjang } from '@/components/landing/landing-data';
 import { KerangkaPublik } from '@/components/publik/kerangka-publik';
 import { PetaPublik } from '@/components/publik/peta-publik';
-import { STATUS, tanggalPenting } from '@/components/publik/publik-data';
+import {
+    STATUS,
+    TAUTAN_ADUAN,
+    tanggalPenting,
+} from '@/components/publik/publik-data';
 import type { PekerjaanPublik } from '@/components/publik/publik-data';
+import { salinTeks } from '@/lib/salin';
 
 async function bagikan(judul: string): Promise<void> {
     const url = window.location.href;
@@ -13,7 +18,7 @@ async function bagikan(judul: string): Promise<void> {
         if (navigator.share) {
             await navigator.share({ title: judul, url });
         } else {
-            await navigator.clipboard.writeText(url);
+            await salinTeks(url);
             toast.success('Tautan disalin.');
         }
     } catch (galat) {
@@ -37,22 +42,25 @@ export default function PekerjaanDetail({
                 { teks: 'Beranda', href: '/' },
                 { teks: 'Semua pekerjaan', href: '/publik' },
             ]}
+            judul={
+                <>
+                    <p className="pb-status">
+                        <i
+                            style={{ backgroundColor: STATUS[p.status].warna }}
+                        />
+                        {STATUS[p.status].teks}
+                    </p>
+                    <h1>{p.ruas}</h1>
+                    <p className="pb-judul__pekerjaan">
+                        {p.nama} oleh {p.instansi}
+                    </p>
+                    <p className="pb-simulasi">
+                        Data simulasi bukan informasi aktual
+                    </p>
+                </>
+            }
         >
             <Head title={`${p.nama}, ${p.ruas}`} />
-
-            <header className="pb-judul pb-judul--detail">
-                <p className="pb-status">
-                    <i style={{ backgroundColor: STATUS[p.status].warna }} />
-                    {STATUS[p.status].teks}
-                </p>
-                <h1>{p.ruas}</h1>
-                <p>
-                    {p.nama} oleh {p.instansi}
-                </p>
-                <p className="pb-simulasi">
-                    Data simulasi bukan informasi aktual
-                </p>
-            </header>
 
             <dl className="pb-fakta">
                 <div>
@@ -104,14 +112,9 @@ export default function PekerjaanDetail({
                 <button type="button" onClick={() => void bagikan(p.ruas)}>
                     Bagikan
                 </button>
-                <button
-                    type="button"
-                    onClick={() =>
-                        toast.info('Masih konsep, belum terhubung ke Lontara+.')
-                    }
-                >
+                <a href={TAUTAN_ADUAN} target="_blank" rel="noreferrer">
                     Lapor masalah
-                </button>
+                </a>
             </div>
         </KerangkaPublik>
     );

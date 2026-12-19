@@ -1,5 +1,7 @@
 import type { Pekerjaan } from '@/components/landing/landing-data';
 
+export const TAUTAN_ADUAN = 'https://lontaraplus.go.id/complaint';
+
 export type StatusPublik = 'berjalan' | 'segera' | 'selesai';
 
 /** Dikirim `PekerjaanPublik::ringkas()`. */

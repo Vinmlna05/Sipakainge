@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import {
     useEffect,
     useId,
@@ -209,7 +210,7 @@ function Pemilih({
 
 function KartuPekerjaan({ p }: { p: Pekerjaan }) {
     return (
-        <a href={`/publik/proyek/${p.id}`} className="ld-hasil__kartu">
+        <Link href={`/publik/proyek/${p.id}`} className="ld-hasil__kartu">
             <span className="ld-hasil__atas">
                 <b>{p.nama}</b>
                 <Panah />
@@ -232,7 +233,7 @@ function KartuPekerjaan({ p }: { p: Pekerjaan }) {
                 </span>
                 <em data-dampak={p.dampak}>{p.dampakLabel}</em>
             </span>
-        </a>
+        </Link>
     );
 }
 
@@ -343,7 +344,7 @@ export function CekKelurahan({
 
             <div className="ld-cek__kaki">
                 <p>Data simulasi bukan informasi aktual</p>
-                <a
+                <Link
                     href={
                         tampil && cocok.length > 0
                             ? `/publik?kel=${tampil.id}`
@@ -354,7 +355,7 @@ export function CekKelurahan({
                         ? 'Lihat di peta'
                         : 'Lihat seluruh Makassar'}
                     <Panah />
-                </a>
+                </Link>
             </div>
         </section>
     );

@@ -1,5 +1,6 @@
 import { createInertiaApp, router } from '@inertiajs/react';
 import { useEffect } from 'react';
+import { LayarPembuka } from '@/components/layar-pembuka';
 import PageLoadingSkeleton from '@/components/page-loading-skeleton';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -53,6 +54,7 @@ void createInertiaApp({
                 <Toaster />
                 <MotionBridge />
                 <PageLoadingSkeleton />
+                <LayarPembuka />
             </TooltipProvider>
         );
     },

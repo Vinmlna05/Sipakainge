@@ -23,30 +23,30 @@ Makassar Hackathon 2026 • Powered by Lontara+ x DevFest • Kategori E-Governa
 
 ### Perubahan dari spesifikasi sebelumnya
 
-| #                | Perubahan                                                                                                                                                                                                                         | Alasan                                                                |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 1                | Landing `/` kini **khusus warga**: pilih **kelurahan** → muncul pekerjaan yang sedang dikerjakan → penjelasan singkat → footer. Tidak ada tombol "Masuk Portal Instansi" di hero.                                                 | Keputusan produk terbaru.                                             |
-| 2                | **Animasi gulir hanya di `/`** (sejak 19 Des 2026: "dunia Makassar" berputar, lihat #22). Halaman lain tanpa animasi gulir.                                                                                                       | Keputusan produk terbaru.                                             |
-| 3                | Data proyek mendapat dimensi wilayah: `kelurahanIds[]`. Form proyek punya field "Kelurahan terdampak". Portal publik bisa difilter per kelurahan.                                                                                 | Mendukung pemilihan kelurahan di landing.                             |
-| 4                | 14 halaman diringkas menjadi **11 halaman** (edit memakai form yang sama dengan tambah; tab Proyek & Info menjadi tab di `/publik`).                                                                                              | Lebih cepat dibangun.                                                 |
-| 5                | Aturan **gali-tutup-gali menjadi wajib** (sebelumnya opsional).                                                                                                                                                                   | Ini judul masalah di proposal.                                        |
-| 6                | Ditambahkan: notifikasi in-app antarinstansi, role switcher mode demo, toggle 2D/3D, siklus hidup konflik, validasi balik hasil Gemini oleh algoritma.                                                                            | Menutup celah proposal vs spesifikasi.                                |
-| 7                | Seed: **PLN × ISP dijadikan "jadwal berdekatan" (kuning)** agar sama dengan mockup slide 7. Merah tetap Dinas PU × PDAM.                                                                                                          | Konsistensi slide dan demo.                                           |
-| 8                | Semantik tombol "Ajukan koordinasi" didefinisikan ulang (lihat 7.11).                                                                                                                                                             | Spesifikasi lama ambigu.                                              |
-| 9 (v2.1)         | Bagian **pelaporan** (peringatan dini konflik + linimasa + rekomendasi AI + tinjauan instansi) punya **halaman berbeda untuk tiap peran** (varian di `/konflik` dan `/rekomendasi/:id`; lihat 7.10A). Halaman lain tetap bersama. | Keputusan produk terbaru.                                             |
-| 10 (v2.1)        | Peran baru **Super Admin** dengan 4 halaman: ringkasan, pengguna, peran & akses, aktivitas login (7.13–7.16). Dikeluarkan dari Out of Scope (versi minimal).                                                                      | Keputusan produk terbaru.                                             |
-| 11 (v2.1)        | Gemini: **satu rekomendasi inti per konflik** + blok "Sudut pandang {peran}" (10.1A).                                                                                                                                             | Halaman berbeda tanpa rekomendasi yang saling bertentangan.           |
-| 12 (v2.2)        | **Laravel 13 + Inertia React + MySQL** menggantikan Firebase seluruhnya (login, data, hak akses, fungsi server).                                                                                                                  | Starter kit dan hosting hPanel sudah tersedia. Lihat `docs/adr/0001`. |
-| 13 (v2.2)        | **Peta 3D menjadi tampilan utama**, 2D opsional. Bangunan 3D dari Badan Informasi Geospasial (BIG), hanya area Makassar. Google Maps tidak dipakai.                                                                               | GIS 3D adalah daya tarik utama proposal. Lihat `docs/adr/0002`.       |
-| 14 (v2.2)        | **Simulasi jadwal** di peta 3D: penggeser tanggal untuk melihat pekerjaan mulai, berjalan, bentrok, dan selesai (7.17).                                                                                                           | Instansi bisa mencoba jadwal sebelum menyimpannya.                    |
-| 15 (v2.2)        | **Izin `Berizin` diblokir** selama konflik merah atau ungu belum `Disepakati`/`Terselesaikan` (5.3).                                                                                                                              | Menerbitkan izin saat masih bentrok bertentangan dengan inti produk.  |
-| 16 (v2.2)        | **Saran tanggal aman** dihitung algoritma; Gemini hanya menjelaskan pilihannya (9.8).                                                                                                                                             | Tanggal dari AI tidak dijamin bebas konflik.                          |
-| 17 (v2.2)        | Tombol **`Terapkan jadwal yang disepakati`** untuk pemilik proyek (7.11).                                                                                                                                                         | Jadwal tidak boleh berubah otomatis.                                  |
-| 18 (v2.2)        | Landing menampilkan **dua bagian terbuka**: `Sedang dikerjakan` dan `Segera dimulai`.                                                                                                                                             | Proyek demo yang baru mulai H+8 tetap terlihat warga.                 |
-| 19 (v2.2)        | Gemini dipanggil lewat **SumoPod**; pembaruan data memakai **polling 5 detik**.                                                                                                                                                   | Kunci sudah tersedia; shared hosting tidak cocok untuk WebSocket.     |
-| 20 (v2.2)        | Identitas visual: hijau dari angka "1" pada logo 419 Tahun Kota Makassar, font **Satoshi**, gaya ramah seperti daisyUI (8.7).                                                                                                     | Keputusan produk terbaru.                                             |
-| 21 (v2.2)        | **Kode QR** per proyek publik yang membuka halaman detailnya (7.3).                                                                                                                                                               | Warga di lokasi bisa langsung mengecek pekerjaan.                     |
-| 22 (19 Des 2026) | Landing memakai gaya **"dunia Makassar"**, bukan hero parallax SVG. **Panel cek kelurahan** di tengah hero langsung menampilkan hasil; tautan login hanya di footer (7.1).                                                        | Keputusan produk terbaru.                                             |
+| #                | Perubahan                                                                                                                                                                                                                         | Alasan                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1                | Landing `/` kini **khusus warga**: pilih **kelurahan** → muncul pekerjaan yang sedang dikerjakan → penjelasan singkat → footer. Tidak ada tombol "Masuk Portal Instansi" di hero.                                                 | Keputusan produk terbaru.                                                  |
+| 2                | **Animasi gulir hanya di `/`** (sejak 19 Des 2026: "dunia Makassar" berputar, lihat #22). Halaman lain tanpa animasi gulir.                                                                                                       | Keputusan produk terbaru.                                                  |
+| 3                | Data proyek mendapat dimensi wilayah: `kelurahanIds[]`. Form proyek punya field "Kelurahan terdampak". Portal publik bisa difilter per kelurahan.                                                                                 | Mendukung pemilihan kelurahan di landing.                                  |
+| 4                | 14 halaman diringkas menjadi **11 halaman** (edit memakai form yang sama dengan tambah; tab Proyek & Info menjadi tab di `/publik`).                                                                                              | Lebih cepat dibangun.                                                      |
+| 5                | Aturan **gali-tutup-gali menjadi wajib** (sebelumnya opsional).                                                                                                                                                                   | Ini judul masalah di proposal.                                             |
+| 6                | Ditambahkan: notifikasi in-app antarinstansi, role switcher mode demo, toggle 2D/3D, siklus hidup konflik, validasi balik hasil Gemini oleh algoritma.                                                                            | Menutup celah proposal vs spesifikasi.                                     |
+| 7                | Seed: **PLN × ISP dijadikan "jadwal berdekatan" (kuning)** agar sama dengan mockup slide 7. Merah tetap Dinas PU × PDAM.                                                                                                          | Konsistensi slide dan demo.                                                |
+| 8                | Semantik tombol "Ajukan koordinasi" didefinisikan ulang (lihat 7.11).                                                                                                                                                             | Spesifikasi lama ambigu.                                                   |
+| 9 (v2.1)         | Bagian **pelaporan** (peringatan dini konflik + linimasa + rekomendasi AI + tinjauan instansi) punya **halaman berbeda untuk tiap peran** (varian di `/konflik` dan `/rekomendasi/:id`; lihat 7.10A). Halaman lain tetap bersama. | Keputusan produk terbaru.                                                  |
+| 10 (v2.1)        | Peran baru **Super Admin** dengan 4 halaman: ringkasan, pengguna, peran & akses, aktivitas login (7.13–7.16). Dikeluarkan dari Out of Scope (versi minimal).                                                                      | Keputusan produk terbaru.                                                  |
+| 11 (v2.1)        | Gemini: **satu rekomendasi inti per konflik** + blok "Sudut pandang {peran}" (10.1A).                                                                                                                                             | Halaman berbeda tanpa rekomendasi yang saling bertentangan.                |
+| 12 (v2.2)        | **Laravel 13 + Inertia React + MySQL** menggantikan Firebase seluruhnya (login, data, hak akses, fungsi server).                                                                                                                  | Starter kit dan hosting hPanel sudah tersedia. Lihat `docs/adr/0001`.      |
+| 13 (v2.2)        | **Peta 3D menjadi tampilan utama**, 2D opsional. Bangunan 3D dari Overture Maps disimpan di server sendiri, hanya area Makassar. Google Maps tidak dipakai.                                                                       | GIS 3D adalah daya tarik utama proposal. Lihat `docs/adr/0002` dan `0003`. |
+| 14 (v2.2)        | **Simulasi jadwal** di peta 3D: penggeser tanggal untuk melihat pekerjaan mulai, berjalan, bentrok, dan selesai (7.17).                                                                                                           | Instansi bisa mencoba jadwal sebelum menyimpannya.                         |
+| 15 (v2.2)        | **Izin `Berizin` diblokir** selama konflik merah atau ungu belum `Disepakati`/`Terselesaikan` (5.3).                                                                                                                              | Menerbitkan izin saat masih bentrok bertentangan dengan inti produk.       |
+| 16 (v2.2)        | **Saran tanggal aman** dihitung algoritma; Gemini hanya menjelaskan pilihannya (9.8).                                                                                                                                             | Tanggal dari AI tidak dijamin bebas konflik.                               |
+| 17 (v2.2)        | Tombol **`Terapkan jadwal yang disepakati`** untuk pemilik proyek (7.11).                                                                                                                                                         | Jadwal tidak boleh berubah otomatis.                                       |
+| 18 (v2.2)        | Landing menampilkan **dua bagian terbuka**: `Sedang dikerjakan` dan `Segera dimulai`.                                                                                                                                             | Proyek demo yang baru mulai H+8 tetap terlihat warga.                      |
+| 19 (v2.2)        | Gemini dipanggil lewat **SumoPod**; pembaruan data memakai **polling 5 detik**.                                                                                                                                                   | Kunci sudah tersedia; shared hosting tidak cocok untuk WebSocket.          |
+| 20 (v2.2)        | Identitas visual: hijau dari angka "1" pada logo 419 Tahun Kota Makassar, font **Satoshi**, gaya ramah seperti daisyUI (8.7).                                                                                                     | Keputusan produk terbaru.                                                  |
+| 21 (v2.2)        | **Kode QR** per proyek publik yang membuka halaman detailnya (7.3).                                                                                                                                                               | Warga di lokasi bisa langsung mengecek pekerjaan.                          |
+| 22 (19 Des 2026) | Landing memakai gaya **"dunia Makassar"**, bukan hero parallax SVG. **Panel cek kelurahan** di tengah hero langsung menampilkan hasil; tautan login hanya di footer (7.1).                                                        | Keputusan produk terbaru.                                                  |
 
 ---
 
@@ -145,8 +145,8 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 4. **Warga hanya melihat yang berizin.** Proyek `Dalam pengajuan` / `Perlu revisi` tidak pernah muncul di landing maupun portal publik.
 5. **Data pribadi tidak dikirim ke Gemini** (nama/kontak PIC, email, ID pengguna). Permintaan ke Gemini melewati SumoPod, jadi larangan ini berlaku juga untuk SumoPod.
 6. **Kunci API Gemini (SumoPod) tidak boleh ada di client.**
-7. **Selalu berlabel simulasi:** `Mode demo • Data simulasi` (sidebar internal) dan `Data simulasi bukan informasi aktual` (landing & portal publik).
-8. **Peta 3D adalah tampilan utama, tetapi tidak boleh menjadi titik gagal (v2.2).** Bila bangunan 3D dari BIG lambat atau gagal dimuat, peta otomatis pindah ke 2D dan semua fungsi tetap berjalan.
+7. **Selalu berlabel simulasi:** `Mode demo • Data simulasi` (sidebar internal) dan `Data simulasi bukan informasi aktual` (panel cek kelurahan di landing & portal publik).
+8. **Peta 3D adalah tampilan utama, tetapi tidak boleh menjadi titik gagal (v2.2).** Bila bangunan 3D gagal dimuat, peta otomatis pindah ke 2D dan semua fungsi tetap berjalan.
 9. **Animasi gulir hanya di `/`**, wajib menghormati `prefers-reduced-motion`, dan tidak boleh mengganggu fungsi pemilih kelurahan.
 10. **Satu sumber rekomendasi, banyak sudut pandang (v2.1).** Halaman laporan tiap peran berbeda penyajiannya, tetapi fakta konflik dan Opsi 1/Opsi 2 Gemini **identik** untuk semua peran.
 11. **Pemisahan tugas (v2.1).** Super Admin mengelola akun, peran, dan akses, tetapi tidak membaca atau mengoperasikan data proyek. Perubahan peran hanya lewat **server** (policy Laravel), dan setiap perubahan dicatat.
@@ -193,7 +193,7 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 2. Mengetik atau memilih **kelurahan** → halaman menggulir ke bagian "Sedang dikerjakan di Kel. X".
 3. Melihat kartu proyek: nama, ruas jalan, instansi, progres %, estimasi selesai, dampak akses.
 4. Membuka detail (`/publik/proyek/:id`) atau "Lihat di peta" (`/publik?kel=…`).
-5. Bila ada masalah di lokasi → tombol rujukan ke kanal aduan **Lontara+** (konsep integrasi).
+5. Bila ada masalah di lokasi → tombol rujukan ke kanal aduan **Lontara+** (tautan ke `https://lontaraplus.go.id/complaint`).
 
 **Penyedia utilitas (mis. PDAM)**
 
@@ -351,7 +351,7 @@ Tiga blok pendek (ikon + 1–2 kalimat):
 2. **Untuk warga.** `Kamu bisa melihat di mana pekerjaan berlangsung, siapa pelaksananya, progresnya, dan perkiraan selesainya, tanpa perlu login.`
 3. **Hanya yang berizin.** `Yang ditampilkan hanya pekerjaan berizin. Progres dan estimasi diperbarui oleh instansi pelaksana. Estimasi bisa berubah.`
 
-Di bawahnya: tombol sekunder `Lapor masalah di Lontara+` (konsep integrasi; lihat 7.3) dan teks `Data simulasi bukan informasi aktual`.
+Di bawahnya: tombol sekunder `Lapor masalah di Lontara+` (tautan; lihat 7.3) dan teks `Data simulasi bukan informasi aktual`.
 
 Istilah teknis (mis. _dig once_) **dihindari** di landing; bila perlu pakai "gali sekali".
 
@@ -361,14 +361,14 @@ Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna
 
 **Prinsip:** gerak menambah rasa, bukan menghalangi fungsi. Panel cek kelurahan adalah pusat hero dan langsung bisa dipakai setelah layar pembuka.
 
-| Unsur         | Aturan                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------- |
-| Latar         | Satu ilustrasi Makassar melingkar yang menutup layar dan berputar 72° per bagian mengikuti gulir          |
-| Panel hero    | Gaya stiker: putih, garis tepi gelap, sudut 28 px, kepala bergradasi hijau                                |
-| Layar pembuka | Logo dan dua lingkaran warna; menunggu gambar utama, maksimal ±5 detik                                    |
-| Tokoh         | Petugas dan kerucut muncul di bagian setelah hero, bukan di hero                                          |
-| Font          | Satoshi untuk semua teks, termasuk logo                                                                   |
-| Warna         | Gradasi `#CCDC41` → `#1BAB65` untuk aksen; tombol utama `#0F7A45` dengan teks putih; teks gelap `#102D25` |
+| Unsur         | Aturan                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Latar         | Satu ilustrasi Makassar melingkar yang menutup layar dan berputar 72° per bagian mengikuti gulir                                                                                                   |
+| Panel hero    | Gaya stiker: putih, garis tepi gelap, sudut 28 px, kepala bergradasi hijau                                                                                                                         |
+| Layar pembuka | Logo dan dua lingkaran warna, hanya pada kunjungan pertama. Pindah halaman memakai dua lingkaran yang membesar dari titik klik lalu mengecil, tanpa logo. Menunggu gambar utama, maksimal ±5 detik |
+| Tokoh         | Petugas dan kerucut muncul di bagian setelah hero, bukan di hero                                                                                                                                   |
+| Font          | Satoshi untuk semua teks, termasuk logo                                                                                                                                                            |
+| Warna         | Gradasi `#CCDC41` → `#1BAB65` untuk aksen; tombol utama `#0F7A45` dengan teks putih; teks gelap `#102D25`                                                                                          |
 
 **Aturan performa dan keamanan UX (MUST):**
 
@@ -402,14 +402,14 @@ Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna
 
 **Tujuan:** warga awam langsung tahu jalan mana yang dikerjakan dan kapan selesai. **Akses:** semua. **Mobile-first** (target 360 px), tanpa login.
 
-**Gaya:** panel krem di atas gambar dunia landing, garis tipis, judul besar, dan teks sesedikit mungkin. Warna, font, dan ukuran mengikuti 8.7. Peta, daftar, dan tanya jawab berada dalam satu halaman, menggantikan 3 tab pada versi sebelumnya.
+**Gaya:** halaman krem selebar layar, logo besar di kepala, garis tipis, judul besar, dan teks sesedikit mungkin. Setelah digulir, logo dan tombol menu bulat tetap melayang. Warna, font, dan ukuran mengikuti 8.7. Peta, daftar, dan tanya jawab berada dalam satu halaman, menggantikan 3 tab pada versi sebelumnya.
 
 **Isi, dari atas ke bawah:**
 
 1. **Menu:** `Beranda`, `Peta`, `Daftar`, `Tanya`. Menu tetap terlihat saat halaman digulir.
 2. **Judul:** jumlah jalan yang sedang dikerjakan, `Kabar jalan`, dan `Data simulasi bukan informasi aktual`.
 3. **Saringan:** status (`Semua`, `Dikerjakan`, `Segera`, `Selesai`; titik warnanya sekaligus menjadi legenda peta), kelurahan (terisi dari `?kel=`), dan pencarian pada ruas jalan, nama pekerjaan, kelurahan, serta instansi.
-4. **Peta** (Bagian 12): semua hasil saringan terlihat sekaligus. Memilih satu pekerjaan mendekatkan kamera dan menampilkan kartu ringkas menuju detail. Tombol `3D / 2D` tersedia; peta memakai 2D bila server BIG tidak menjawab, dan daftar tetap bisa dipakai bila peta gagal dimuat.
+4. **Peta** (Bagian 12): semua hasil saringan terlihat sekaligus. Memilih satu pekerjaan mendekatkan kamera dan menampilkan kartu ringkas menuju detail. Tombol `3D / 2D` tersedia; peta memakai 2D bila ubin bangunan gagal dimuat, dan daftar tetap bisa dipakai bila peta gagal dimuat.
 5. **Daftar:** satu baris per pekerjaan berisi satu tanggal penting (`Perkiraan selesai`, `Mulai`, atau `Selesai`), nama jalan, pekerjaan dan instansi, serta dampak akses bila ada.
 6. **Tanya jawab:** tiga pertanyaan singkat yang dibuka bila perlu.
 
@@ -434,7 +434,7 @@ Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna
 - Tiga fakta: tanggal penting, kemajuan `%`, dan akses jalan beserta keterangan singkatnya.
 - Peta koridor (3D, dengan tombol 2D).
 - Kelurahan dan catatan `Tanggal bisa berubah`.
-- Tombol `Bagikan` (Web Share API, cadangan salin tautan) dan `Lapor masalah` (menampilkan keterangan bahwa sambungan Lontara+ masih konsep).
+- Tombol `Bagikan` (Web Share API, cadangan salin tautan) dan `Lapor masalah` (membuka `https://lontaraplus.go.id/complaint` di tab baru; data pekerjaan tidak ikut terkirim).
 - **Ringkasan bahasa awam** (`ringkasanWarga`, Bagian 10.2) tidak ditampilkan karena mengulang tiga fakta di atas.
 - **Kode QR (v2.2, P2):** Admin dan pemilik bisa mengunduh QR dari `/proyek/:id` untuk dipasang di papan proyek. QR membuka halaman ini. Hanya tersedia saat proyek `Berizin`.
 - Tidak menampilkan PIC, konflik, atau data internal.
@@ -1049,22 +1049,22 @@ RBAC ditegakkan di server dengan **policy dan query scope Laravel**, bukan hanya
 
 ## 12. Peta
 
-**Teknologi (v2.2):** MapLibre GL untuk peta dasar dan deck.gl untuk bangunan serta koridor. Keduanya open source. Gabungan ini sudah terbukti dan terpasang di `/dashboard` serta `/proyek/:id` (19 Desember 2026). Bangunan digambar dengan `SimpleMeshLayer` karena bahan bawaan deck.gl membuat bangunan BIG tembus pandang.
+**Teknologi (v2.2):** MapLibre GL untuk peta dasar dan bangunan 3D, deck.gl untuk koridor dan zona konflik. Keduanya open source. Gabungan ini sudah terbukti dan terpasang di `/dashboard` serta `/proyek/:id` (19 Desember 2026). Bangunan digambar dengan layer `fill-extrusion` MapLibre.
 
-| Data                 | Sumber                                                   | Cara pakai                                                                                     |
-| -------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Bangunan 3D          | BIG, `Hosted/Sulsel_Bangunan_LOD_1/SceneServer/layers/0` | Dimuat langsung dan bertahap oleh browser. Cakupannya sekitar Makassar.                        |
-| Batas kelurahan      | BIG, `BATASWILAYAH/BATAS_DESAKEL_AR`                     | Diambil sekali, disimpan di database                                                           |
-| Nama dan garis jalan | OpenStreetMap                                            | Diambil sekali untuk koridor seed dan peta ilustrasi. Layanan jalan BIG kini memerlukan token. |
-| Peta dasar           | OpenFreeMap (gaya Positron, data OpenStreetMap)          | Dimuat langsung, tanpa kunci                                                                   |
+| Data                 | Sumber                                          | Cara pakai                                                                                                                                  |
+| -------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bangunan 3D          | Overture Maps, rilis 2026-12-16 (ODbL)          | Ubin di `public/peta/bangunan`, dibuat `scripts/buat-bangunan.py`. Sebagian besar tinggi adalah **perkiraan** dari jenis dan luas bangunan. |
+| Batas kelurahan      | BIG, `BATASWILAYAH/BATAS_DESAKEL_AR`            | Diambil sekali, disimpan di database                                                                                                        |
+| Nama dan garis jalan | OpenStreetMap                                   | Diambil sekali untuk koridor seed dan peta ilustrasi. Layanan jalan BIG kini memerlukan token.                                              |
+| Peta dasar           | OpenFreeMap (gaya Positron, data OpenStreetMap) | Dimuat langsung, tanpa kunci                                                                                                                |
 
 - **3D adalah default** di `/dashboard` dan `/proyek/:id`. `/publik` dan `/publik/proyek/:id` memakai peta yang sama. `/publik` dibuka dari atas dengan semua pekerjaan terlihat; bangunan 3D tampil setelah satu pekerjaan dipilih. `/konflik` belum memuat peta. Tombol `2D` memakai peta yang sama: kamera tegak lurus dan bangunan disembunyikan.
 - **Hanya Makassar:** pergerakan kamera dan zoom dibatasi ke area kota agar data yang dimuat tetap sedikit.
-- **Pindah otomatis ke 2D** bila bangunan belum tampil dalam 8 detik, atau layanan BIG gagal. Bila peta dasar gagal atau WebGL bermasalah, tampilkan peta ilustrasi. Keduanya disertai pesan singkat, bukan galat.
+- **Pindah otomatis ke 2D** bila ubin bangunan gagal dimuat. Bila peta dasar gagal atau WebGL bermasalah, tampilkan peta ilustrasi. Keduanya disertai pesan singkat, bukan galat.
 - **Landing `/` tidak memuat peta.** Pustaka peta hanya dimuat di halaman yang memerlukannya.
 - **Zona konflik:** lingkaran radius 50 m di titik terdekat kedua koridor, isi transparan sesuai warna jenis konfliknya.
 - **Koordinat seed** mengikuti garis jalan OpenStreetMap, dan kelurahannya dicek dengan batas BIG, lalu diperiksa secara visual.
-- **Atribusi wajib tampil:** `Badan Informasi Geospasial`, OpenFreeMap, OpenMapTiles, dan OpenStreetMap.
+- **Atribusi wajib tampil:** Overture Maps (beserta keterangan tinggi perkiraan), OpenFreeMap, OpenMapTiles, dan OpenStreetMap.
 
 ---
 
@@ -1117,7 +1117,7 @@ Setelah satu pihak menekan `Ajukan koordinasi` pada konflik S1×S2, `Menunggu ta
 - **Responsif:** _mobile-first_; landing dan `/publik` diuji di 360 px; halaman internal nyaman di layar ≥ 1024 px dan layak di tablet.
 - **Performa (target):** LCP ≤ 2,5 detik di 4G pada landing; pustaka peta hanya dimuat di halaman yang memerlukannya (_lazy_); deteksi konflik dan hasilnya ≤ 3 detik untuk puluhan proyek; hindari pustaka besar (Gantt, parallax, dll. dibuat ringan).
 - **Aksesibilitas:** kontras WCAG AA; seluruh kontrol bisa dioperasikan keyboard; label ARIA pada combobox kelurahan; fokus terlihat; gambar dekoratif disembunyikan dari pembaca layar; informasi tidak hanya lewat warna.
-- **Ketahanan demo:** semua panggilan jaringan (Gemini, peta BIG) punya _timeout_ dan pesan galat yang jelas; data seed dapat di-reset kapan saja.
+- **Ketahanan demo:** semua panggilan jaringan (Gemini, peta dasar) punya _timeout_ dan pesan galat yang jelas; data seed dapat di-reset kapan saja.
 - **Privasi:** PIC tidak dipublikasikan atau dikirim ke Gemini; lokasi pengguna tidak disimpan. Data login (IP, perangkat) disamarkan, hanya untuk Super Admin, retensi 30 hari, dan mengacu pada ketentuan pelindungan data pribadi yang berlaku.
 
 ---
@@ -1128,7 +1128,7 @@ Setelah satu pihak menekan `Ajukan koordinasi` pada konflik S1×S2, `Menunggu ta
 | --------------------- | --------------------------------------------------------------------------------------------- |
 | Backend               | Laravel 13, Fortify, MySQL                                                                    |
 | Frontend              | Inertia 3, React 19, TypeScript, Tailwind CSS 4, shadcn/Radix                                 |
-| Peta                  | MapLibre GL, deck.gl, data BIG                                                                |
+| Peta                  | MapLibre GL, deck.gl, Overture Maps                                                           |
 | AI                    | Gemini lewat SumoPod                                                                          |
 | Kualitas kode         | Ultracite dengan Biome untuk TypeScript; Pint dan Larastan untuk PHP                          |
 | Tes                   | Pest untuk aturan bisnis dan hak akses; `agent-browser` untuk uji alur di browser (Bagian 18) |
@@ -1172,7 +1172,7 @@ GLOSSARY.md                      # istilah baku
 
 ## 17. Out of Scope (jangan dibangun)
 
-- Integrasi API produksi ke Lontara+, Satu Data Kota Makassar, atau sistem perizinan Pemkot. (Kelurahan dan ruas hanya memakai data statis; Lontara+ hanya tautan konsep.)
+- Integrasi API produksi ke Lontara+, Satu Data Kota Makassar, atau sistem perizinan Pemkot. (Kelurahan dan ruas hanya memakai data statis; Lontara+ hanya berupa tautan ke halaman aduan.)
 - Alur perizinan legal penuh (unggah PDF, tanda tangan elektronik, retribusi PAD, skenario darurat). Status izin di MVP hanyalah simulasi.
 - Panel admin versi penuh: editor aturan konflik dan audit log menyeluruh. (Sejak v2.1, **pengelolaan pengguna/peran dan riwayat login masuk lingkup** lewat `/superadmin`, versi minimal.)
 - Editor matriks hak akses dari UI (hak akses ditegakkan di policy Laravel).
@@ -1203,9 +1203,9 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 
 **Uji otomatis:** `npm run uji:demo` menjalankan langkah 1–10 dua kali dengan server dan database sementara, memakai Gemini asli, lalu mengulang rekomendasi dengan Gemini dimatikan. Tampilan peta dan ponsel tetap diperiksa manual.
 
-**Uji cadangan:** blokir akses ke server BIG di browser dan pastikan langkah 1–8 tetap berjalan dengan peta 2D.
+**Uji cadangan:** blokir `/peta/bangunan` di browser dan pastikan langkah 1–8 tetap berjalan dengan peta 2D.
 
-**Checklist keselamatan sebelum demo:** Gemini/SumoPod tidak menerima data PIC • kunci tidak ada di bundel client • proyek `Dalam pengajuan` tidak terlihat di `/` maupun `/publik` • non-admin tidak menerima detail proyek instansi lain • `prefers-reduced-motion` mematikan parallax dan putar otomatis • rekomendasi nyata sudah dipanaskan di cache • peran hanya bisa diubah Super Admin • Super Admin tidak bisa membaca proyek/konflik • IP pada riwayat login disamarkan • atribusi BIG terlihat • `APP_DEBUG=false` di server.
+**Checklist keselamatan sebelum demo:** Gemini/SumoPod tidak menerima data PIC • kunci tidak ada di bundel client • proyek `Dalam pengajuan` tidak terlihat di `/` maupun `/publik` • non-admin tidak menerima detail proyek instansi lain • `prefers-reduced-motion` mematikan parallax dan putar otomatis • rekomendasi nyata sudah dipanaskan di cache • peran hanya bisa diubah Super Admin • Super Admin tidak bisa membaca proyek/konflik • IP pada riwayat login disamarkan • atribusi Overture Maps terlihat • `APP_DEBUG=false` di server.
 
 ---
 
@@ -1214,7 +1214,7 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 | Risiko                                                                  | Mitigasi                                                                                                          |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | MapLibre + deck.gl gagal menampilkan bangunan BIG                       | Prototipe paling awal; cadangan: ArcGIS Maps SDK (cek lisensinya) atau bangunan OpenStreetMap                     |
-| Server BIG lambat atau mati saat demo                                   | Pindah otomatis ke 2D; uji cadangan di Bagian 18                                                                  |
+| Server BIG mati (terjadi 19 Desember 2026)                              | Selesai: bangunan kini dari server sendiri (`docs/adr/0003`); 2D tetap menjadi cadangan                           |
 | Peta 3D berat di ponsel atau laptop demo                                | Kamera dibatasi ke Makassar, pindah otomatis ke 2D, uji di perangkat demo                                         |
 | Gemini lambat/gagal saat demo                                           | Timeout, coba ulang, cache rekomendasi nyata yang sudah dipanaskan, label waktu pembuatan                         |
 | Masalah hosting baru ketahuan di akhir                                  | Sisakan waktu deploy sebelum code freeze; siapkan demo dari laptop sebagai cadangan                               |
@@ -1266,4 +1266,4 @@ Aplikasi dianggap berhasil bila **sepuluh langkah** berikut berjalan tanpa error
 | **Tinjauan teknis**        | Catatan dan sikap Dinas PU atas konflik, terpisah dari status Sepakat/Minta penyesuaian                   |
 | **Simulasi jadwal**        | Mencoba atau memutar jadwal di peta tanpa mengubah data                                                   |
 | **Tanggal aman**           | Tanggal hasil hitungan algoritma yang tidak menimbulkan konflik merah atau ungu                           |
-| **BIG**                    | Badan Informasi Geospasial, sumber bangunan 3D, batas kelurahan, dan jalan                                |
+| **BIG**                    | Badan Informasi Geospasial, sumber batas kelurahan                                                        |
