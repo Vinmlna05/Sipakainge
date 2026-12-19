@@ -1,12 +1,6 @@
 import '../../css/landing.css';
 import { Head, Link } from '@inertiajs/react';
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type CSSProperties,
-} from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CekKelurahan } from '@/components/landing/cek-kelurahan';
 import {
     BAGIAN,
@@ -21,13 +15,13 @@ import {
     HurufMuncul,
     Kursor,
     Panah,
-    Pemuat,
     Terlihat,
     TumpukanKartu,
     Wordmark,
 } from '@/components/landing/landing-parts';
 import { useDunia } from '@/components/landing/use-dunia';
 import { scrollToTarget, setScrollLocked } from '@/lib/motion';
+import { useTahapPembuka } from '@/lib/pembuka';
 import { login } from '@/routes';
 
 const JUMLAH_BAGIAN = 4;
@@ -49,7 +43,7 @@ function Nav({ onPilih }: { onPilih: (id: string) => void }) {
                 </li>
             ))}
             <li>
-                <a href="/publik">Peta</a>
+                <Link href="/publik">Peta</Link>
             </li>
         </>
     );
@@ -65,16 +59,13 @@ export default function Landing({
     const akar = useRef<HTMLDivElement>(null);
     const tombolMenu = useRef<HTMLButtonElement>(null);
     const aktif = useDunia(akar);
-    const [siap, setSiap] = useState(false);
+    const siap = useTahapPembuka() === 'selesai';
     const [menu, setMenu] = useState(false);
-    const [jatuh, setJatuh] = useState(false);
-
-    const selesaiMuat = useCallback(() => setSiap(true), []);
 
     useEffect(() => {
-        setScrollLocked(!siap || menu || jatuh);
+        setScrollLocked(!siap || menu);
         return () => setScrollLocked(false);
-    }, [siap, menu, jatuh]);
+    }, [siap, menu]);
 
     useEffect(() => {
         if (!menu) return;
@@ -94,17 +85,6 @@ export default function Landing({
         scrollToTarget(el);
     };
 
-    const keAtas = () => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            scrollToTarget(0, { immediate: true });
-            return;
-        }
-        // Petugas jatuh menutupi layar, lalu halaman sudah kembali ke atas.
-        setJatuh(true);
-        setTimeout(() => scrollToTarget(0, { immediate: true }), 900);
-        setTimeout(() => setJatuh(false), 1900);
-    };
-
     const diAkhir = aktif === BAGIAN.length - 1;
     const bagian = BAGIAN[aktif];
     const tampilHitungan = aktif > 0 && !diAkhir;
@@ -116,7 +96,6 @@ export default function Landing({
             data-aktif={aktif}
         >
             <Head title="Saling mengingatkan di jalan" />
-            <Pemuat onSelesai={selesaiMuat} />
 
             <div className="ld-panggung" aria-hidden="true">
                 <div className="ld-zoom" data-dunia-zoom>
@@ -192,7 +171,7 @@ export default function Landing({
                     </ul>
                 </div>
                 {pekerjaan[0] && (
-                    <a
+                    <Link
                         className="ld-menu__kabar"
                         href={`/publik/proyek/${pekerjaan[0].id}`}
                     >
@@ -201,7 +180,7 @@ export default function Landing({
                             {pekerjaan[0].nama}, {pekerjaan[0].ruas}
                         </span>
                         <Panah />
-                    </a>
+                    </Link>
                 )}
             </nav>
 
@@ -227,10 +206,10 @@ export default function Landing({
                         </h1>
                     </div>
 
-                    <a href="/publik" className="ld-pil" data-awal>
+                    <Link href="/publik" className="ld-pil" data-awal>
                         <span>Peta Makassar</span>
                         <Panah />
-                    </a>
+                    </Link>
 
                     <div className="ld-cek-tempat" data-awal>
                         <CekKelurahan
@@ -252,7 +231,7 @@ export default function Landing({
                                 const t = tanggalDari(p.mulai);
                                 return (
                                     <li key={p.id}>
-                                        <a href={`/publik/proyek/${p.id}`}>
+                                        <Link href={`/publik/proyek/${p.id}`}>
                                             <span className="ld-kabar__tgl">
                                                 {t.atas}
                                                 <br />
@@ -269,15 +248,15 @@ export default function Landing({
                                                         : 'Segera dimulai'}
                                                 </small>
                                             </span>
-                                        </a>
+                                        </Link>
                                     </li>
                                 );
                             })}
                         </ul>
-                        <a href="/publik" className="ld-tombol">
+                        <Link href="/publik" className="ld-tombol">
                             Lihat semua
                             <Panah />
-                        </a>
+                        </Link>
                         <p className="ld-simulasi">
                             Data simulasi bukan informasi aktual
                         </p>
@@ -398,16 +377,13 @@ export default function Landing({
                 <div className="ld-penutup__bawah">
                     <ul>
                         <li>
-                            <a href="/publik">Peta publik</a>
+                            <Link href="/publik">Peta publik</Link>
                         </li>
                         <li>
                             <Link href={login()}>Petugas instansi</Link>
                         </li>
                     </ul>
-                    <p>
-                        Makassar Hackathon 2026 · Data simulasi bukan informasi
-                        aktual
-                    </p>
+                    <p>Tim “Izin Kompe”. All rights reserved.</p>
                 </div>
             </footer>
 
@@ -429,7 +405,7 @@ export default function Landing({
                 type="button"
                 className="ld-gulir"
                 onClick={() =>
-                    diAkhir ? keAtas() : keBagian(BAGIAN[aktif + 1].id)
+                    diAkhir ? scrollToTarget(0) : keBagian(BAGIAN[aktif + 1].id)
                 }
             >
                 <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -440,12 +416,6 @@ export default function Landing({
                 <Panah />
             </button>
 
-            <div
-                className={`ld-jatuh ${jatuh ? 'is-jatuh' : ''}`}
-                aria-hidden="true"
-            >
-                <img src="/landing/petugas.webp" alt="" />
-            </div>
             <Kursor />
         </div>
     );

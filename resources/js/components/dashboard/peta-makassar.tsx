@@ -12,7 +12,7 @@ import {
 import urlWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { cahayaKota, lapisanBangunan } from '@/lib/bangunan-big';
+import { pasangBangunan, tampilkanBangunanKota } from '@/lib/bangunan-kota';
 import { warnaKonflik } from '@/lib/keadaan-peta';
 import type { KeadaanProyek, ModePeta } from '@/lib/keadaan-peta';
 import type { ConflictItem, ProjectItem } from '@/types/sipakainge';
@@ -52,7 +52,7 @@ type Props = {
     onSelectProject: (id: string) => void;
     /** Peta dasar tidak bisa dipakai sama sekali. */
     onPetaGagal: () => void;
-    /** Peta jalan, tetapi bangunan BIG tidak tampil. */
+    /** Peta jalan, tetapi bangunan 3D tidak tampil. */
     onBangunanGagal: () => void;
     onPetaSiap: () => void;
 };
@@ -79,7 +79,7 @@ function warnaiPetaDasar(map: MapLibreMap): void {
         } else if (id === 'water') {
             map.setPaintProperty(id, 'fill-color', '#a7ccd6');
         } else if (id.includes('building')) {
-            // Diganti bangunan 3D dari BIG.
+            // Diganti bangunan 3D dari server sendiri.
             map.setLayoutProperty(id, 'visibility', 'none');
         }
     }
@@ -167,10 +167,15 @@ export default function PetaMakassar({
             dimuat = true;
             window.clearTimeout(batas);
             warnaiPetaDasar(map);
+            pasangBangunan(
+                map,
+                modeAwal() === '3d',
+                () => setBangunanSiap(true),
+                () => bangunanGagal(),
+            );
 
             const overlay = new MapLibreOverlay({
                 interleaved: true,
-                effects: [cahayaKota()],
                 layers: [],
             });
             map.addControl(overlay);
@@ -196,17 +201,6 @@ export default function PetaMakassar({
     const adaPilihan = terpilih !== undefined;
 
     useEffect(() => {
-        // Bangunan baru dimuat saat kamera sudah dekat.
-        if (!peta || bangunanSiap || !tampilkanBangunan || !adaPilihan) {
-            return;
-        }
-
-        const batas = window.setTimeout(() => bangunanGagal(), BATAS_TUNGGU);
-
-        return () => window.clearTimeout(batas);
-    }, [peta, bangunanSiap, tampilkanBangunan, adaPilihan]);
-
-    useEffect(() => {
         if (!peta) {
             return;
         }
@@ -224,10 +218,6 @@ export default function PetaMakassar({
             parameters: diAtasBangunan,
         };
         const layers: Layer[] = [
-            lapisanBangunan({
-                tampil: tampilkanBangunan,
-                onPotonganSiap: () => setBangunanSiap(true),
-            }),
             new ScatterplotLayer<ConflictItem>({
                 id: 'zona-konflik',
                 data: conflicts.filter((c) => c.status !== 'TERSELESAIKAN'),
@@ -277,9 +267,14 @@ export default function PetaMakassar({
         conflicts,
         keadaan,
         selectedProjectId,
-        tampilkanBangunan,
         onSelectProject,
     ]);
+
+    useEffect(() => {
+        if (peta) {
+            tampilkanBangunanKota(peta.map, tampilkanBangunan);
+        }
+    }, [peta, tampilkanBangunan]);
 
     // Label dibuat sebagai tombol HTML agar bisa dipilih lewat keyboard.
     const kunciLabel = JSON.stringify(

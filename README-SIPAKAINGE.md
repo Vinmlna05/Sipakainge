@@ -41,8 +41,8 @@ Jika `.env` dan file SQLite sudah ada, gunakan file yang tersedia. Jalankan `php
 
 ## Peta
 
-- Portal dan dashboard memakai satu peta: MapLibre dan deck.gl, dengan bangunan 3D dari Badan Informasi Geospasial (BIG) dan peta dasar OpenFreeMap, OpenMapTiles, serta OpenStreetMap.
-- Bila server BIG tidak menjawab dalam 8 detik, peta beralih ke 2D. Bila peta dasar gagal dimuat, daftar pekerjaan tetap bisa dipakai.
+- Portal dan dashboard memakai satu peta: MapLibre dan deck.gl, dengan bangunan 3D dari Overture Maps (disimpan di `public/peta`, sebagian besar tingginya perkiraan) dan peta dasar OpenFreeMap, OpenMapTiles, serta OpenStreetMap.
+- Bila ubin bangunan gagal dimuat, peta beralih ke 2D. Ubin dibuat ulang dengan `scripts/buat-bangunan.py`. Bila peta dasar gagal dimuat, daftar pekerjaan tetap bisa dipakai.
 
 ## Aset dan keputusan desain
 

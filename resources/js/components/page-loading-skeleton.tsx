@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { pakaiTransisi } from '@/lib/pembuka';
 
 type SkeletonVariant = 'app' | 'auth';
 
@@ -169,7 +170,7 @@ export default function PageLoadingSkeleton() {
     const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
-        const start = () => {
+        const start = (tujuan: string) => {
             if (showTimerRef.current) {
                 clearTimeout(showTimerRef.current);
             }
@@ -178,9 +179,7 @@ export default function PageLoadingSkeleton() {
                 hideTimerRef.current = null;
             }
 
-            const nextVariant: SkeletonVariant = AUTH_PATH.test(
-                window.location.pathname,
-            )
+            const nextVariant: SkeletonVariant = AUTH_PATH.test(tujuan)
                 ? 'auth'
                 : 'app';
 
@@ -210,8 +209,11 @@ export default function PageLoadingSkeleton() {
 
         // Polling berjalan di belakang layar dan tidak boleh menutupi halaman.
         const removeStart = router.on('start', (event) => {
-            if (!event.detail.visit.async) {
-                start();
+            const { visit } = event.detail;
+
+            // Halaman warga memakai transisi lingkaran.
+            if (!visit.async && !pakaiTransisi(visit)) {
+                start(visit.url.pathname);
             }
         });
         const removeFinish = router.on('finish', (event) => {

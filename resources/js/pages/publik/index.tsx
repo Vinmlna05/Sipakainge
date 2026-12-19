@@ -9,6 +9,7 @@ import {
     STATUS,
     tanggalPenting,
     tanggalSingkat,
+    TAUTAN_ADUAN,
 } from '@/components/publik/publik-data';
 import type {
     PekerjaanPublik,
@@ -27,7 +28,15 @@ const TANYA_JAWAB = [
     },
     {
         tanya: 'Ke mana melapor kalau ada masalah?',
-        jawab: 'Ke Lontara+. Sambungan dari halaman ini masih berupa konsep.',
+        jawab: (
+            <>
+                Lewat{' '}
+                <a href={TAUTAN_ADUAN} target="_blank" rel="noreferrer">
+                    halaman aduan Lontara+
+                </a>
+                . Sebutkan nama jalan dan kelurahannya.
+            </>
+        ),
     },
 ];
 
@@ -69,6 +78,41 @@ function BarisPekerjaan({ p }: { p: PekerjaanPublik }) {
     );
 }
 
+/** Satu jawaban terbuka; yang lain menutup dengan gerakan yang sama. */
+function TanyaJawab() {
+    const [terbuka, setTerbuka] = useState<number | null>(null);
+
+    return TANYA_JAWAB.map(({ tanya, jawab }, i) => {
+        const buka = terbuka === i;
+
+        return (
+            <div key={tanya} className="pb-tanya__butir">
+                <h3>
+                    <button
+                        type="button"
+                        id={`tanya-${i}`}
+                        aria-expanded={buka}
+                        aria-controls={`jawab-${i}`}
+                        onClick={() => setTerbuka(buka ? null : i)}
+                    >
+                        {tanya}
+                        <i aria-hidden="true" />
+                    </button>
+                </h3>
+                <div
+                    id={`jawab-${i}`}
+                    role="region"
+                    aria-labelledby={`tanya-${i}`}
+                    className="pb-tanya__jawab"
+                    inert={!buka}
+                >
+                    <p>{jawab}</p>
+                </div>
+            </div>
+        );
+    });
+}
+
 export default function Publik({
     kelurahan,
     pekerjaan,
@@ -101,7 +145,8 @@ export default function Publik({
         [pekerjaan, kel, status, cari],
     );
     const berjalan = pekerjaan.filter((p) => p.status === 'berjalan').length;
-    const terpilih = tampil.find((p) => p.id === pilihan);
+    // Pekerjaan teratas langsung dibuka agar kota terlihat dalam 3D.
+    const terpilih = tampil.find((p) => p.id === pilihan) ?? tampil[0];
 
     const pilihKelurahan = (id: string) => {
         setKel(id);
@@ -124,20 +169,20 @@ export default function Publik({
                 { teks: 'Daftar', href: '#daftar' },
                 { teks: 'Tanya', href: '#tanya' },
             ]}
+            judul={
+                <>
+                    <p className="pb-judul__angka">
+                        <b>{berjalan}</b>
+                        <span>jalan sedang dikerjakan</span>
+                    </p>
+                    <h1>Kabar jalan</h1>
+                    <p className="pb-simulasi">
+                        Data simulasi bukan informasi aktual
+                    </p>
+                </>
+            }
         >
             <Head title="Kabar jalan Makassar" />
-
-            <header className="pb-judul">
-                <p className="pb-judul__angka">
-                    <b>{berjalan}</b>
-                    <span>jalan sedang dikerjakan</span>
-                </p>
-                <h1>Kabar jalan</h1>
-                <p className="pb-simulasi">
-                    Data simulasi bukan informasi aktual
-                </p>
-                <img src="/landing/petugas-catat.webp" alt="" />
-            </header>
 
             <div className="pb-saring">
                 <div role="group" aria-label="Status pekerjaan">
@@ -242,12 +287,7 @@ export default function Publik({
 
             <section id="tanya" className="pb-tanya">
                 <h2>Tanya jawab</h2>
-                {TANYA_JAWAB.map(({ tanya, jawab }) => (
-                    <details key={tanya}>
-                        <summary>{tanya}</summary>
-                        <p>{jawab}</p>
-                    </details>
-                ))}
+                <TanyaJawab />
             </section>
         </KerangkaPublik>
     );

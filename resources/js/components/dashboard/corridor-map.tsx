@@ -321,7 +321,7 @@ export default function CorridorMap({
                                     onBangunanGagal={() => {
                                         setViewMode('2d');
                                         setPesan(
-                                            'Bangunan 3D belum bisa dimuat. Peta memakai tampilan 2D.',
+                                            'Bangunan 3D belum bisa dimuat.',
                                         );
                                     }}
                                 />
@@ -519,10 +519,10 @@ export default function CorridorMap({
                         ) : (
                             <>
                                 Bangunan{' '}
-                                <TautanSumber href="https://tanahair.indonesia.go.id">
-                                    Badan Informasi Geospasial
+                                <TautanSumber href="https://overturemaps.org">
+                                    Overture Maps
                                 </TautanSumber>{' '}
-                                · Peta{' '}
+                                (tinggi perkiraan) · Peta{' '}
                                 <TautanSumber href="https://openfreemap.org">
                                     OpenFreeMap
                                 </TautanSumber>{' '}

@@ -1,4 +1,4 @@
-/* Portal warga: panel krem seperti majalah di atas gambar dunia Makassar. */
+/* Portal warga: halaman krem selebar layar, garis tipis, dan judul besar. */
 .pb {
     --krem: #f8fae9;
     --tinta: #102d25;
@@ -6,7 +6,9 @@
     --garis: #93a39a;
     --lime: #ccdc41;
     --hijau-tua: #0f7a45;
-    --tepi: clamp(18px, 4.5vw, 72px);
+    --tepi: clamp(18px, 2.6vw, 48px);
+    /* Jarak isi dari tepi layar; logo melayang muat di dalamnya. */
+    --sisi: clamp(18px, 11vw, 230px);
     --halus: cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
     min-height: 100vh;
@@ -15,6 +17,7 @@
     font-size: 16px;
     font-weight: 500;
     line-height: 1.45;
+    background: var(--krem);
 }
 .pb :focus-visible {
     outline: 3px solid var(--hijau-tua);
@@ -24,33 +27,22 @@
     width: 28px;
     flex: none;
 }
-.pb-dunia {
-    position: fixed;
-    inset: 0;
-    background: url('/landing/dunia.webp') 50% 60% / cover;
-}
-.pb-panel {
-    position: relative;
-    max-width: 1080px;
-    margin: 0 auto;
-    background: var(--krem);
-    box-shadow: 0 0 60px rgb(8 38 34 / 0.4);
-}
 
 /* ---------- Menu ---------- */
 .pb-nav {
-    position: sticky;
-    z-index: 30;
-    top: 0;
-    padding: 6px var(--tepi);
-    border-bottom: 1px solid var(--garis);
-    font-size: 18px;
+    display: flex;
+    min-height: 88px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--tepi);
+    border-bottom: 1px solid var(--tinta);
+    font-size: 20px;
     font-weight: 800;
     background: #fff;
 }
 .pb-nav ul {
     display: flex;
-    gap: clamp(2px, 1.4vw, 16px);
+    gap: clamp(0px, 1vw, 16px);
     margin-left: -10px;
 }
 .pb-nav a {
@@ -65,19 +57,111 @@
 .pb-nav a[aria-current] {
     background-size: calc(100% - 14px) 10px;
 }
+.pb-nav .pb-nav__petugas {
+    margin-right: -10px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* Muncul setelah menu atas tergulir keluar layar. */
+.pb-logo-layang,
+.pb-tombol-menu {
+    position: fixed;
+    z-index: 30;
+    top: 24px;
+    opacity: 0;
+    transform: translateY(-40px);
+    transition:
+        opacity 0.25s,
+        transform 0.35s var(--halus);
+}
+.pb-logo-layang {
+    left: 24px;
+    width: calc(var(--sisi) - 48px);
+    max-width: 190px;
+}
+.pb-tombol-menu {
+    right: 24px;
+    display: grid;
+    width: 76px;
+    height: 76px;
+    place-content: center;
+    gap: 9px;
+    border: 2px solid rgb(255 255 255 / 0.75);
+    border-radius: 50%;
+    background: var(--tinta);
+    box-shadow: 0 0 0 3px var(--tinta);
+    cursor: pointer;
+}
+.pb-tombol-menu span {
+    width: 28px;
+    height: 2px;
+    background: #fff;
+}
+.is-melayang .pb-logo-layang,
+.is-melayang .pb-tombol-menu,
+.pb-tombol-menu.is-tutup {
+    opacity: 1;
+    transform: none;
+}
+.is-tutup span:first-child {
+    transform: translateY(5.5px) rotate(45deg);
+}
+.is-tutup span:last-child {
+    transform: translateY(-5.5px) rotate(-45deg);
+}
+.pb-menu {
+    width: min(560px, 100%);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0 0 0 auto;
+    color: #fff;
+    background: #103c32;
+}
+.pb-menu[open] {
+    display: flex;
+    align-items: center;
+    animation: pb-masuk 0.35s var(--halus);
+}
+.pb-menu::backdrop {
+    background: rgb(8 38 34 / 0.55);
+}
+.pb-menu a {
+    display: inline-block;
+    padding: 8px clamp(28px, 5vw, 64px);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 800;
+}
+.pb-menu a[aria-current] {
+    color: var(--lime);
+}
+@keyframes pb-masuk {
+    from {
+        transform: translateX(100%);
+    }
+}
 
 /* ---------- Judul ---------- */
 .pb-judul {
     position: relative;
+    display: grid;
+    min-height: clamp(300px, 42vh, 440px);
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(28px, 4vw, 64px);
     overflow: hidden;
-    padding: clamp(36px, 6vw, 72px) var(--tepi) clamp(30px, 5vw, 56px);
-    border-bottom: 1px solid var(--garis);
+    padding: 48px clamp(200px, 24vw, 420px) 48px var(--tepi);
+}
+.pb-judul__logo {
+    width: clamp(150px, 15vw, 260px);
 }
 .pb-judul h1 {
-    font-size: clamp(48px, 9vw, 104px);
+    font-size: clamp(48px, 7vw, 112px);
     font-weight: 900;
     line-height: 0.98;
     letter-spacing: -0.04em;
+    text-wrap: balance;
 }
 .pb-judul__angka {
     display: flex;
@@ -95,20 +179,16 @@
     font-weight: 900;
     line-height: 1;
 }
-.pb-judul img {
+.pb-judul > img {
     position: absolute;
-    top: 22px;
-    right: clamp(20px, 7vw, 90px);
-    height: 420px;
+    top: 36px;
+    right: clamp(20px, 6vw, 120px);
+    height: 560px;
     max-width: none;
     pointer-events: none;
 }
-.pb-judul--detail h1 {
-    margin: 8px 0 12px;
-    font-size: clamp(42px, 7.4vw, 84px);
-    text-wrap: balance;
-}
-.pb-judul--detail p {
+.pb-judul__pekerjaan {
+    margin-top: 12px;
     font-size: 20px;
 }
 .pb-judul .pb-simulasi {
@@ -134,12 +214,12 @@
 .pb-saring {
     display: flex;
     flex-wrap: wrap;
-    border-bottom: 1px solid var(--garis);
+    border-block: 1px solid var(--tinta);
     background: #fff;
 }
 .pb-saring > div {
     display: flex;
-    padding-left: calc(var(--tepi) - 20px);
+    padding-left: calc(var(--sisi) - 20px);
 }
 .pb-saring button {
     display: flex;
@@ -178,7 +258,7 @@
 /* ---------- Peta ---------- */
 .pb-peta {
     position: relative;
-    height: clamp(380px, 62vh, 620px);
+    height: clamp(400px, 78vh, 860px);
     overflow: hidden;
     border-bottom: 1px solid var(--garis);
     background: #e6efdf;
@@ -198,8 +278,8 @@
 }
 .pb-peta__mode {
     position: absolute;
-    top: 8px;
-    right: 16px;
+    top: 10px;
+    left: 60px;
     display: flex;
     border: 1.5px solid var(--tinta);
     background: #fff;
@@ -216,9 +296,9 @@
 }
 .pb-peta__kabar {
     position: absolute;
-    top: 16px;
-    left: 64px;
-    max-width: calc(100% - 200px);
+    top: 64px;
+    left: 60px;
+    max-width: calc(100% - 180px);
     padding: 8px 14px;
     color: #fff;
     font-weight: 700;
@@ -248,8 +328,7 @@
 /* ---------- Daftar ---------- */
 .pb-daftar,
 .pb-tanya {
-    padding: clamp(36px, 5vw, 60px) var(--tepi);
-    scroll-margin-top: 60px;
+    padding: clamp(40px, 6vw, 96px) var(--sisi);
 }
 .pb h2 {
     margin-bottom: 20px;
@@ -330,8 +409,12 @@
     height: 110px;
 }
 .pb-kosong button,
-.pb-aksi button {
+.pb-aksi button,
+.pb-aksi a {
+    display: inline-flex;
     min-height: 52px;
+    align-items: center;
+    justify-content: center;
     padding: 0 28px;
     border: 1.5px solid var(--tinta);
     font-size: 16px;
@@ -351,7 +434,7 @@
     padding: 26px 28px 28px;
 }
 .pb-fakta > div:first-child {
-    padding-left: var(--tepi);
+    padding-left: var(--sisi);
 }
 .pb-fakta > div + div {
     border-left: 1px solid var(--garis);
@@ -390,7 +473,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    padding: 28px var(--tepi);
+    padding: 32px var(--sisi);
 }
 .pb-aksi p {
     flex: 1 1 260px;
@@ -406,59 +489,104 @@
     border-top: 1px solid var(--garis);
     background: #fff;
 }
-.pb-tanya details {
+.pb-tanya__butir {
     border-bottom: 1px solid var(--garis);
 }
-.pb-tanya summary {
+.pb-tanya button {
     display: flex;
+    width: 100%;
     min-height: 64px;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     font-size: 20px;
     font-weight: 800;
-    list-style: none;
+    text-align: left;
     cursor: pointer;
+    transition: color 0.25s;
 }
-.pb-tanya summary::-webkit-details-marker {
-    display: none;
-}
-.pb-tanya summary::after {
-    content: '+';
+.pb-tanya button[aria-expanded='true'] {
     color: var(--hijau-tua);
-    font-size: 30px;
-    font-weight: 500;
 }
-.pb-tanya details[open] summary::after {
-    content: '–';
+/* Tanda tambah berputar lalu menjadi tanda kurang. */
+.pb-tanya i {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    color: var(--hijau-tua);
+    transition: rotate 0.45s var(--halus);
 }
-.pb-tanya p {
+.pb-tanya i::before,
+.pb-tanya i::after {
+    position: absolute;
+    top: 9px;
+    left: 0;
+    width: 20px;
+    height: 2.5px;
+    background: currentColor;
+    content: '';
+    transition: rotate 0.45s var(--halus);
+}
+.pb-tanya i::after {
+    rotate: 90deg;
+}
+.pb-tanya [aria-expanded='true'] i {
+    rotate: 180deg;
+}
+.pb-tanya [aria-expanded='true'] i::after {
+    rotate: 0deg;
+}
+.pb-tanya__jawab {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s var(--halus);
+}
+.pb-tanya__jawab p {
     max-width: 60ch;
-    padding-bottom: 22px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition:
+        opacity 0.25s,
+        transform 0.45s var(--halus);
 }
-.pb-kaki {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    padding: 30px var(--tepi);
-    border-top: 1px solid var(--garis);
+.pb-tanya__jawab p::after {
+    display: block;
+    height: 22px;
+    content: '';
 }
-.pb-kaki svg {
-    width: 170px;
+.pb-tanya :has([aria-expanded='true']) + .pb-tanya__jawab {
+    grid-template-rows: 1fr;
 }
-.pb-kaki p {
-    flex: 1;
-    color: var(--redup);
-    font-size: 14px;
+.pb-tanya :has([aria-expanded='true']) + .pb-tanya__jawab p {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.08s;
 }
-.pb-kaki p a,
-.pb-kaki__petugas {
+.pb-tanya__jawab a {
+    color: var(--hijau-tua);
+    font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-.pb-kaki__petugas {
-    padding: 12px 0;
+.pb-kaki {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding: 32px var(--sisi);
+    border-top: 1px solid var(--tinta);
     font-weight: 700;
+}
+.pb-kaki small {
+    color: var(--redup);
+    font-size: 14px;
+    font-weight: 500;
+}
+.pb-kaki a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 @media (hover: hover) {
     .pb-nav a:hover {
@@ -473,20 +601,61 @@
     }
 }
 
-@media (max-width: 760px) {
-    .pb-dunia {
-        background-image: url('/landing/dunia-kecil.webp');
+/* Kendali peta di bawah supaya tidak tertutup logo yang melayang. */
+@media (min-width: 761px) {
+    .pb .peta-makassar .maplibregl-ctrl-top-left {
+        top: auto;
+        bottom: 12px;
     }
+    .pb-peta__mode {
+        top: auto;
+        bottom: 22px;
+    }
+}
+
+@media (max-width: 760px) {
     .pb-nav {
+        min-height: 64px;
         font-size: 16px;
     }
-    .pb-judul img {
-        top: 40px;
-        right: -14px;
-        height: 300px;
+    .pb-nav a {
+        padding: 0 8px;
     }
-    .pb-judul:not(.pb-judul--detail) h1 {
-        max-width: 5ch;
+    .pb-nav ul {
+        margin-left: -8px;
+    }
+    .pb-logo-layang {
+        display: none;
+    }
+    .pb-tombol-menu {
+        top: 14px;
+        right: 14px;
+        width: 58px;
+        height: 58px;
+    }
+    .pb-tombol-menu span {
+        width: 22px;
+    }
+    .pb-judul {
+        min-height: 0;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 24px 120px 28px var(--tepi);
+    }
+    .pb-judul__logo {
+        width: 130px;
+    }
+    .pb-judul > img {
+        top: 60px;
+        right: -24px;
+        height: 340px;
+    }
+    /* Nama jalan bisa panjang, jadi gambar mengalah di halaman detail. */
+    .pb-judul:has(.pb-status) {
+        padding-right: var(--tepi);
+    }
+    .pb-judul:has(.pb-status) > img {
+        display: none;
     }
     .pb-judul__angka span {
         max-width: 11ch;
@@ -550,18 +719,15 @@
         border-top: 1px solid var(--garis);
         border-left: 0;
     }
-    .pb-aksi button {
+    .pb-aksi button,
+    .pb-aksi a {
         flex: 1;
         padding: 0 12px;
-    }
-    .pb-kaki {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 14px;
     }
 }
 @media (prefers-reduced-motion: reduce) {
     .pb * {
+        animation: none !important;
         transition: none !important;
     }
 }
