@@ -393,7 +393,7 @@ final class ProjectRegistry
         }
 
         if ($baru) {
-            $conflict->fill(['tinjauan_teknis' => null, 'detected_at' => now(), 'resolved_at' => null]);
+            $conflict->fill(['pendapat' => null, 'detected_at' => now(), 'resolved_at' => null]);
         }
 
         $conflict->save();
@@ -582,7 +582,7 @@ final class ProjectRegistry
             'jarakM' => $conflict->jarak_m,
             'ringkasanWaktu' => $conflict->ringkasan_waktu,
             'center' => $conflict->pusat,
-            'tinjauanTeknis' => $conflict->tinjauan_teknis,
+            'pendapat' => $conflict->pendapat ?? [],
             'tugas' => $conflict->tugas(),
         ];
     }

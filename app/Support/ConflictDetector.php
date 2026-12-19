@@ -271,7 +271,7 @@ final class ConflictDetector
             'jarakM' => (int) round($distance),
             'ringkasanWaktu' => $summary,
             'center' => $this->corridorCenter($first['koridor'] ?? [], $second['koridor'] ?? []),
-            'tinjauanTeknis' => null,
+            'pendapat' => [],
         ];
     }
 

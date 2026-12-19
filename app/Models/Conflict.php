@@ -28,7 +28,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $diajukan_pada
  * @property list<array<string, mixed>>|null $jadwal_disepakati
  * @property array<string, array<string, string>>|null $jadwal_diterapkan
- * @property array{sikap: string, catatan: string|null, waktu: string}|null $tinjauan_teknis
+ * @property array<string, array{sikap: string, catatan: string|null, waktu: string}>|null $pendapat Per instansi.
  * @property Carbon $detected_at
  * @property Carbon|null $resolved_at
  * @property-read Project $projectA
@@ -49,7 +49,7 @@ use Illuminate\Support\Carbon;
     'diajukan_pada',
     'jadwal_disepakati',
     'jadwal_diterapkan',
-    'tinjauan_teknis',
+    'pendapat',
     'detected_at',
     'resolved_at',
 ])]
@@ -72,7 +72,7 @@ class Conflict extends Model
             'diajukan_pada' => 'datetime',
             'jadwal_disepakati' => 'array',
             'jadwal_diterapkan' => 'array',
-            'tinjauan_teknis' => 'array',
+            'pendapat' => 'array',
             'detected_at' => 'datetime',
             'resolved_at' => 'datetime',
         ];

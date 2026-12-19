@@ -316,3 +316,35 @@ test('beranda menyebut tugas berikutnya untuk tiap instansi dan pemberitahuannya
     $this->actingAs($pu)->post(route('rekomendasi.setujui', 'S1__S2'));
     expect($tugas($pu))->toBe([]);
 });
+
+test('setiap pihak konflik bisa memberi pendapat tanpa menimpa pendapat pihak lain', function () {
+    $kirim = fn (UserRole $role, string $sikap, ?string $catatan = null) => $this->actingAs(pengguna($role))
+        ->post(route('rekomendasi.pendapat', 'S3__S4'), ['sikap' => $sikap, 'catatan' => $catatan]);
+
+    $kirim(UserRole::PLN, 'KEBERATAN', 'Kabel tegangan menengah')->assertSessionHasNoErrors();
+    $kirim(UserRole::ISP, 'MENDUKUNG')->assertSessionHasNoErrors();
+
+    $konflik = Conflict::denganKode('S3__S4');
+    expect($konflik->pendapat['PLN'])->toMatchArray(['sikap' => 'KEBERATAN', 'catatan' => 'Kabel tegangan menengah'])
+        ->and($konflik->pendapat['ISP']['sikap'])->toBe('MENDUKUNG')
+        ->and($konflik->status)->toBe('BARU');
+
+    $this->actingAs(pengguna(UserRole::ISP))->get(route('rekomendasi.show', 'S3__S4'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('permissions.canGiveOpinion', true)
+            ->where('conflict.pendapat.PLN.catatan', 'Kabel tegangan menengah'));
+});
+
+test('pendapat dari luar pihak konflik ditolak dan keberatan wajib beralasan', function () {
+    foreach ([UserRole::PDAM, UserRole::DINAS_PU, UserRole::ADMIN_PEMKOT] as $role) {
+        $this->actingAs(pengguna($role))
+            ->post(route('rekomendasi.pendapat', 'S3__S4'), ['sikap' => 'MENDUKUNG'])
+            ->assertForbidden();
+    }
+
+    $this->actingAs(pengguna(UserRole::ISP))
+        ->post(route('rekomendasi.pendapat', 'S3__S4'), ['sikap' => 'KEBERATAN'])
+        ->assertSessionHasErrors('catatan');
+
+    expect(Conflict::denganKode('S3__S4')->pendapat)->toBeNull();
+});

@@ -12,6 +12,15 @@ export const SIKAP: Record<string, string> = {
     KEBERATAN: 'Keberatan',
 };
 
+/** Pendapat satu instansi, dalam satu kalimat. */
+export function teksPendapat(k: ConflictDetailItem, instansi: string): string {
+    const p = k.pendapat[instansi];
+
+    return p
+        ? [SIKAP[p.sikap] ?? p.sikap, p.catatan].filter(Boolean).join('. ')
+        : 'Belum memberi pendapat';
+}
+
 export function judulJarak(k: ConflictDetailItem): string {
     const waktu = k.interval
         ? `Bertumpuk ${k.interval.days} hari`

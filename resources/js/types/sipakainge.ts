@@ -39,10 +39,14 @@ export type ConflictItem = {
     center: [number, number];
     /** Langkah berikutnya per instansi; kosong bila tinggal menunggu. */
     tugas: Record<string, 'USULKAN' | 'JAWAB' | 'TERAPKAN'>;
-    tinjauanTeknis?: {
-        sikap: string;
-        catatan: string | null;
-    } | null;
+    /** Pendapat tiap pihak, dengan kode instansi sebagai kunci. */
+    pendapat: Partial<Record<string, PendapatInstansi>>;
+};
+
+export type PendapatInstansi = {
+    sikap: string;
+    catatan: string | null;
+    waktu: string;
 };
 
 export type NotificationItem = {
@@ -363,7 +367,7 @@ export type ConflictProjectDetail = {
     caraKerja: { label: string; nilai: string }[];
 };
 
-export type ConflictDetailItem = Omit<ConflictItem, 'tinjauanTeknis'> & {
+export type ConflictDetailItem = ConflictItem & {
     instansiALabel: string;
     instansiBLabel: string;
     tingkatLabel: string;
@@ -380,11 +384,6 @@ export type ConflictDetailItem = Omit<ConflictItem, 'tinjauanTeknis'> & {
     } | null;
     gapDays: number | null;
     rangeLabel: string;
-    tinjauanTeknis?: {
-        sikap: string;
-        catatan: string | null;
-        waktu?: string;
-    } | null;
 };
 
 export type KonflikWorkspaceProps = {
@@ -505,7 +504,7 @@ export type CoordinationPermissions = {
     canApprove: boolean;
     canRequestAdjustment: boolean;
     canApplySchedule: boolean;
-    canSaveTechnicalReview: boolean;
+    canGiveOpinion: boolean;
     canRegenerate: boolean;
     actorRole: UserRoleCode;
     actorRoleLabel: string;
@@ -546,11 +545,6 @@ export type RekomendasiProps = {
     coordination: CoordinationPayload;
     permissions: CoordinationPermissions;
     applyPreview: ApplyPreviewPayload | null;
-    technicalReview: {
-        sikap: string;
-        catatan: string | null;
-        waktu?: string;
-    } | null;
     reviewsNotifications: CoordinationNotificationItem[];
     reviewStatusLabels: Record<string, string>;
 };
@@ -562,7 +556,6 @@ export type SuperAdminKonflikProps = {
     akun: Record<string, string | null>;
     reviews: CoordinationReviewItem[];
     option: 1 | 2 | null;
-    technicalReview: RekomendasiProps['technicalReview'];
     recommendation: RecommendationPayload | null;
 };
 
