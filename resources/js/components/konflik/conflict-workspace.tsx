@@ -162,7 +162,7 @@ function LevelBadge({
     const meta = LEVEL_META[tingkat];
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold ${meta.soft}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold ${meta.soft}`}
         >
             <span
                 className="size-1.5 rounded-full"
@@ -183,7 +183,7 @@ function StatusBadge({
     const meta = STATUS_META[status];
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold ${meta.soft}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold ${meta.soft}`}
         >
             <span
                 className="size-1.5 rounded-full"
@@ -325,15 +325,15 @@ export default function ConflictWorkspace({
                         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                             <div className="max-w-3xl">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/75">
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/75">
                                         <span className="size-1.5 rounded-full bg-[#ccdc41]" />
                                         {roleVariant.eyebrow}
                                     </span>
-                                    <span className="rounded-full bg-white/10 px-3 py-1 text-[10.5px] font-bold text-white/70">
+                                    <span className="rounded-full bg-white/10 px-3 py-1 text-[13px] font-bold text-white/70">
                                         {roleLabel}
                                     </span>
                                     {isAdmin && (
-                                        <span className="rounded-full bg-[#ccdc41]/15 px-3 py-1 text-[10.5px] font-bold text-[#e2ee7e]">
+                                        <span className="rounded-full bg-[#ccdc41]/15 px-3 py-1 text-[13px] font-bold text-[#e2ee7e]">
                                             Fasilitator kota
                                         </span>
                                     )}
@@ -344,19 +344,19 @@ export default function ConflictWorkspace({
                                 >
                                     {roleVariant.title}
                                 </RevealTitle>
-                                <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-white/65 sm:text-sm">
+                                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/65 sm:text-base">
                                     {roleVariant.subtitle}
                                 </p>
                             </div>
                             <div className="flex shrink-0 flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-white/85">
+                                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white/85">
                                     <AlertTriangle className="size-4 text-[#ccdc41]" />
                                     {conflicts.length} konflik terpantau
                                 </span>
                                 {selected && (
                                     <Link
                                         href={`/rekomendasi/${selected.id}`}
-                                        className="inline-flex h-10 items-center gap-2 rounded-full bg-[#ccdc41] px-4 text-xs font-extrabold text-[#0e251e] transition-colors hover:bg-[#dce970]"
+                                        className="inline-flex h-10 items-center gap-2 rounded-full bg-[#ccdc41] px-4 text-sm font-extrabold text-[#0e251e] transition-colors hover:bg-[#dce970]"
                                     >
                                         <Sparkles className="size-4" />
                                         Lihat rekomendasi
@@ -375,7 +375,7 @@ export default function ConflictWorkspace({
                                 key={kpi.label}
                                 className="rounded-[24px] border border-[#e5ebdf] bg-white p-4 shadow-[0_20px_50px_-42px_rgba(16,45,37,0.5)] sm:p-5"
                             >
-                                <div className="flex items-start gap-2 text-[11px] leading-snug font-semibold text-[#566b61]">
+                                <div className="flex items-start gap-2 text-xs leading-snug font-semibold text-[#566b61]">
                                     <span
                                         className="mt-0.5 size-2 shrink-0 rounded-full"
                                         style={{
@@ -388,7 +388,7 @@ export default function ConflictWorkspace({
                                 <p className="mt-2.5 text-[30px] leading-none font-extrabold tracking-[-0.05em] text-[#12261f] tabular-nums sm:text-[36px]">
                                     {kpi.value}
                                 </p>
-                                <p className="mt-2 text-[10.5px] leading-relaxed text-[#7d8e84]">
+                                <p className="mt-2 text-[13px] leading-relaxed text-[#5f7468]">
                                     {kpi.hint}
                                 </p>
                             </div>
@@ -400,14 +400,14 @@ export default function ConflictWorkspace({
                             <section className="rounded-[26px] border border-[#e5ebdf] bg-white p-4 shadow-[0_24px_60px_-44px_rgba(16,45,37,0.45)]">
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
-                                        <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                        <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                             Daftar konflik
                                         </p>
-                                        <h2 className="mt-0.5 text-base font-extrabold tracking-[-0.02em] text-[#12261f]">
+                                        <h2 className="mt-0.5 text-lg font-extrabold tracking-[-0.02em] text-[#12261f]">
                                             Peringatan dini konflik
                                         </h2>
                                     </div>
-                                    <span className="rounded-full bg-[#f1f6ec] px-2.5 py-1 text-[10.5px] font-bold text-[#35483e]">
+                                    <span className="rounded-full bg-[#f1f6ec] px-2.5 py-1 text-[13px] font-bold text-[#35483e]">
                                         {filteredConflicts.length}/
                                         {conflicts.length}
                                     </span>
@@ -420,9 +420,9 @@ export default function ConflictWorkspace({
                                     >
                                         <SelectTrigger
                                             aria-label="Filter tingkat konflik"
-                                            className="h-9 w-full rounded-xl border-[#dfe8da] bg-[#f7f9f3] text-xs"
+                                            className="h-9 w-full rounded-xl border-[#dfe8da] bg-[#f7f9f3] text-sm"
                                         >
-                                            <Filter className="size-3.5 text-[#6d7f75]" />
+                                            <Filter className="size-3.5 text-[#54685d]" />
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -443,7 +443,7 @@ export default function ConflictWorkspace({
                                         >
                                             <SelectTrigger
                                                 aria-label="Filter jenis konflik"
-                                                className="h-9 w-full rounded-xl border-[#dfe8da] bg-[#f7f9f3] text-xs"
+                                                className="h-9 w-full rounded-xl border-[#dfe8da] bg-[#f7f9f3] text-sm"
                                             >
                                                 <SelectValue />
                                             </SelectTrigger>
@@ -464,7 +464,7 @@ export default function ConflictWorkspace({
                                         >
                                             <SelectTrigger
                                                 aria-label="Filter status konflik"
-                                                className="h-9 w-full rounded-xl border-[#dfe8da] bg-[#f7f9f3] text-xs"
+                                                className="h-9 w-full rounded-xl border-[#dfe8da] bg-[#f7f9f3] text-sm"
                                             >
                                                 <SelectValue />
                                             </SelectTrigger>
@@ -493,7 +493,7 @@ export default function ConflictWorkspace({
                                                 onClick={() =>
                                                     setPairFilter(null)
                                                 }
-                                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#eef6ea] px-2.5 py-1 text-[10.5px] font-bold text-[#0f7a45]"
+                                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#eef6ea] px-2.5 py-1 text-[13px] font-bold text-[#0f7a45]"
                                             >
                                                 Pasangan:{' '}
                                                 {pairFilter.replace('|', ' – ')}
@@ -504,7 +504,7 @@ export default function ConflictWorkspace({
                                             <button
                                                 type="button"
                                                 onClick={resetFilters}
-                                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f5f8f1] px-2.5 py-1 text-[10.5px] font-bold text-[#566b61] transition-colors hover:text-[#12261f]"
+                                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f5f8f1] px-2.5 py-1 text-[13px] font-bold text-[#566b61] transition-colors hover:text-[#12261f]"
                                             >
                                                 <RotateCcw className="size-3" />
                                                 Reset filter
@@ -554,7 +554,7 @@ export default function ConflictWorkspace({
                                                                         ].dot,
                                                                 }}
                                                             />
-                                                            <span className="text-[10.5px] font-bold text-[#566b61]">
+                                                            <span className="text-[13px] font-bold text-[#566b61]">
                                                                 {
                                                                     LEVEL_META[
                                                                         conflict
@@ -567,11 +567,11 @@ export default function ConflictWorkspace({
                                                             className={`size-4 transition-transform ${
                                                                 active
                                                                     ? 'translate-x-0.5 text-[#0f7a45]'
-                                                                    : 'text-[#a4b3aa] group-hover:translate-x-0.5'
+                                                                    : 'text-[#5f7468] group-hover:translate-x-0.5'
                                                             }`}
                                                         />
                                                     </div>
-                                                    <p className="mt-1.5 text-[13px] leading-snug font-extrabold text-[#12261f]">
+                                                    <p className="mt-1.5 text-sm leading-snug font-extrabold text-[#12261f]">
                                                         {
                                                             conflict.instansiALabel
                                                         }{' '}
@@ -580,11 +580,11 @@ export default function ConflictWorkspace({
                                                             conflict.instansiBLabel
                                                         }
                                                     </p>
-                                                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#566b61]">
+                                                    <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#566b61]">
                                                         {conflict.ruasJalan}
                                                     </p>
                                                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#35483e] ring-1 ring-[#e4ece0]">
+                                                        <span className="rounded-full bg-white px-2 py-0.5 text-[13px] font-bold text-[#35483e] ring-1 ring-[#e4ece0]">
                                                             {
                                                                 conflict.rangeLabel
                                                             }
@@ -598,7 +598,7 @@ export default function ConflictWorkspace({
                                                             }
                                                         />
                                                     </div>
-                                                    <p className="mt-2 text-[10px] font-semibold text-[#7d8e84]">
+                                                    <p className="mt-2 text-[13px] font-semibold text-[#5f7468]">
                                                         {
                                                             TYPE_LABEL[
                                                                 conflict.tipe
@@ -635,7 +635,7 @@ export default function ConflictWorkspace({
                                         <div className="flex flex-wrap items-start justify-between gap-3">
                                             <div className="min-w-0">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="rounded-full bg-[#f1f6ec] px-2.5 py-1 text-[10px] font-bold tracking-[0.04em] text-[#566b61]">
+                                                    <span className="rounded-full bg-[#f1f6ec] px-2.5 py-1 text-[13px] font-bold tracking-[0.04em] text-[#566b61]">
                                                         Detail konflik ·{' '}
                                                         {selected.id}
                                                     </span>
@@ -646,14 +646,14 @@ export default function ConflictWorkspace({
                                                         }
                                                     />
                                                 </div>
-                                                <h2 className="mt-2.5 text-[22px] leading-tight font-extrabold tracking-[-0.035em] text-[#12261f] sm:text-[26px]">
+                                                <h2 className="mt-2.5 text-2xl leading-tight font-extrabold tracking-[-0.035em] text-[#12261f] sm:text-[26px]">
                                                     {selected.projectA.nama}
-                                                    <span className="mx-2 font-medium text-[#9aa9a1]">
+                                                    <span className="mx-2 font-medium text-[#5f7468]">
                                                         ×
                                                     </span>
                                                     {selected.projectB.nama}
                                                 </h2>
-                                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-[#566b61]">
+                                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#566b61]">
                                                     <span className="inline-flex items-center gap-1.5">
                                                         <MapPin className="size-3.5 text-[#0f7a45]" />
                                                         {selected.ruasJalan}
@@ -687,33 +687,33 @@ export default function ConflictWorkspace({
                                                         selected.tingkatLabel
                                                     }
                                                 />
-                                                <span className="rounded-full bg-[#f7f9f3] px-2.5 py-1 text-[10.5px] font-bold text-[#35483e]">
+                                                <span className="rounded-full bg-[#f7f9f3] px-2.5 py-1 text-[13px] font-bold text-[#35483e]">
                                                     {TYPE_LABEL[selected.tipe]}
                                                 </span>
                                             </div>
                                         </div>
 
                                         <div className="mt-4 rounded-[20px] bg-[#f7f9f3] px-4 py-3">
-                                            <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                            <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                 {selected.interval !== null
                                                     ? 'Irisan jadwal'
                                                     : 'Jarak waktu'}
                                             </p>
                                             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                                                <p className="text-base font-extrabold tracking-[-0.02em] text-[#12261f]">
+                                                <p className="text-lg font-extrabold tracking-[-0.02em] text-[#12261f]">
                                                     {selected.interval !== null
                                                         ? selected.interval
                                                               .label
                                                         : `${selected.gapDays ?? 0} hari`}
                                                 </p>
-                                                <p className="text-[11px] font-semibold text-[#566b61]">
+                                                <p className="text-xs font-semibold text-[#566b61]">
                                                     {selected.interval !== null
                                                         ? `${selected.interval.days} hari beririsan`
                                                         : selected.rangeLabel}
                                                 </p>
                                             </div>
                                             {selected.ringkasanWaktu && (
-                                                <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                                                <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                                                     {selected.ringkasanWaktu}
                                                 </p>
                                             )}
@@ -735,8 +735,8 @@ export default function ConflictWorkspace({
                                                     className="rounded-[22px] border border-[#e9efe4] bg-[#fcfdfb] p-4"
                                                 >
                                                     <div className="flex items-start justify-between gap-2">
-                                                        <span className="inline-flex items-center gap-2 text-[10.5px] font-bold tracking-[0.04em] text-[#566b61] uppercase">
-                                                            <span className="flex size-5 items-center justify-center rounded-full bg-[#0f7a45] text-[10px] font-extrabold text-white">
+                                                        <span className="inline-flex items-center gap-2 text-[13px] font-bold tracking-[0.04em] text-[#566b61] uppercase">
+                                                            <span className="flex size-5 items-center justify-center rounded-full bg-[#0f7a45] text-[13px] font-extrabold text-white">
                                                                 {side}
                                                             </span>
                                                             {
@@ -745,20 +745,20 @@ export default function ConflictWorkspace({
                                                         </span>
                                                         <Link
                                                             href={`/proyek/${project.id}`}
-                                                            className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0f7a45] hover:underline"
+                                                            className="inline-flex items-center gap-1 text-[13px] font-bold text-[#0f7a45] hover:underline"
                                                         >
                                                             Proyek
                                                             <ArrowUpRight className="size-3" />
                                                         </Link>
                                                     </div>
-                                                    <p className="mt-2 text-[13px] leading-snug font-bold text-[#12261f]">
+                                                    <p className="mt-2 text-sm leading-snug font-bold text-[#12261f]">
                                                         {project.nama}
                                                     </p>
-                                                    <p className="mt-1 text-[11px] text-[#566b61]">
+                                                    <p className="mt-1 text-xs text-[#566b61]">
                                                         {project.jenisLabel} ·{' '}
                                                         {project.ruasJalan}
                                                     </p>
-                                                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                                                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[13px]">
                                                         <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f6ec] px-2 py-1 font-semibold text-[#35483e]">
                                                             <CalendarRange className="size-3" />
                                                             {formatShortDate(
@@ -807,17 +807,17 @@ export default function ConflictWorkspace({
                                                             <UserRound className="size-4" />
                                                         </span>
                                                         <div className="min-w-0">
-                                                            <p className="text-[10px] font-bold tracking-[0.04em] text-[#7d8e84] uppercase">
+                                                            <p className="text-[13px] font-bold tracking-[0.04em] text-[#5f7468] uppercase">
                                                                 Kontak
                                                                 koordinasi{' '}
                                                                 {label}
                                                             </p>
-                                                            <p className="mt-0.5 text-xs font-bold text-[#12261f]">
+                                                            <p className="mt-0.5 text-sm font-bold text-[#12261f]">
                                                                 {contact.nama ??
                                                                     'Belum ada kontak'}
                                                             </p>
                                                             {contact.kontak && (
-                                                                <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0f7a45]">
+                                                                <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f7a45]">
                                                                     <Phone className="size-3" />
                                                                     {
                                                                         contact.kontak
@@ -838,10 +838,10 @@ export default function ConflictWorkspace({
                                                     <Clock className="size-4" />
                                                 </span>
                                                 <div>
-                                                    <h3 className="text-sm font-extrabold text-[#12261f]">
+                                                    <h3 className="text-base font-extrabold text-[#12261f]">
                                                         Simulasi jadwal
                                                     </h3>
-                                                    <p className="text-[10.5px] text-[#6d7f75]">
+                                                    <p className="text-[13px] text-[#54685d]">
                                                         Geser tanggal untuk
                                                         melihat keadaan koridor
                                                         pada hari itu.
@@ -849,7 +849,7 @@ export default function ConflictWorkspace({
                                                 </div>
                                             </div>
                                             <span
-                                                className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                                                className={`rounded-full px-2.5 py-1 text-[13px] font-bold ${
                                                     isSimulated
                                                         ? 'bg-blue-50 text-blue-700'
                                                         : 'bg-[#f1f6ec] text-[#566b61]'
@@ -905,7 +905,7 @@ export default function ConflictWorkspace({
                                             </div>
 
                                             <div className="min-w-0 flex-1">
-                                                <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-[#566b61]">
+                                                <div className="flex items-center justify-between gap-2 text-[13px] font-semibold text-[#566b61]">
                                                     <span>
                                                         {formatShortDate(
                                                             addDays(
@@ -914,7 +914,7 @@ export default function ConflictWorkspace({
                                                             ),
                                                         )}
                                                     </span>
-                                                    <span className="rounded-full bg-white px-2.5 py-1 text-[10.5px] font-extrabold text-[#12261f] ring-1 ring-[#e4ece0]">
+                                                    <span className="rounded-full bg-white px-2.5 py-1 text-[13px] font-extrabold text-[#12261f] ring-1 ring-[#e4ece0]">
                                                         {formatDateId(simDate)}
                                                     </span>
                                                     <span>
@@ -965,10 +965,10 @@ export default function ConflictWorkspace({
                                                 <Sparkles className="size-5" />
                                             </span>
                                             <div>
-                                                <h3 className="text-sm font-extrabold">
+                                                <h3 className="text-base font-extrabold">
                                                     Butuh usulan koordinasi?
                                                 </h3>
-                                                <p className="mt-0.5 max-w-xl text-[11.5px] leading-relaxed text-white/60">
+                                                <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-white/60">
                                                     Lihat Opsi 1/Opsi 2 dari
                                                     Gemini, tinjauan instansi,
                                                     dan terapkan kesepakatan
@@ -978,7 +978,7 @@ export default function ConflictWorkspace({
                                         </div>
                                         <Link
                                             href={`/rekomendasi/${selected.id}`}
-                                            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#ccdc41] px-4 text-xs font-extrabold text-[#0e251e] transition-colors hover:bg-[#dce970]"
+                                            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#ccdc41] px-4 text-sm font-extrabold text-[#0e251e] transition-colors hover:bg-[#dce970]"
                                         >
                                             Lihat rekomendasi koordinasi
                                             <ArrowUpRight className="size-3.5" />
@@ -994,18 +994,18 @@ export default function ConflictWorkspace({
                                             <Layers className="size-5" />
                                         </span>
                                         <div>
-                                            <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                                            <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                                                 Modul khas {roleLabel}
                                             </p>
-                                            <h3 className="mt-0.5 text-sm font-extrabold tracking-[-0.02em] text-[#12261f]">
+                                            <h3 className="mt-0.5 text-base font-extrabold tracking-[-0.02em] text-[#12261f]">
                                                 {roleVariant.module.title}
                                             </h3>
-                                            <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-[#6d7f75]">
+                                            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[#54685d]">
                                                 {roleVariant.module.description}
                                             </p>
                                         </div>
                                     </div>
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f7f9f3] px-2.5 py-1 text-[10px] font-bold text-[#566b61]">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f7f9f3] px-2.5 py-1 text-[13px] font-bold text-[#566b61]">
                                         <ShieldAlert className="size-3.5 text-[#0f7a45]" />
                                         Dihitung dari data
                                     </span>
@@ -1033,13 +1033,13 @@ export default function ConflictWorkspace({
                                                 const content = (
                                                     <>
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className="rounded-full bg-[#f1f6ec] px-2 py-0.5 text-[9.5px] font-extrabold tracking-[0.04em] text-[#0f7a45] uppercase">
+                                                            <span className="rounded-full bg-[#f1f6ec] px-2 py-0.5 text-[13px] font-extrabold tracking-[0.04em] text-[#0f7a45] uppercase">
                                                                 {item.tag}
                                                             </span>
                                                             {item.href ? (
-                                                                <ArrowUpRight className="size-3.5 text-[#7d8e84]" />
+                                                                <ArrowUpRight className="size-3.5 text-[#5f7468]" />
                                                             ) : isMatrix ? (
-                                                                <span className="text-[9.5px] font-bold text-[#0f7a45]">
+                                                                <span className="text-[13px] font-bold text-[#0f7a45]">
                                                                     {pairFilter ===
                                                                     matrixPair
                                                                         ? 'Disaring'
@@ -1049,17 +1049,17 @@ export default function ConflictWorkspace({
                                                                 <CheckCircle2 className="size-3.5 text-[#1bab65]" />
                                                             )}
                                                         </div>
-                                                        <p className="mt-2 text-xs leading-snug font-extrabold text-[#12261f]">
+                                                        <p className="mt-2 text-sm leading-snug font-extrabold text-[#12261f]">
                                                             {item.label}
                                                         </p>
-                                                        <p className="mt-1 text-[17px] leading-tight font-extrabold tracking-[-0.03em] text-[#0f7a45]">
+                                                        <p className="mt-1 text-lg leading-tight font-extrabold tracking-[-0.03em] text-[#0f7a45]">
                                                             {item.value}
                                                         </p>
-                                                        <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[#6d7f75]">
+                                                        <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-[#54685d]">
                                                             {item.hint}
                                                         </p>
                                                         {item.actionLabel && (
-                                                            <span className="mt-2 inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0f7a45]">
+                                                            <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-[#0f7a45]">
                                                                 {
                                                                     item.actionLabel
                                                                 }

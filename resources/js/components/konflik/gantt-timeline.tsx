@@ -152,10 +152,10 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                         <CalendarRange className="size-5" />
                     </span>
                     <div>
-                        <h3 className="text-sm font-extrabold tracking-[-0.02em] text-[#12261f]">
+                        <h3 className="text-base font-extrabold tracking-[-0.02em] text-[#12261f]">
                             Linimasa pekerjaan
                         </h3>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-[#6d7f75]">
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#54685d]">
                             Rentang {formatShort(timeline.rangeStart)} –{' '}
                             {formatShort(timeline.rangeEnd)} · segmen irisan
                             disorot
@@ -163,7 +163,7 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f7ef] px-3 py-1.5 text-[10.5px] font-bold text-[#35483e]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f7ef] px-3 py-1.5 text-[13px] font-bold text-[#35483e]">
                         <Clock3 className="size-3.5 text-[#0f7a45]" />
                         {conflict.rangeLabel}
                     </span>
@@ -178,7 +178,7 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                             {timeline.ticks.map((tick, index) => (
                                 <span
                                     key={`${tick.date}-${index}`}
-                                    className="absolute top-0 -translate-x-1/2 text-[10px] font-semibold whitespace-nowrap text-[#7d8e84]"
+                                    className="absolute top-0 -translate-x-1/2 text-[13px] font-semibold whitespace-nowrap text-[#5f7468]"
                                     style={{
                                         left: `${clamp(tick.pct, 4, 96)}%`,
                                     }}
@@ -187,14 +187,14 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                                 </span>
                             ))}
                             <span
-                                className="absolute bottom-0 z-10 inline-flex -translate-x-1/2 items-center rounded-full bg-[#0f7a45] px-2 py-0.5 text-[9px] font-bold whitespace-nowrap text-white shadow-sm"
+                                className="absolute bottom-0 z-10 inline-flex -translate-x-1/2 items-center rounded-full bg-[#0f7a45] px-2 py-0.5 text-[13px] font-bold whitespace-nowrap text-white shadow-sm"
                                 style={{ left: `${clamp(todayPct, 6, 94)}%` }}
                             >
                                 Hari ini
                             </span>
                             {simInside && simDate !== today && (
                                 <span
-                                    className="absolute top-4 z-10 inline-flex -translate-x-1/2 items-center rounded-full bg-[#2563eb] px-2 py-0.5 text-[9px] font-bold whitespace-nowrap text-white shadow-sm"
+                                    className="absolute top-4 z-10 inline-flex -translate-x-1/2 items-center rounded-full bg-[#2563eb] px-2 py-0.5 text-[13px] font-bold whitespace-nowrap text-white shadow-sm"
                                     style={{
                                         left: `${clamp(simPct, 6, 94)}%`,
                                     }}
@@ -218,9 +218,9 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                             return (
                                 <div key={project.id} className="contents">
                                     <div className="flex flex-col justify-center rounded-2xl bg-[#f7f9f3] px-3 py-2.5">
-                                        <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.04em] text-[#6d7f75] uppercase">
+                                        <span className="flex items-center gap-1.5 text-[13px] font-bold tracking-[0.04em] text-[#54685d] uppercase">
                                             <span
-                                                className="flex size-4 items-center justify-center rounded-full text-[9px] font-extrabold text-white"
+                                                className="flex size-4 items-center justify-center rounded-full text-[13px] font-extrabold text-white"
                                                 style={{
                                                     backgroundColor: accent,
                                                 }}
@@ -230,12 +230,12 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                                             {project.instansiLabel}
                                         </span>
                                         <span
-                                            className="mt-1 truncate text-[11.5px] font-bold text-[#12261f]"
+                                            className="mt-1 text-xs font-bold text-[#12261f]"
                                             title={project.nama}
                                         >
                                             {project.nama}
                                         </span>
-                                        <span className="mt-0.5 text-[10px] text-[#7d8e84]">
+                                        <span className="mt-0.5 text-[13px] text-[#5f7468]">
                                             {formatShort(project.tanggalMulai)}{' '}
                                             –{' '}
                                             {formatShort(
@@ -283,7 +283,7 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                                             }}
                                             title={`${project.instansiLabel}: ${project.nama} (${project.tanggalMulai} s.d. ${project.tanggalSelesai})`}
                                         >
-                                            <span className="flex h-full items-center justify-between gap-1 px-2.5 text-[9.5px] font-extrabold whitespace-nowrap text-white">
+                                            <span className="flex h-full items-center justify-between gap-1 px-2.5 text-[13px] font-extrabold whitespace-nowrap text-white">
                                                 <span className="truncate">
                                                     {project.instansiLabel}
                                                 </span>
@@ -322,7 +322,7 @@ export default function GanttTimeline({ conflict, today, simDate }: Props) {
                 </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf2e8] pt-3 text-[10.5px] text-[#6d7f75]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf2e8] pt-3 text-[13px] text-[#54685d]">
                 <div className="flex flex-wrap items-center gap-3">
                     <span className="inline-flex items-center gap-1.5">
                         <span className="h-[2px] w-4 bg-[#0f7a45]" />

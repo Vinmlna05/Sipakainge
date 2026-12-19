@@ -16,7 +16,7 @@ export default function Forbidden403({ homeUrl, role }: Props) {
                 <span className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-[#f6f8f1] text-[#0f7a45]">
                     <ShieldAlert className="size-7" />
                 </span>
-                <p className="text-xs font-bold tracking-widest text-[#566b61] uppercase">
+                <p className="text-sm font-bold tracking-widest text-[#566b61] uppercase">
                     403 • Akses Terbatas
                 </p>
                 <RevealTitle
@@ -25,14 +25,14 @@ export default function Forbidden403({ homeUrl, role }: Props) {
                 >
                     Kamu tidak punya akses ke halaman ini
                 </RevealTitle>
-                <p className="mt-2 max-w-md text-sm text-[#566b61]">
+                <p className="mt-2 max-w-md text-base text-[#566b61]">
                     {role
                         ? `Peran ${role} dipisahkan hak aksesnya untuk menjaga pemisahan tugas dan keamanan data.`
                         : 'Halaman ini dibatasi menurut peran akun.'}
                 </p>
                 <Button
                     asChild
-                    className="mt-7 h-10 rounded-full bg-[#0f7a45] px-6 text-sm font-semibold text-white hover:bg-[#0c6639]"
+                    className="mt-7 h-10 rounded-full bg-[#0f7a45] px-6 text-base font-semibold text-white hover:bg-[#0c6639]"
                 >
                     <Link href={homeUrl}>
                         <ArrowLeft className="size-4" />

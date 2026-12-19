@@ -195,14 +195,14 @@ function clampPercent(value: number): number {
 
 function IzinBadge({ status }: { status: IzinStatus | null }) {
     if (!status) {
-        return <span className="text-[11px] text-[#a4b3aa]">—</span>;
+        return <span className="text-xs text-[#5f7468]">—</span>;
     }
 
     const meta = IZIN_META[status];
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${meta.soft}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold ${meta.soft}`}
         >
             <span
                 className="size-1.5 rounded-full"
@@ -215,14 +215,14 @@ function IzinBadge({ status }: { status: IzinStatus | null }) {
 
 function PelaksanaanBadge({ status }: { status: PelaksanaanStatus | null }) {
     if (!status) {
-        return <span className="text-[11px] text-[#a4b3aa]">—</span>;
+        return <span className="text-xs text-[#5f7468]">—</span>;
     }
 
     const meta = PELAKSANAAN_META[status];
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${meta.soft}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold ${meta.soft}`}
         >
             <span
                 className="size-1.5 rounded-full"
@@ -251,17 +251,17 @@ function InfoCard({
                     <Icon className="size-4" />
                 </span>
                 <div className="min-w-0">
-                    <p className="text-[10.5px] font-semibold text-[#6d7f75]">
+                    <p className="text-[13px] font-semibold text-[#54685d]">
                         {label}
                     </p>
                     <p
-                        className="mt-0.5 truncate text-[13px] font-bold text-[#12261f]"
+                        className="mt-0.5 text-sm font-bold text-[#12261f]"
                         title={value}
                     >
                         {value}
                     </p>
                     {hint && (
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-[#6d7f75]">
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#54685d]">
                             {hint}
                         </p>
                     )}
@@ -309,10 +309,10 @@ function PermitValidationPanel({
                 </span>
                 <div>
                     <p className="dashboard-kicker">Khusus Admin Pemkot</p>
-                    <h2 className="mt-0.5 text-base font-bold tracking-[-0.02em] text-[#12261f]">
+                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
                         Validasi izin
                     </h2>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                         Tetapkan status izin proyek dan sertakan catatan bila
                         pengajuan perlu diperbaiki.
                     </p>
@@ -320,7 +320,7 @@ function PermitValidationPanel({
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[18px] bg-[#f7f9f3] px-3.5 py-2.5">
-                <span className="text-[11px] font-semibold text-[#6d7f75]">
+                <span className="text-xs font-semibold text-[#54685d]">
                     Status efektif saat ini
                 </span>
                 <IzinBadge status={effectiveIzin} />
@@ -333,10 +333,10 @@ function PermitValidationPanel({
                 >
                     <ShieldAlert className="mt-0.5 size-4 shrink-0 text-red-600" />
                     <div>
-                        <p className="text-[11px] font-bold text-red-700">
+                        <p className="text-xs font-bold text-red-700">
                             Opsi Berizin sedang diblokir
                         </p>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-red-700/80">
+                        <p className="mt-0.5 text-xs leading-relaxed text-red-700/80">
                             {project.izinBlockedReason}
                         </p>
                     </div>
@@ -344,7 +344,7 @@ function PermitValidationPanel({
             )}
 
             <div className="mt-4" role="radiogroup" aria-label="Keputusan izin">
-                <p className="text-[11px] font-semibold text-[#35483e]">
+                <p className="text-xs font-semibold text-[#35483e]">
                     Keputusan izin
                 </p>
                 <div className="mt-2 grid gap-2">
@@ -383,13 +383,13 @@ function PermitValidationPanel({
                                     )}
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                    <span className="flex items-center gap-1.5 text-xs font-bold text-[#12261f]">
+                                    <span className="flex items-center gap-1.5 text-sm font-bold text-[#12261f]">
                                         {meta.label}
                                         {disabled && (
                                             <LockKeyhole className="size-3 text-red-500" />
                                         )}
                                     </span>
-                                    <span className="mt-0.5 block text-[11px] leading-relaxed text-[#6d7f75]">
+                                    <span className="mt-0.5 block text-xs leading-relaxed text-[#54685d]">
                                         {meta.hint}
                                     </span>
                                 </span>
@@ -400,7 +400,7 @@ function PermitValidationPanel({
             </div>
 
             <label className="mt-4 block">
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#35483e]">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#35483e]">
                     <FileText className="size-3.5 text-[#0f7a45]" />
                     Catatan untuk pemilik proyek
                 </span>
@@ -410,9 +410,9 @@ function PermitValidationPanel({
                     rows={3}
                     maxLength={300}
                     placeholder="Tuliskan catatan revisi atau pertimbangan izin..."
-                    className="mt-1.5 w-full resize-none rounded-2xl border border-transparent bg-[#f2f5ed] px-3.5 py-2.5 text-xs leading-relaxed text-[#12261f] placeholder:text-[#8b9b92] focus:border-[#1bab65] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full resize-none rounded-2xl border border-transparent bg-[#f2f5ed] px-3.5 py-2.5 text-sm leading-relaxed text-[#12261f] placeholder:text-[#5f7468] focus:border-[#1bab65] focus:bg-white focus:outline-none"
                 />
-                <span className="mt-1 block text-[10.5px] leading-relaxed text-[#8b9b92]">
+                <span className="mt-1 block text-[13px] leading-relaxed text-[#5f7468]">
                     Wajib diisi saat memilih Perlu revisi. Catatan tampil pada
                     pemilik proyek.
                 </span>
@@ -421,7 +421,7 @@ function PermitValidationPanel({
             {error && (
                 <p
                     role="alert"
-                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-red-50 px-3 py-2.5 text-[11px] leading-relaxed font-semibold text-red-700"
+                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-red-50 px-3 py-2.5 text-xs leading-relaxed font-semibold text-red-700"
                 >
                     <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                     {error}
@@ -431,7 +431,7 @@ function PermitValidationPanel({
             {feedback && (
                 <p
                     role="status"
-                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-[#e8f5ec] px-3 py-2.5 text-[11px] leading-relaxed font-semibold text-[#0f7a45]"
+                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-[#e8f5ec] px-3 py-2.5 text-xs leading-relaxed font-semibold text-[#0f7a45]"
                 >
                     <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" />
                     {feedback}
@@ -441,7 +441,7 @@ function PermitValidationPanel({
             <button
                 type="button"
                 onClick={onSave}
-                className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-4 text-xs font-bold text-[#081f18] shadow-[0_18px_38px_-20px_rgba(27,171,101,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[#1bab65]/40 focus-visible:outline-none"
+                className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-4 text-sm font-bold text-[#081f18] shadow-[0_18px_38px_-20px_rgba(27,171,101,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[#1bab65]/40 focus-visible:outline-none"
             >
                 <CheckCircle2 className="size-4" />
                 Simpan keputusan izin
@@ -486,10 +486,10 @@ function ProgressPanel({
                     <p className="dashboard-kicker">
                         {isAdmin ? 'Pemantauan Admin' : 'Khusus pemilik proyek'}
                     </p>
-                    <h2 className="mt-0.5 text-base font-bold tracking-[-0.02em] text-[#12261f]">
+                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
                         Progres pekerjaan
                     </h2>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                         Perbarui status pelaksanaan dan capaian fisik proyek.
                     </p>
                 </div>
@@ -498,7 +498,7 @@ function ProgressPanel({
             <div className="mt-4 rounded-[20px] bg-[#f7f9f3] p-3.5">
                 <div className="flex items-center justify-between gap-3">
                     <div>
-                        <p className="text-[10.5px] font-semibold text-[#6d7f75]">
+                        <p className="text-[13px] font-semibold text-[#54685d]">
                             Tercatat saat ini
                         </p>
                         <div className="mt-1.5">
@@ -524,7 +524,7 @@ function ProgressPanel({
                 role="radiogroup"
                 aria-label="Status pelaksanaan"
             >
-                <p className="text-[11px] font-semibold text-[#35483e]">
+                <p className="text-xs font-semibold text-[#35483e]">
                     Status pelaksanaan
                 </p>
                 <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -549,7 +549,7 @@ function ProgressPanel({
                                         : meta.label
                                 }
                                 onClick={() => onSelectStatus(status)}
-                                className={`rounded-2xl px-2 py-2.5 text-center text-[10.5px] leading-tight font-bold transition-all ${
+                                className={`rounded-2xl px-2 py-2.5 text-center text-[13px] leading-tight font-bold transition-all ${
                                     selected
                                         ? 'bg-[#0f7a45] text-white shadow-[0_14px_28px_-18px_rgba(15,122,69,0.9)]'
                                         : 'border border-[#dfe8da] bg-white text-[#35483e] hover:bg-[#f4f8f0]'
@@ -565,7 +565,7 @@ function ProgressPanel({
                     })}
                 </div>
                 {!isAdmin && (
-                    <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-[#8b9b92]">
+                    <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-relaxed text-[#5f7468]">
                         <LockKeyhole className="mt-0.5 size-3 shrink-0" />
                         Mengembalikan status ke tahap sebelumnya hanya dapat
                         dilakukan Admin Pemkot.
@@ -577,16 +577,16 @@ function ProgressPanel({
                 <div className="flex items-center justify-between gap-2">
                     <label
                         htmlFor="project-progress"
-                        className="text-[11px] font-semibold text-[#35483e]"
+                        className="text-xs font-semibold text-[#35483e]"
                     >
                         Progres fisik
                     </label>
-                    <span className="text-sm font-extrabold text-[#12261f] tabular-nums">
+                    <span className="text-base font-extrabold text-[#12261f] tabular-nums">
                         {pendingProgress}%
                     </span>
                 </div>
                 {pendingPelaksanaan === 'SELESAI' ? (
-                    <p className="mt-2 rounded-2xl bg-[#e8f5ec] px-3 py-2.5 text-[11px] leading-relaxed font-semibold text-[#0f7a45]">
+                    <p className="mt-2 rounded-2xl bg-[#e8f5ec] px-3 py-2.5 text-xs leading-relaxed font-semibold text-[#0f7a45]">
                         Status Selesai otomatis mengunci progres ke 100%.
                     </p>
                 ) : (
@@ -604,7 +604,7 @@ function ProgressPanel({
                             aria-label="Progres fisik proyek"
                             className="dash-range mt-2 w-full cursor-pointer"
                         />
-                        <div className="mt-1 flex justify-between text-[10px] font-semibold text-[#8b9b92] tabular-nums">
+                        <div className="mt-1 flex justify-between text-[13px] font-semibold text-[#5f7468] tabular-nums">
                             <span>0%</span>
                             <span>100%</span>
                         </div>
@@ -615,7 +615,7 @@ function ProgressPanel({
             {error && (
                 <p
                     role="alert"
-                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-red-50 px-3 py-2.5 text-[11px] leading-relaxed font-semibold text-red-700"
+                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-red-50 px-3 py-2.5 text-xs leading-relaxed font-semibold text-red-700"
                 >
                     <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                     {error}
@@ -625,7 +625,7 @@ function ProgressPanel({
             {feedback && (
                 <p
                     role="status"
-                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-[#e8f5ec] px-3 py-2.5 text-[11px] leading-relaxed font-semibold text-[#0f7a45]"
+                    className="mt-3 flex items-start gap-1.5 rounded-2xl bg-[#e8f5ec] px-3 py-2.5 text-xs leading-relaxed font-semibold text-[#0f7a45]"
                 >
                     <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" />
                     {feedback}
@@ -635,7 +635,7 @@ function ProgressPanel({
             <button
                 type="button"
                 onClick={onSave}
-                className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-4 text-xs font-bold text-[#081f18] shadow-[0_18px_38px_-20px_rgba(27,171,101,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[#1bab65]/40 focus-visible:outline-none"
+                className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ccdc41] to-[#1bab65] px-4 text-sm font-bold text-[#081f18] shadow-[0_18px_38px_-20px_rgba(27,171,101,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[#1bab65]/40 focus-visible:outline-none"
             >
                 <CheckCircle2 className="size-4" />
                 Simpan progres pekerjaan
@@ -680,10 +680,10 @@ function QrPanel({
                 </span>
                 <div>
                     <p className="dashboard-kicker">Portal publik</p>
-                    <h2 className="mt-0.5 text-base font-bold tracking-[-0.02em] text-[#12261f]">
+                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
                         QR halaman publik
                     </h2>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                         Bagikan ringkasan publik proyek tanpa membuka data
                         internal.
                     </p>
@@ -699,17 +699,17 @@ function QrPanel({
                             className="size-40"
                         />
                     </div>
-                    <p className="mt-3 text-xs font-bold text-[#12261f]">
+                    <p className="mt-3 text-sm font-bold text-[#12261f]">
                         Pindai untuk membuka halaman publik
                     </p>
-                    <p className="mt-1 text-[10.5px] break-all text-[#6d7f75]">
+                    <p className="mt-1 text-[13px] break-all text-[#54685d]">
                         {publicUrl}
                     </p>
                     <div className="mt-3 flex flex-wrap justify-center gap-2">
                         <a
                             href={qrDataUri}
                             download={`qr-${project.id}.svg`}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#0f7a45] px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#0c6639]"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#0f7a45] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0c6639]"
                         >
                             <Download className="size-3.5" />
                             Unduh QR
@@ -718,7 +718,7 @@ function QrPanel({
                             href={publicUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#dfe8da] bg-white px-3.5 text-[11px] font-semibold text-[#0f7a45] transition-colors hover:bg-[#f4f8f0]"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#dfe8da] bg-white px-3.5 text-xs font-semibold text-[#0f7a45] transition-colors hover:bg-[#f4f8f0]"
                         >
                             <ExternalLink className="size-3.5" />
                             Buka publik
@@ -727,23 +727,23 @@ function QrPanel({
                 </div>
             ) : (
                 <div className="mt-4 rounded-[22px] border border-dashed border-[#cbd8c4] bg-[#f7f9f3] p-5 text-center">
-                    <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white text-[#8b9b92]">
+                    <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white text-[#5f7468]">
                         {approved ? (
                             <QrCode className="size-5" />
                         ) : (
                             <LockKeyhole className="size-5" />
                         )}
                     </span>
-                    <p className="mt-3 text-xs font-bold text-[#12261f]">
+                    <p className="mt-3 text-sm font-bold text-[#12261f]">
                         {unavailableTitle}
                     </p>
-                    <p className="mx-auto mt-1 max-w-xs text-[11px] leading-relaxed text-[#6d7f75]">
+                    <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-[#54685d]">
                         {unavailableDescription}
                     </p>
                 </div>
             )}
 
-            <p className="mt-3 text-[10px] leading-relaxed text-[#8b9b92]">
+            <p className="mt-3 text-[13px] leading-relaxed text-[#5f7468]">
                 Untuk proyek berizin, halaman publik tetap tampil hingga 14 hari
                 setelah status pelaksanaan Selesai.
             </p>
@@ -759,15 +759,15 @@ function ConflictsPanel({ conflicts }: { conflicts: ConflictItem[] }) {
                     <p className="dashboard-kicker">
                         Keterkaitan lintas proyek
                     </p>
-                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                    <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                         Konflik terkait
                     </h2>
-                    <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#6d7f75]">
+                    <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#54685d]">
                         Konflik lokasi, jadwal, atau potensi gali-tutup-gali
                         yang melibatkan proyek ini.
                     </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-[11px] font-semibold text-[#35483e]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-xs font-semibold text-[#35483e]">
                     <AlertTriangle className="size-3.5 text-[#d97706]" />
                     {conflicts.length} konflik
                 </span>
@@ -790,27 +790,27 @@ function ConflictsPanel({ conflicts }: { conflicts: ConflictItem[] }) {
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span
-                                    className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${CONFLICT_TYPE_STYLE[conflict.tipe]}`}
+                                    className={`rounded-full px-2.5 py-1 text-[13px] font-semibold ${CONFLICT_TYPE_STYLE[conflict.tipe]}`}
                                 >
                                     {conflict.tipeLabel}
                                 </span>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#35483e]">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold text-[#35483e]">
                                     <MapPin className="size-3 text-[#0f7a45]" />
                                     {conflict.jarakM} m
                                 </span>
                             </div>
-                            <p className="mt-3 text-sm font-bold tracking-[-0.01em] text-[#12261f] group-hover:text-[#0f7a45]">
+                            <p className="mt-3 text-base font-bold tracking-[-0.01em] text-[#12261f] group-hover:text-[#0f7a45]">
                                 {labelInstansi(conflict.instansiA)} ×{' '}
                                 {labelInstansi(conflict.instansiB)}
                             </p>
-                            <p className="mt-1 text-[11px] leading-relaxed text-[#6d7f75]">
+                            <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                                 {conflict.ruasJalan} • {conflict.ringkasanWaktu}
                             </p>
                             <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#e6ece0] pt-2.5">
-                                <span className="text-[10.5px] font-semibold text-[#6d7f75]">
+                                <span className="text-[13px] font-semibold text-[#54685d]">
                                     {CONFLICT_STATUS_LABEL[conflict.status]}
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0f7a45]">
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45]">
                                     Detail koordinasi
                                     <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                 </span>
@@ -1090,7 +1090,7 @@ export default function ProjectShow({
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Link
                                         href="/proyek"
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/80 backdrop-blur transition-colors hover:bg-white/[0.12] hover:text-white"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white/80 backdrop-blur transition-colors hover:bg-white/[0.12] hover:text-white"
                                     >
                                         <ArrowLeft className="size-3.5" />
                                         Rencana proyek
@@ -1098,14 +1098,14 @@ export default function ProjectShow({
                                     {fullAccess && (
                                         <Link
                                             href={`/proyek/${project.id}/edit`}
-                                            className="inline-flex items-center gap-1.5 rounded-full border border-[#ccdc41]/40 bg-[#ccdc41]/10 px-3 py-1.5 text-[11.5px] font-bold text-[#e9f3c8] backdrop-blur transition-colors hover:bg-[#ccdc41]/20 hover:text-white"
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-[#ccdc41]/40 bg-[#ccdc41]/10 px-3 py-1.5 text-xs font-bold text-[#e9f3c8] backdrop-blur transition-colors hover:bg-[#ccdc41]/20 hover:text-white"
                                         >
                                             <Pencil className="size-3.5" />
                                             Edit proyek
                                         </Link>
                                     )}
                                 </div>
-                                <span className="text-[11.5px] font-medium text-white/60">
+                                <span className="text-xs font-medium text-white/60">
                                     Detail proyek · {roleLabel} ·{' '}
                                     {formatHeroDate(today)} WITA
                                 </span>
@@ -1114,7 +1114,7 @@ export default function ProjectShow({
                             <div className="mt-7 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                                 <div className="max-w-2xl">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/80 backdrop-blur">
+                                        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur">
                                             <span
                                                 className="size-2 rounded-full"
                                                 style={{
@@ -1124,11 +1124,11 @@ export default function ProjectShow({
                                             />
                                             {instansiMeta.label} · {project.id}
                                         </span>
-                                        <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/80 backdrop-blur">
+                                        <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur">
                                             {project.jenisLabel}
                                         </span>
                                         {!fullAccess && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-[11px] font-semibold text-amber-100">
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-xs font-semibold text-amber-100">
                                                 <LockKeyhole className="size-3" />
                                                 Akses baca terbatas
                                             </span>
@@ -1141,7 +1141,7 @@ export default function ProjectShow({
                                     >
                                         {project.nama}
                                     </RevealTitle>
-                                    <p className="mt-3 flex items-center gap-1.5 text-sm text-white/65">
+                                    <p className="mt-3 flex items-center gap-1.5 text-base text-white/65">
                                         <MapPin className="size-4 shrink-0 text-[#ccdc41]" />
                                         {project.ruasJalan}
                                         {project.kelurahan.length > 0 &&
@@ -1152,7 +1152,7 @@ export default function ProjectShow({
                                 <div className="w-full max-w-sm rounded-[26px] border border-white/10 bg-white/[0.06] p-4 backdrop-blur">
                                     {fullAccess ? (
                                         <>
-                                            <p className="text-[10.5px] font-semibold text-white/50">
+                                            <p className="text-[13px] font-semibold text-white/50">
                                                 Status saat ini
                                             </p>
                                             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -1173,7 +1173,7 @@ export default function ProjectShow({
                                                     }}
                                                 />
                                             </div>
-                                            <div className="mt-2 flex flex-wrap justify-between gap-2 text-[11px] font-medium text-white/60">
+                                            <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs font-medium text-white/60">
                                                 <span>
                                                     Progres{' '}
                                                     <strong className="font-bold text-white">
@@ -1193,16 +1193,16 @@ export default function ProjectShow({
                                         </>
                                     ) : (
                                         <>
-                                            <p className="text-[10.5px] font-semibold text-white/50">
+                                            <p className="text-[13px] font-semibold text-white/50">
                                                 Snapshot jadwal
                                             </p>
-                                            <p className="mt-1.5 text-sm font-bold text-white">
+                                            <p className="mt-1.5 text-base font-bold text-white">
                                                 {formatRange(
                                                     project.tanggalMulai,
                                                     project.tanggalSelesai,
                                                 )}
                                             </p>
-                                            <p className="mt-3 border-t border-white/10 pt-3 text-[11px] leading-relaxed text-white/60">
+                                            <p className="mt-3 border-t border-white/10 pt-3 text-xs leading-relaxed text-white/60">
                                                 {conflicts.length} konflik
                                                 terkait instansi Anda terlihat
                                                 pada halaman ini.
@@ -1223,11 +1223,11 @@ export default function ProjectShow({
                                 <LockKeyhole className="size-5" />
                             </span>
                             <div>
-                                <p className="text-xs font-bold text-amber-900">
+                                <p className="text-sm font-bold text-amber-900">
                                     Akses baca terbatas sebagai pihak dalam
                                     konflik
                                 </p>
-                                <p className="mt-0.5 text-[11.5px] leading-relaxed text-amber-900/75">
+                                <p className="mt-0.5 text-xs leading-relaxed text-amber-900/75">
                                     Anda hanya dapat melihat snapshot jadwal,
                                     lokasi, dan konflik yang melibatkan instansi
                                     Anda. Status izin, progres, kontak PIC, dan
@@ -1250,10 +1250,10 @@ export default function ProjectShow({
                                     <CircleAlert className="size-5" />
                                 </span>
                                 <div>
-                                    <p className="text-xs font-bold text-red-800">
+                                    <p className="text-sm font-bold text-red-800">
                                         Pengajuan izin perlu revisi
                                     </p>
-                                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-red-800/80">
+                                    <p className="mt-0.5 text-xs leading-relaxed text-red-800/80">
                                         {adminNote}
                                     </p>
                                 </div>
@@ -1274,11 +1274,11 @@ export default function ProjectShow({
                                         <p className="dashboard-kicker">
                                             Ringkasan proyek
                                         </p>
-                                        <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                        <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                             Informasi & jadwal pekerjaan
                                         </h2>
                                     </div>
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-[11px] font-semibold text-[#35483e]">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f6ea] px-3 py-1.5 text-xs font-semibold text-[#35483e]">
                                         <Building2 className="size-3.5 text-[#0f7a45]" />
                                         Kode {project.id}
                                     </span>
@@ -1347,7 +1347,7 @@ export default function ProjectShow({
                                     <div className="mt-4 rounded-[22px] bg-[#f7f9f3] p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-3">
                                             <div>
-                                                <p className="text-[11px] font-semibold text-[#6d7f75]">
+                                                <p className="text-xs font-semibold text-[#54685d]">
                                                     Status pelaksanaan & izin
                                                 </p>
                                                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -1362,7 +1362,7 @@ export default function ProjectShow({
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-[10.5px] font-semibold text-[#6d7f75]">
+                                                <p className="text-[13px] font-semibold text-[#54685d]">
                                                     Progres fisik
                                                 </p>
                                                 <p className="text-2xl font-extrabold tracking-[-0.04em] text-[#12261f] tabular-nums">

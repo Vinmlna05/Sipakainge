@@ -104,7 +104,7 @@ export function AppSidebar() {
                             href="/publik"
                             target="_blank"
                             rel="noreferrer"
-                            className="flex items-center justify-between border-t border-[#e4ece0] pt-3 text-xs font-semibold text-[#0f7a45] transition-colors hover:text-[#0a5a32]"
+                            className="flex items-center justify-between border-t border-[#e4ece0] pt-3 text-sm font-semibold text-[#0f7a45] transition-colors hover:text-[#0a5a32]"
                         >
                             <span className="inline-flex items-center gap-2">
                                 <Activity className="size-3.5" />
@@ -117,7 +117,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="gap-2 border-t border-[#e4ece0]/80 pt-2">
-                <div className="mx-2 flex items-center gap-2 px-2 py-1 text-[11px] font-medium text-[#566b61] group-data-[collapsible=icon]:hidden">
+                <div className="mx-2 flex items-center gap-2 px-2 py-1 text-xs font-medium text-[#566b61] group-data-[collapsible=icon]:hidden">
                     <span className="size-1.5 shrink-0 rounded-full bg-[#1bab65]" />
                     <span className="truncate">Mode demo • Data simulasi</span>
                 </div>

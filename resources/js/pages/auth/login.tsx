@@ -36,7 +36,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#ccdc41] to-[#1bab65] text-slate-950 shadow-xs">
                                 <Layers className="size-4 stroke-[2.3]" />
                             </span>
-                            <span className="text-base font-bold tracking-tight text-slate-900">
+                            <span className="text-lg font-bold tracking-tight text-slate-900">
                                 SIPAKAINGE
                             </span>
                         </Link>
@@ -49,7 +49,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         </RevealTitle>
 
                         {status && (
-                            <div className="mb-5 rounded-full border border-[#1bab65]/30 bg-[#1bab65]/10 px-4 py-2 text-center text-xs font-medium text-[#117745]">
+                            <div className="mb-5 rounded-full border border-[#1bab65]/30 bg-[#1bab65]/10 px-4 py-2 text-center text-sm font-medium text-[#117745]">
                                 {status}
                             </div>
                         )}
@@ -77,7 +77,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                             tabIndex={1}
                                             autoComplete="email"
                                             placeholder="Email"
-                                            className="h-11 rounded-full border-slate-200 bg-white px-5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-[#1bab65] focus-visible:ring-[#1bab65]/20 [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#ffffff]"
+                                            className="h-11 rounded-full border-slate-200 bg-white px-5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-[#1bab65] focus-visible:ring-[#1bab65]/20 [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#ffffff]"
                                         />
                                         <InputError
                                             message={errors.email}
@@ -99,7 +99,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                             tabIndex={2}
                                             autoComplete="current-password"
                                             placeholder="Kata sandi"
-                                            className="h-11 rounded-full border-slate-200 bg-white pr-11 pl-5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-[#1bab65] focus-visible:ring-[#1bab65]/20 [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#ffffff]"
+                                            className="h-11 rounded-full border-slate-200 bg-white pr-11 pl-5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-[#1bab65] focus-visible:ring-[#1bab65]/20 [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#ffffff]"
                                         />
                                         <InputError
                                             message={errors.password}
@@ -117,7 +117,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                             />
                                             <Label
                                                 htmlFor="remember"
-                                                className="cursor-pointer text-xs font-normal text-slate-500"
+                                                className="cursor-pointer text-sm font-normal text-slate-500"
                                             >
                                                 Ingat saya
                                             </Label>
@@ -126,7 +126,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         {canResetPassword && (
                                             <Link
                                                 href={request()}
-                                                className="text-xs font-medium text-[#158f53] transition-colors hover:text-[#0f6b3e]"
+                                                className="text-sm font-medium text-[#158f53] transition-colors hover:text-[#0f6b3e]"
                                                 tabIndex={5}
                                             >
                                                 Lupa sandi?
@@ -163,7 +163,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         <div className="mt-8 flex justify-center">
                             <Link
                                 href={home()}
-                                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-[#158f53]"
+                                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-[#158f53]"
                             >
                                 <ArrowLeft className="size-3.5" />
                                 <span>Beranda</span>

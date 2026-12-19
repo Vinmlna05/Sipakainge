@@ -45,7 +45,7 @@ export default function TinjauanTeknisForm({
                             type="button"
                             aria-pressed={aktif}
                             onClick={() => form.setData('sikap', nilai)}
-                            className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                                 aktif
                                     ? 'bg-[#0f7a45] text-white shadow-[0_14px_28px_-16px_rgba(15,122,69,0.9)]'
                                     : 'border border-[#dfe8da] bg-white text-[#35483e] hover:bg-[#f4f8f0]'
@@ -69,7 +69,7 @@ export default function TinjauanTeknisForm({
                     aria-label={`Catatan teknis untuk konflik di ${conflict.ruasJalan}`}
                     aria-invalid={pesanGalat !== undefined}
                     placeholder="Catatan teknis pemulihan/pengaspalan..."
-                    className="h-9 min-w-0 flex-1 rounded-full border border-transparent bg-[#f2f5ed] px-3.5 text-xs text-[#12261f] placeholder:text-[#6d7f75] focus:border-[#1bab65] focus:bg-white focus:outline-none"
+                    className="h-9 min-w-0 flex-1 rounded-full border border-transparent bg-[#f2f5ed] px-3.5 text-sm text-[#12261f] placeholder:text-[#54685d] focus:border-[#1bab65] focus:bg-white focus:outline-none"
                 />
                 <button
                     type="submit"
@@ -78,13 +78,13 @@ export default function TinjauanTeknisForm({
                         form.data.sikap === '' ||
                         !form.isDirty
                     }
-                    className="h-9 shrink-0 cursor-pointer rounded-full bg-[#0f7a45] px-4 text-xs font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
+                    className="h-9 shrink-0 cursor-pointer rounded-full bg-[#0f7a45] px-4 text-sm font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
                 >
                     Simpan
                 </button>
             </div>
 
-            <p aria-live="polite" className="mt-1.5 text-[11px] font-semibold">
+            <p aria-live="polite" className="mt-1.5 text-xs font-semibold">
                 {pesanGalat !== undefined && (
                     <span className="text-red-700">{pesanGalat}</span>
                 )}

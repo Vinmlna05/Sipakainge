@@ -277,6 +277,12 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
         const line = points.map((point) => point.join(',')).join(' ');
         const first = points[0];
         const last = points[points.length - 1];
+        // Label A di atas koridor dan B di bawahnya agar tidak saling menutupi.
+        const ketinggian = points.map((point) => point[1]);
+        const labelY =
+            side === 'A'
+                ? Math.min(...ketinggian) - 34
+                : Math.max(...ketinggian) + 40;
         const labelPoint = points[Math.floor(points.length / 2)];
         const mid = line.length > 0 ? line : `${first[0]},${first[1]}`;
         const segments =
@@ -342,12 +348,12 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                     strokeWidth={2.5}
                 />
                 <g
-                    transform={`translate(${clamp(labelPoint[0], 84, WIDTH - 84)}, ${clamp(labelPoint[1] - 16, 28, HEIGHT - 28)})`}
+                    transform={`translate(${clamp(labelPoint[0], 90, WIDTH - 90)}, ${clamp(labelY, 28, HEIGHT - 28)})`}
                 >
                     <rect
-                        x={-70}
+                        x={-84}
                         y={-20}
-                        width={140}
+                        width={168}
                         height={32}
                         rx={16}
                         fill="#ffffff"
@@ -356,8 +362,8 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                     />
                     <text
                         textAnchor="middle"
-                        y={1}
-                        fontSize={11}
+                        y={2}
+                        fontSize={14}
                         fontWeight={800}
                         fill="#12261f"
                     >
@@ -379,10 +385,10 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                         <Layers className="size-5" />
                     </span>
                     <div>
-                        <h3 className="text-sm font-extrabold tracking-[-0.02em] text-[#12261f]">
+                        <h3 className="text-base font-extrabold tracking-[-0.02em] text-[#12261f]">
                             Peta potensi tumpang tindih
                         </h3>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-[#6d7f75]">
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#54685d]">
                             Kedua koridor dan zona 50 m di titik terdekat —
                             simulasi {formatDateId(simDate)}
                         </p>
@@ -397,10 +403,10 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                         type="button"
                         onClick={() => setViewMode('3d')}
                         aria-pressed={viewMode === '3d'}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors ${
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
                             viewMode === '3d'
                                 ? 'bg-white text-[#0f7a45] shadow-sm'
-                                : 'text-[#6d7f75] hover:text-[#12261f]'
+                                : 'text-[#54685d] hover:text-[#12261f]'
                         }`}
                     >
                         <Box className="size-3.5" />
@@ -410,10 +416,10 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                         type="button"
                         onClick={() => setViewMode('2d')}
                         aria-pressed={viewMode === '2d'}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors ${
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
                             viewMode === '2d'
                                 ? 'bg-white text-[#0f7a45] shadow-sm'
-                                : 'text-[#6d7f75] hover:text-[#12261f]'
+                                : 'text-[#54685d] hover:text-[#12261f]'
                         }`}
                     >
                         <MapPin className="size-3.5" />
@@ -422,7 +428,7 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                 </div>
             </div>
 
-            <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_190px]">
+            <div className="grid gap-0 2xl:grid-cols-[minmax(0,1fr)_230px]">
                 <div className="relative min-h-[320px] overflow-hidden bg-[#e8f1e5] sm:min-h-[390px]">
                     <div
                         className="h-full w-full transition-transform duration-700 ease-out"
@@ -595,7 +601,7 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                         ].map((item) => (
                             <span
                                 key={item.label}
-                                className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-1.5 text-[10.5px] font-bold text-[#12261f] shadow-sm backdrop-blur"
+                                className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-1.5 text-[13px] font-bold text-[#12261f] shadow-sm backdrop-blur"
                             >
                                 <span
                                     className="size-2 rounded-full"
@@ -607,26 +613,26 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                     </div>
                 </div>
 
-                <aside className="grid content-start gap-2 border-t border-[#edf2e8] bg-[#f8faf4] p-4 lg:border-t-0 lg:border-l">
+                <aside className="grid content-start gap-2 border-t border-[#edf2e8] bg-[#f8faf4] p-4 2xl:border-t-0 2xl:border-l">
                     <div className="rounded-2xl bg-white p-3.5">
-                        <p className="text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                        <p className="text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                             Keterangan simulasi
                         </p>
                         <div className="mt-2.5 space-y-2.5">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] text-[#566b61]">
+                                <span className="text-xs text-[#566b61]">
                                     Pekerjaan berjalan
                                 </span>
-                                <span className="text-sm font-extrabold text-[#12261f] tabular-nums">
+                                <span className="text-base font-extrabold text-[#12261f] tabular-nums">
                                     {runningCount}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] text-[#566b61]">
+                                <span className="text-xs text-[#566b61]">
                                     Bentrok berjalan
                                 </span>
                                 <span
-                                    className={`text-sm font-extrabold tabular-nums ${
+                                    className={`text-base font-extrabold tabular-nums ${
                                         overlapActive
                                             ? 'text-red-600'
                                             : 'text-[#12261f]'
@@ -637,16 +643,16 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                             </div>
                             <div className="h-px bg-[#edf2e8]" />
                             <div>
-                                <p className="text-[10px] font-semibold text-[#7d8e84]">
+                                <p className="text-[13px] font-semibold text-[#5f7468]">
                                     Koridor dipilih ·{' '}
                                     {focusedProject.instansiLabel}
                                 </p>
-                                <p className="mt-1 text-[11px] leading-relaxed font-bold text-[#12261f]">
+                                <p className="mt-1 text-xs leading-relaxed font-bold text-[#12261f]">
                                     {remainingDays >= 0
                                         ? `Selesai dalam ${remainingDays} hari`
                                         : `Selesai ${Math.abs(remainingDays)} hari lalu`}
                                 </p>
-                                <p className="mt-0.5 truncate text-[10px] text-[#7d8e84]">
+                                <p className="mt-0.5 truncate text-[13px] text-[#5f7468]">
                                     {focusedProject.nama}
                                 </p>
                             </div>
@@ -654,7 +660,7 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                     </div>
 
                     <div className="rounded-2xl bg-white p-3.5">
-                        <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.08em] text-[#7d8e84] uppercase">
+                        <p className="flex items-center gap-1.5 text-[13px] font-bold tracking-[0.08em] text-[#5f7468] uppercase">
                             <CalendarClock className="size-3.5" />
                             Fokus koridor
                         </p>
@@ -687,7 +693,7 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                                         }`}
                                     >
                                         <span className="min-w-0">
-                                            <span className="flex items-center gap-1.5 text-[10.5px] font-bold text-[#12261f]">
+                                            <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#12261f]">
                                                 <span
                                                     className="size-2 shrink-0 rounded-full"
                                                     style={{
@@ -698,12 +704,12 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                                                 {item.side} ·{' '}
                                                 {item.project.instansiLabel}
                                             </span>
-                                            <span className="mt-0.5 block truncate text-[10px] text-[#7d8e84]">
+                                            <span className="mt-0.5 block truncate text-[13px] text-[#5f7468]">
                                                 {item.state.label}
                                             </span>
                                         </span>
                                         <span
-                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${item.state.soft}`}
+                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[13px] font-bold ${item.state.soft}`}
                                         >
                                             {active ? 'Aktif' : 'Pilih'}
                                         </span>
@@ -713,7 +719,7 @@ export default function ConflictOverlapMap({ conflict, simDate }: Props) {
                         </div>
                     </div>
 
-                    <p className="text-[10px] leading-relaxed text-[#7d8e84]">
+                    <p className="text-[13px] leading-relaxed text-[#5f7468]">
                         {typeTone.zoneLabel} berpusat di titik terdekat kedua
                         koridor. Warna mengikuti jenis konflik dan status
                         kesepakatan.

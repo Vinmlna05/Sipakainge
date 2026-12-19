@@ -108,11 +108,11 @@ export default function PlnDashboard({
                                     <p className="dashboard-kicker">
                                         Radius aman
                                     </p>
-                                    <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                                    <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                         Pantauan galian sekitar
                                     </h2>
                                 </div>
-                                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-700">
+                                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-amber-700">
                                     <ShieldCheck className="size-3.5" />
                                     Buffer keselamatan
                                 </span>
@@ -130,7 +130,7 @@ export default function PlnDashboard({
                                     {roleInsights.nearbyZones.map((zone) => (
                                         <div
                                             key={zone.id}
-                                            className="p-4 text-xs"
+                                            className="p-4 text-sm"
                                         >
                                             <div className="flex items-start justify-between gap-2">
                                                 <Link
@@ -143,13 +143,13 @@ export default function PlnDashboard({
                                                         )}{' '}
                                                         • {zone.jenisLabel}
                                                     </span>
-                                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
+                                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#5f7468] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                                 </Link>
-                                                <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                                                <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
                                                     {zone.jarakM} m
                                                 </span>
                                             </div>
-                                            <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
+                                            <p className="mt-1 text-sm leading-relaxed text-[#54685d]">
                                                 {zone.ruasJalan} •{' '}
                                                 {formatShortDate(
                                                     zone.tanggalMulai,
@@ -159,7 +159,7 @@ export default function PlnDashboard({
                                                     zone.tanggalSelesai,
                                                 )}
                                             </p>
-                                            <p className="mt-1.5 text-xs font-semibold text-[#0f7a45]">
+                                            <p className="mt-1.5 text-sm font-semibold text-[#0f7a45]">
                                                 {zone.relasi}
                                             </p>
                                         </div>
@@ -177,13 +177,13 @@ export default function PlnDashboard({
                     <div className="flex flex-wrap items-end justify-between gap-3">
                         <div>
                             <p className="dashboard-kicker">Rencana jaringan</p>
-                            <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                            <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                                 Kabel & zona sekitar
                             </h2>
                         </div>
                         <Link
                             href="/proyek"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                         >
                             Semua proyek
                             <ArrowUpRight className="size-3.5" />
@@ -194,7 +194,7 @@ export default function PlnDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('PLN')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                                 activeTableTab === 'PLN'
                                     ? 'bg-white text-[#12261f] shadow-sm'
                                     : 'text-[#54685d] hover:text-[#12261f]'
@@ -205,7 +205,7 @@ export default function PlnDashboard({
                         <button
                             type="button"
                             onClick={() => setActiveTableTab('ZONA')}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                                 activeTableTab === 'ZONA'
                                     ? 'bg-white text-[#12261f] shadow-sm'
                                     : 'text-[#54685d] hover:text-[#12261f]'
@@ -223,9 +223,9 @@ export default function PlnDashboard({
                                     description="Rencana kabel dan penambahan daya akan muncul di sini."
                                 />
                             ) : (
-                                <table className="w-full min-w-[680px] text-left text-xs">
+                                <table className="w-full min-w-[680px] text-left text-sm">
                                     <thead>
-                                        <tr className="text-xs font-medium text-[#54685d]">
+                                        <tr className="text-sm font-medium text-[#54685d]">
                                             <th className="py-3 pr-4 pl-2 font-medium">
                                                 Proyek
                                             </th>
@@ -284,7 +284,7 @@ export default function PlnDashboard({
                                                 <td className="px-4 py-3.5">
                                                     {project.statusIzin ? (
                                                         <span
-                                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${IZIN_STYLE[project.statusIzin]}`}
+                                                            className={`inline-flex rounded-full px-2.5 py-1 text-sm font-semibold ${IZIN_STYLE[project.statusIzin]}`}
                                                         >
                                                             {
                                                                 IZIN_TEXT[
@@ -313,9 +313,9 @@ export default function PlnDashboard({
                                 description="Belum ada proyek utilitas lain yang menempati ruas sekitar."
                             />
                         ) : (
-                            <table className="w-full min-w-[660px] text-left text-xs">
+                            <table className="w-full min-w-[660px] text-left text-sm">
                                 <thead>
-                                    <tr className="text-xs font-medium text-[#54685d]">
+                                    <tr className="text-sm font-medium text-[#54685d]">
                                         <th className="py-3 pr-4 pl-2 font-medium">
                                             Instansi
                                         </th>

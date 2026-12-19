@@ -12,8 +12,8 @@ export function DashboardEmpty({
             <span className="flex size-10 items-center justify-center rounded-2xl bg-[#eef3e8] text-[#54685d]">
                 <Inbox className="size-4" />
             </span>
-            <p className="text-sm font-semibold text-[#12261f]">{title}</p>
-            <p className="max-w-xs text-xs leading-relaxed text-[#54685d]">
+            <p className="text-base font-semibold text-[#12261f]">{title}</p>
+            <p className="max-w-xs text-sm leading-relaxed text-[#54685d]">
                 {description}
             </p>
         </div>
@@ -67,12 +67,12 @@ export function DashboardError({
             <span className="flex size-10 items-center justify-center rounded-2xl bg-red-50 text-red-600">
                 <AlertCircle className="size-4" />
             </span>
-            <p className="text-sm font-semibold text-[#12261f]">{message}</p>
+            <p className="text-base font-semibold text-[#12261f]">{message}</p>
             {onRetry && (
                 <button
                     type="button"
                     onClick={onRetry}
-                    className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0f7a45] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0c6639]"
+                    className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0f7a45] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#0c6639]"
                 >
                     <RefreshCw className="size-3.5" />
                     Coba lagi

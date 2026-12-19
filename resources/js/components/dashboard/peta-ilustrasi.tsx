@@ -86,7 +86,7 @@ export function PetaIlustrasi({
             : NAMA_JALAN.map(({ x, y, teks }) => ({
                   x,
                   y: y - 11,
-                  w: teks.length * 6.6,
+                  w: teks.length * 7.7,
                   h: 14,
               })),
     );
@@ -414,7 +414,7 @@ export function PetaIlustrasi({
                     })}
 
                     {!ringkas && (
-                        <g fontSize="12" fontWeight="600" fill="#35483e">
+                        <g fontSize="14" fontWeight="600" fill="#35483e">
                             {NAMA_JALAN.map(({ x, y, teks }) => (
                                 <text key={teks} x={x} y={y}>
                                     {teks}

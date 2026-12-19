@@ -92,7 +92,7 @@ export function svgToProject(x: number, y: number): [number, number] {
 /** SVG mengecil bersama layar, jadi huruf diperbesar agar tetap terbaca. */
 export function ukuranHurufPeta(lebarWadah: number): number {
     return Math.min(
-        22,
-        Math.max(12, (12 * LEBAR_PETA) / Math.max(lebarWadah, 1)),
+        24,
+        Math.max(14, (14 * LEBAR_PETA) / Math.max(lebarWadah, 1)),
     );
 }

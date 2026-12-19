@@ -14,7 +14,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel className="text-[11px] font-semibold tracking-wider text-[#566b61] uppercase">
+            <SidebarGroupLabel className="text-xs font-semibold tracking-wider text-[#566b61] uppercase">
                 Navigasi
             </SidebarGroupLabel>
             <SidebarMenu>

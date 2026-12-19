@@ -322,13 +322,13 @@ export default function CorridorMap({
                 {pesan && (
                     <p
                         role="status"
-                        className="absolute inset-x-4 top-16 mx-auto w-fit rounded-full bg-[#12261f]/90 px-3.5 py-1.5 text-center text-[11px] font-semibold text-white"
+                        className="absolute inset-x-4 top-16 mx-auto w-fit rounded-full bg-[#12261f]/90 px-3.5 py-1.5 text-center text-xs font-semibold text-white"
                     >
                         {pesan}
                     </p>
                 )}
 
-                <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md">
+                <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-3.5 py-1.5 text-sm font-semibold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md">
                     <span className="relative flex size-2">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1bab65] opacity-50 motion-reduce:animate-none" />
                         <span className="relative inline-flex size-2 rounded-full bg-[#0f7a45]" />
@@ -359,7 +359,7 @@ export default function CorridorMap({
                             setViewMode('3d');
                         }}
                         aria-pressed={viewMode === '3d'}
-                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold transition-all ${
                             viewMode === '3d'
                                 ? 'bg-[#12261f] text-white shadow-sm'
                                 : 'text-[#54685d] hover:text-[#12261f]'
@@ -371,7 +371,7 @@ export default function CorridorMap({
                         type="button"
                         onClick={() => setViewMode('2d')}
                         aria-pressed={viewMode === '2d'}
-                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold transition-all ${
                             viewMode === '2d'
                                 ? 'bg-[#12261f] text-white shadow-sm'
                                 : 'text-[#54685d] hover:text-[#12261f]'
@@ -391,13 +391,13 @@ export default function CorridorMap({
                                         backgroundColor: selectedState.color,
                                     }}
                                 />
-                                <p className="truncate text-xs font-bold text-[#12261f]">
+                                <p className="text-sm font-bold text-[#12261f]">
                                     {selectedProject.isZoneOnly
                                         ? `${labelInstansi(selectedProject.instansi)} · zona terpakai`
                                         : `${selectedProject.id} · ${selectedProject.nama}`}
                                 </p>
                             </div>
-                            <p className="mt-1 truncate text-xs text-[#54685d]">
+                            <p className="mt-1 text-sm text-[#54685d]">
                                 {selectedProject.ruasJalan}
                                 {remainingDays !== null &&
                                     (remainingDays >= 0
@@ -406,13 +406,13 @@ export default function CorridorMap({
                             </p>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
-                            <span className="rounded-full bg-[#f0f4ea] px-2 py-0.5 text-[11px] font-semibold text-[#42574c]">
+                            <span className="rounded-full bg-[#f0f4ea] px-2 py-0.5 text-xs font-semibold text-[#42574c]">
                                 {selectedState.label}
                             </span>
                             {!selectedProject.isZoneOnly && (
                                 <Link
                                     href={`/proyek/${selectedProject.id}`}
-                                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0f7a45] hover:underline"
+                                    className="inline-flex items-center gap-1 text-sm font-bold text-[#0f7a45] hover:underline"
                                 >
                                     Detail
                                     <ArrowUpRight className="size-3" />
@@ -443,9 +443,9 @@ export default function CorridorMap({
                     </button>
                     <div className="min-w-0">
                         <p className="dashboard-kicker">Simulasi jadwal</p>
-                        <p className="text-sm font-bold text-[#12261f]">
+                        <p className="text-base font-bold text-[#12261f]">
                             {formatDateId(simDate)}{' '}
-                            <span className="text-xs font-medium text-[#54685d]">
+                            <span className="text-sm font-medium text-[#54685d]">
                                 {dayOffset === 0
                                     ? '· hari ini'
                                     : `· ${dayOffset > 0 ? `+${dayOffset}` : dayOffset} hari`}
@@ -459,7 +459,7 @@ export default function CorridorMap({
                                 setIsPlaying(false);
                                 setDayOffset(0);
                             }}
-                            className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f0f4ea] px-3 py-1.5 text-xs font-semibold text-[#0f7a45] transition-colors hover:bg-[#e6eedd]"
+                            className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f0f4ea] px-3 py-1.5 text-sm font-semibold text-[#0f7a45] transition-colors hover:bg-[#e6eedd]"
                         >
                             <RotateCcw className="size-3" />
                             Kembali ke hari ini
@@ -468,7 +468,7 @@ export default function CorridorMap({
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <span className="text-[11px] font-semibold text-[#54685d] tabular-nums">
+                    <span className="text-xs font-semibold text-[#54685d] tabular-nums">
                         H-10
                     </span>
                     <input
@@ -483,7 +483,7 @@ export default function CorridorMap({
                         aria-label="Penggeser tanggal simulasi jadwal"
                         className="dash-range h-5 w-full flex-1 cursor-pointer"
                     />
-                    <span className="text-[11px] font-semibold text-[#54685d] tabular-nums">
+                    <span className="text-xs font-semibold text-[#54685d] tabular-nums">
                         H+45
                     </span>
                 </div>
@@ -493,7 +493,7 @@ export default function CorridorMap({
                         {LEGEND_ITEMS.map((item) => (
                             <span
                                 key={item.label}
-                                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#54685d]"
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#54685d]"
                             >
                                 <span
                                     className="size-1.5 rounded-full"
@@ -503,7 +503,7 @@ export default function CorridorMap({
                             </span>
                         ))}
                     </div>
-                    <p className="text-[11px] text-[#54685d]">
+                    <p className="text-xs text-[#54685d]">
                         {petaGagal ? (
                             <>Ilustrasi · garis jalan </>
                         ) : (

@@ -61,7 +61,7 @@ function BarisProgres({ project }: { project: ProjectItem }) {
             <div className="min-w-0">
                 <Link
                     href={`/proyek/${project.id}`}
-                    className="inline-flex items-start gap-1 text-base font-bold text-[#12261f] hover:text-[#0f7a45]"
+                    className="inline-flex items-start gap-1 text-lg font-bold text-[#12261f] hover:text-[#0f7a45]"
                 >
                     {project.nama} — {project.ruasJalan}
                     <ArrowUpRight
@@ -69,21 +69,21 @@ function BarisProgres({ project }: { project: ProjectItem }) {
                         className="mt-1 size-4 shrink-0"
                     />
                 </Link>
-                <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
+                <p className="mt-1 text-sm leading-relaxed text-[#54685d]">
                     {project.kelurahan.join(', ')} · {project.dampakLabel} ·
                     target selesai {tanggalPendek(project.tanggalSelesai)}
                 </p>
             </div>
 
             <div>
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-sm">
                     <label
                         htmlFor={id}
                         className="font-semibold text-[#54685d]"
                     >
                         Progres fisik
                     </label>
-                    <span className="text-sm font-extrabold text-[#0f7a45] tabular-nums">
+                    <span className="text-base font-extrabold text-[#0f7a45] tabular-nums">
                         {nilai}%
                     </span>
                 </div>
@@ -105,14 +105,14 @@ function BarisProgres({ project }: { project: ProjectItem }) {
                         type="button"
                         onClick={simpan}
                         disabled={menyimpan || nilai === tersimpan}
-                        className="h-9 shrink-0 cursor-pointer rounded-full bg-[#0f7a45] px-4 text-xs font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
+                        className="h-9 shrink-0 cursor-pointer rounded-full bg-[#0f7a45] px-4 text-sm font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
                     >
                         {menyimpan ? 'Menyimpan…' : 'Simpan'}
                     </button>
                 </div>
                 <p
                     aria-live="polite"
-                    className={`min-h-4 text-xs ${galat ? 'font-semibold text-red-700' : 'text-[#54685d]'}`}
+                    className={`min-h-4 text-sm ${galat ? 'font-semibold text-red-700' : 'text-[#54685d]'}`}
                 >
                     {galat ??
                         (berhasil
@@ -145,7 +145,7 @@ export default function ProgresLapangan({
         >
             <h2
                 id="progres-lapangan"
-                className="flex items-center gap-2 px-5 py-3 text-sm font-bold text-[#12261f] sm:px-6"
+                className="flex items-center gap-2 px-5 py-3 text-base font-bold text-[#12261f] sm:px-6"
             >
                 <HardHat aria-hidden="true" className="size-4 text-[#0f7a45]" />
                 Sedang dikerjakan

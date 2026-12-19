@@ -94,10 +94,10 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
     return (
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
             <div className="rounded-[24px] bg-[#f7f9f3] p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[#54685d]">
+                <p className="text-sm font-semibold text-[#54685d]">
                     Proteksi pengaspalan
                 </p>
-                <h3 className="mt-0.5 text-base font-bold tracking-[-0.01em] text-[#12261f]">
+                <h3 className="mt-0.5 text-lg font-bold tracking-[-0.01em] text-[#12261f]">
                     Jendela pengaspalan
                 </h3>
 
@@ -130,16 +130,16 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div>
-                                            <p className="text-xs font-bold text-[#12261f]">
+                                            <p className="text-sm font-bold text-[#12261f]">
                                                 {win.pavingId} •{' '}
                                                 {win.pavingName}
                                             </p>
-                                            <p className="mt-0.5 text-xs text-[#54685d]">
+                                            <p className="mt-0.5 text-sm text-[#54685d]">
                                                 {win.ruasJalan} • aspal selesai{' '}
                                                 {formatShortDate(win.pavingEnd)}
                                             </p>
                                         </div>
-                                        <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700">
+                                        <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
                                             H+{win.daysElapsed} · sisa{' '}
                                             {remainingDays} hari
                                         </span>
@@ -151,7 +151,7 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                             style={{ width: `${elapsedPct}%` }}
                                         />
                                     </div>
-                                    <div className="mt-1 flex justify-between text-[11px] font-medium text-[#54685d]">
+                                    <div className="mt-1 flex justify-between text-xs font-medium text-[#54685d]">
                                         <span>
                                             Selesai{' '}
                                             {formatShortDate(win.pavingEnd)}
@@ -165,7 +165,7 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                     </div>
 
                                     {win.excavations.length === 0 ? (
-                                        <p className="mt-3 rounded-2xl bg-[#f4f7f1] px-3 py-2.5 text-xs leading-relaxed text-[#54685d]">
+                                        <p className="mt-3 rounded-2xl bg-[#f4f7f1] px-3 py-2.5 text-sm leading-relaxed text-[#54685d]">
                                             Belum ada galian pihak lain yang
                                             terdeteksi di sekitar ruas ini.
                                         </p>
@@ -177,20 +177,20 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                                     className="rounded-2xl bg-violet-50/70 px-3 py-2.5"
                                                 >
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <p className="text-xs font-bold text-[#12261f]">
+                                                        <p className="text-sm font-bold text-[#12261f]">
                                                             {labelInstansi(
                                                                 ex.instansi,
                                                             )}{' '}
                                                             · {ex.jenisLabel}
                                                         </p>
-                                                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+                                                        <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-violet-700">
                                                             {ex.status ===
                                                             'GALI_TUTUP_GALI'
                                                                 ? 'Gali-tutup-gali'
                                                                 : ex.status}
                                                         </span>
                                                     </div>
-                                                    <p className="mt-1 text-[11px] leading-relaxed text-[#54685d]">
+                                                    <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
                                                         {formatShortDate(
                                                             ex.tanggalMulai,
                                                         )}{' '}
@@ -210,7 +210,7 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                         </div>
                                     )}
 
-                                    <p className="mt-3 text-xs leading-relaxed font-semibold text-[#7c3aed]">
+                                    <p className="mt-3 text-sm leading-relaxed font-semibold text-[#7c3aed]">
                                         Pertimbangkan menunda pengaspalan atau
                                         mengoordinasikan galian sebelum masa
                                         proteksi berakhir.
@@ -223,10 +223,10 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
             </div>
 
             <div className="rounded-[24px] bg-[#f7f9f3] p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[#54685d]">
+                <p className="text-sm font-semibold text-[#54685d]">
                     Tinjauan teknis
                 </p>
-                <h3 className="mt-0.5 text-base font-bold tracking-[-0.01em] text-[#12261f]">
+                <h3 className="mt-0.5 text-lg font-bold tracking-[-0.01em] text-[#12261f]">
                     Konflik proyek ini
                 </h3>
 
@@ -248,7 +248,7 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                     <div className="flex items-start justify-between gap-2">
                                         <Link
                                             href={`/konflik/${conflict.id}`}
-                                            className="group inline-flex items-start gap-1 text-xs font-bold text-[#12261f] hover:text-[#0f7a45]"
+                                            className="group inline-flex items-start gap-1 text-sm font-bold text-[#12261f] hover:text-[#0f7a45]"
                                         >
                                             <span>
                                                 {labelInstansi(
@@ -260,10 +260,10 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                                 )}{' '}
                                                 · {conflict.ruasJalan}
                                             </span>
-                                            <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
+                                            <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#5f7468] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                         </Link>
                                         <span
-                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                                                 conflict.tipe ===
                                                 'LOKASI_JADWAL'
                                                     ? 'bg-red-50 text-red-700'
@@ -276,7 +276,7 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
                                             {conflict.tipeLabel}
                                         </span>
                                     </div>
-                                    <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
+                                    <p className="mt-1 text-sm leading-relaxed text-[#54685d]">
                                         Jarak {conflict.jarakM} m •{' '}
                                         {conflict.ringkasanWaktu}
                                     </p>
@@ -285,12 +285,12 @@ function PuFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
 
                                     <Link
                                         href={`/rekomendasi/${conflict.id}`}
-                                        className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                                        className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                                     >
                                         Lihat rekomendasi penanganan
                                         <ArrowUpRight className="size-3" />
                                     </Link>
-                                    <p className="mt-2 text-[11px] text-[#54685d]">
+                                    <p className="mt-2 text-xs text-[#54685d]">
                                         Tinjauan hanya dapat ditulis oleh Dinas
                                         PU dan terlihat oleh instansi terkait.
                                     </p>
@@ -317,10 +317,10 @@ function NearbyZonesPanel({
 }) {
     return (
         <div>
-            <h3 className="text-sm font-bold tracking-[-0.01em] text-[#12261f]">
+            <h3 className="text-base font-bold tracking-[-0.01em] text-[#12261f]">
                 {title}
             </h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#54685d]">
+            <p className="mt-0.5 text-sm leading-relaxed text-[#54685d]">
                 {description}
             </p>
 
@@ -341,31 +341,31 @@ function NearbyZonesPanel({
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <Link
                                     href={`/proyek/${zone.id}`}
-                                    className="group inline-flex items-start gap-1 text-xs font-bold text-[#12261f] hover:text-[#0f7a45]"
+                                    className="group inline-flex items-start gap-1 text-sm font-bold text-[#12261f] hover:text-[#0f7a45]"
                                 >
                                     <span>
                                         {labelInstansi(zone.instansi)} •{' '}
                                         {zone.jenisLabel}
                                     </span>
-                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#a4b3aa] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
+                                    <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-[#5f7468] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f7a45]" />
                                 </Link>
                                 <span
-                                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${severityClass(zone.severity)}`}
+                                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${severityClass(zone.severity)}`}
                                 >
                                     {zone.jarakM} m
                                 </span>
                             </div>
-                            <p className="mt-1 flex items-center gap-1 text-xs text-[#54685d]">
+                            <p className="mt-1 flex items-center gap-1 text-sm text-[#54685d]">
                                 <MapPin className="size-3" />
                                 {zone.ruasJalan} •{' '}
                                 {formatShortDate(zone.tanggalMulai)} –{' '}
                                 {formatShortDate(zone.tanggalSelesai)}
                             </p>
-                            <p className="mt-1.5 text-xs font-semibold text-[#0f7a45]">
+                            <p className="mt-1.5 text-sm font-semibold text-[#0f7a45]">
                                 {zone.relasi}
                             </p>
                             {badgeLabel && (
-                                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
                                     <ShieldAlert className="size-3" />
                                     {badgeLabel}
                                 </span>
@@ -382,7 +382,7 @@ function PdamFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
     return (
         <div className="mt-5">
             <div className="rounded-[24px] bg-[#f7f9f3] p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[#54685d]">
+                <p className="text-sm font-semibold text-[#54685d]">
                     Radius 50 m
                 </p>
                 <NearbyZonesPanel
@@ -399,7 +399,7 @@ function PlnFieldPanel({ panel }: { panel: ProjectFieldPanel }) {
     return (
         <div className="mt-5">
             <div className="rounded-[24px] bg-[#f7f9f3] p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[#54685d]">
+                <p className="text-sm font-semibold text-[#54685d]">
                     Radius aman
                 </p>
                 <NearbyZonesPanel
@@ -430,13 +430,13 @@ function IspFieldPanel({
     return (
         <div className="mt-5">
             <div className="rounded-[24px] bg-[#f7f9f3] p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[#54685d]">
+                <p className="text-sm font-semibold text-[#54685d]">
                     Peluang kolaborasi
                 </p>
-                <h3 className="mt-0.5 text-base font-bold tracking-[-0.01em] text-[#12261f]">
+                <h3 className="mt-0.5 text-lg font-bold tracking-[-0.01em] text-[#12261f]">
                     Menumpang galian (Dig Once)
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#54685d]">
+                <p className="mt-1 text-sm leading-relaxed text-[#54685d]">
                     Galian pihak lain yang berdekatan dengan rencana fiber optik
                     proyek {projectId}.
                 </p>
@@ -463,16 +463,16 @@ function IspFieldPanel({
                                     className="rounded-[20px] border border-[#e6ece0] bg-white p-4"
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-2">
-                                        <p className="text-xs font-bold text-[#12261f]">
+                                        <p className="text-sm font-bold text-[#12261f]">
                                             {labelInstansi(opp.instansi)} (
                                             {opp.jenisLabel}) — {opp.ruasJalan}
                                         </p>
-                                        <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700">
+                                        <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
                                             Jarak {opp.jarakM} m
                                         </span>
                                     </div>
 
-                                    <p className="mt-1.5 text-xs leading-relaxed text-[#54685d]">
+                                    <p className="mt-1.5 text-sm leading-relaxed text-[#54685d]">
                                         Jadwal {labelInstansi(opp.instansi)}:{' '}
                                         {formatShortDate(opp.targetMulai)} –{' '}
                                         {formatShortDate(opp.targetSelesai)} •
@@ -502,7 +502,7 @@ function IspFieldPanel({
                                                     (prev: boolean) => !prev,
                                                 )
                                             }
-                                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                                                 alignedToTarget
                                                     ? 'bg-[#e5f2e8] text-[#0f7a45] hover:bg-[#dcecdf]'
                                                     : 'bg-[#0f7a45] text-white hover:bg-[#0c6639]'
@@ -515,7 +515,7 @@ function IspFieldPanel({
                                         {relatedConflict && (
                                             <Link
                                                 href={`/konflik/${relatedConflict.id}`}
-                                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f7a45] hover:underline"
+                                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#0f7a45] hover:underline"
                                             >
                                                 Lihat koordinasi
                                                 <ArrowUpRight className="size-3" />
@@ -560,15 +560,15 @@ export default function FieldWorkPanel({ panel, conflicts, projectId }: Props) {
                         <p className="dashboard-kicker">
                             {meta.kicker} · {meta.label}
                         </p>
-                        <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#12261f]">
+                        <h2 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#12261f]">
                             {meta.title}
                         </h2>
-                        <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#54685d]">
+                        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#54685d]">
                             {meta.subtitle}
                         </p>
                     </div>
                 </div>
-                <span className="rounded-full bg-[#f1f6ea] px-3 py-1.5 text-[11px] font-semibold text-[#35483e]">
+                <span className="rounded-full bg-[#f1f6ea] px-3 py-1.5 text-xs font-semibold text-[#35483e]">
                     Panel khusus {meta.label}
                 </span>
             </div>

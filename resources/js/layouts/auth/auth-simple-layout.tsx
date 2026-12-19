@@ -27,11 +27,11 @@ export default function AuthSimpleLayout({
                         <div className="space-y-2 text-center">
                             <RevealTitle
                                 as="h1"
-                                className="text-xl font-medium"
+                                className="text-2xl font-medium"
                             >
                                 {title}
                             </RevealTitle>
-                            <p className="text-center text-sm text-muted-foreground">
+                            <p className="text-center text-base text-muted-foreground">
                                 {description}
                             </p>
                         </div>

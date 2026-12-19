@@ -65,10 +65,10 @@ export default function Pagination({
     };
 
     const btnBase =
-        'inline-flex h-8 items-center justify-center gap-1 rounded-full border border-[#dce5d9] bg-white text-xs font-semibold text-[#102d25] transition-colors hover:border-[#1bab65] hover:text-[#0f7a45] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#dce5d9] disabled:hover:text-[#102d25]';
+        'inline-flex h-8 items-center justify-center gap-1 rounded-full border border-[#dce5d9] bg-white text-sm font-semibold text-[#102d25] transition-colors hover:border-[#1bab65] hover:text-[#0f7a45] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#dce5d9] disabled:hover:text-[#102d25]';
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 text-sm">
             <p className="text-[#566b61]">
                 Menampilkan{' '}
                 <span className="font-bold text-[#102d25] tabular-nums">
@@ -140,7 +140,7 @@ export default function Pagination({
                 >
                     <label
                         htmlFor={jumpId}
-                        className="text-[11px] font-semibold whitespace-nowrap text-[#566b61]"
+                        className="text-xs font-semibold whitespace-nowrap text-[#566b61]"
                     >
                         Ke hal.
                     </label>
@@ -153,11 +153,11 @@ export default function Pagination({
                         value={jump}
                         onChange={(e) => setJump(e.target.value)}
                         aria-label="Lompat ke halaman"
-                        className="h-6 w-11 rounded-md border border-[#dce5d9] bg-[#f6f8f1] px-1 text-center text-xs font-bold text-[#102d25] tabular-nums focus:border-[#1bab65] focus:bg-white focus:outline-none"
+                        className="h-6 w-11 rounded-md border border-[#dce5d9] bg-[#f6f8f1] px-1 text-center text-sm font-bold text-[#102d25] tabular-nums focus:border-[#1bab65] focus:bg-white focus:outline-none"
                     />
                     <button
                         type="submit"
-                        className="h-6 rounded-md bg-[#edf4e8] px-2 text-[11px] font-bold text-[#0f7a45] transition-colors hover:bg-[#dcecd3]"
+                        className="h-6 rounded-md bg-[#edf4e8] px-2 text-xs font-bold text-[#0f7a45] transition-colors hover:bg-[#dcecd3]"
                     >
                         Pergi
                     </button>
