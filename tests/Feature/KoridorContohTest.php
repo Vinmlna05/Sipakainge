@@ -18,7 +18,7 @@ test('koridor contoh berada di dalam batas peta Makassar', function () {
     }
 });
 
-test('koridor contoh tetap menghasilkan tiga konflik demo', function () {
+test('koridor contoh tetap menghasilkan tiga konflik', function () {
     $conflicts = collect(app(ProjectRegistry::class)->conflicts());
 
     expect($conflicts->pluck('tipe', 'id')->sortKeys()->all())->toBe([

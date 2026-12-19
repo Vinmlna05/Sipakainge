@@ -1,6 +1,12 @@
 import { Head, Link, useForm, usePage, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
-import { Dialog, Isian, Kepala, Pilihan } from '@/components/petugas/bagian';
+import {
+    Baris,
+    Dialog,
+    Isian,
+    Kepala,
+    Pilihan,
+} from '@/components/petugas/bagian';
 import {
     JENIS_KONFLIK,
     rentang,
@@ -49,28 +55,24 @@ function JadwalBentrok({ bentrok }: { bentrok: BentrokItem[] }) {
             {isi.length > 0 ? (
                 <ul>
                     {isi.map((k) => (
-                        <li key={k.id} className="pb-baris">
-                            <span className="pb-baris__tgl">
-                                <small>{STATUS_KONFLIK[k.status]}</small>
-                                {k.pihak.map((p) => p.instansi).join(' dan ')}
-                            </span>
-                            <span className="pb-baris__isi">
-                                <b>{k.ruasJalan}</b>
-                                {k.pihak.map((p, i) => (
-                                    <span key={i}>
-                                        {p.instansi}:{' '}
-                                        {rentang(p.mulai, p.selesai)}
-                                        {p.akun && `, oleh ${p.akun}`}
-                                    </span>
-                                ))}
-                            </span>
-                            <span
-                                className="pb-dampak"
-                                data-nada={JENIS_KONFLIK[k.tipe].nada}
-                            >
-                                {JENIS_KONFLIK[k.tipe].teks}
-                            </span>
-                        </li>
+                        <Baris
+                            key={k.id}
+                            href={`/superadmin/konflik/${k.id}`}
+                            kiri={{
+                                kecil: STATUS_KONFLIK[k.status],
+                                teks: k.pihak
+                                    .map((p) => p.instansi)
+                                    .join(' dan '),
+                            }}
+                            judul={k.ruasJalan}
+                            isi={k.pihak
+                                .map(
+                                    (p) =>
+                                        `${p.instansi} ${rentang(p.mulai, p.selesai)}`,
+                                )
+                                .join(', ')}
+                            lencana={JENIS_KONFLIK[k.tipe]}
+                        />
                     ))}
                 </ul>
             ) : (

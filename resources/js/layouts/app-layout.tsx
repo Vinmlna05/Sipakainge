@@ -19,18 +19,22 @@ const MENU_INSTANSI: Menu[] = [
 ];
 
 const MENU_SUPER_ADMIN: Menu[] = [
-    { teks: 'Ringkasan', href: '/superadmin' },
+    {
+        teks: 'Ringkasan',
+        href: '/superadmin',
+        juga: '/superadmin/konflik',
+    },
     { teks: 'Pengguna', href: '/superadmin/pengguna' },
     { teks: 'Peran', href: '/superadmin/peran' },
     { teks: 'Login', href: '/superadmin/aktivitas-login' },
 ];
 
 function menuAktif({ href, juga }: Menu, path: string): boolean {
-    if (href === '/superadmin') return path === href;
+    // Semua halaman Super Admin berawalan `/superadmin`.
+    const cocok =
+        href === '/superadmin' ? path === href : path.startsWith(href);
 
-    return (
-        path.startsWith(href) || (juga !== undefined && path.startsWith(juga))
-    );
+    return cocok || (juga !== undefined && path.startsWith(juga));
 }
 
 function tutupKotak(e: MouseEvent): void {
@@ -182,7 +186,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             </nav>
             <main>{children}</main>
-            <KakiSitus>Mode demo • Data simulasi</KakiSitus>
+            <KakiSitus>Data simulasi</KakiSitus>
         </div>
     );
 }

@@ -26,7 +26,7 @@ class PublicPortalController extends Controller
         $project = Project::query()->visibleToPublic()->findOrFail(Project::idDariKode($id));
 
         return Inertia::render('publik/show', [
-            'pekerjaan' => $this->pekerjaan->ringkas($project),
+            'pekerjaan' => $this->pekerjaan->rincian($project),
         ]);
     }
 }

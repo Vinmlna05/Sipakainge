@@ -1,7 +1,7 @@
 /**
- * Uji alur demo dari awal sampai akhir (PRD Bagian 18), dua kali berturut-turut.
+ * Uji alur dari awal sampai akhir (PRD Bagian 18), dua kali berturut-turut.
  *
- *   npm run uji:demo
+ *   npm run uji:alur
  *
  * Memakai server PHP dan database SQLite sementara, jadi data di `.env` tidak
  * tersentuh. Gemini dipanggil sungguhan bila SECRET_SUMO_POD_API_KEY terisi.
@@ -295,7 +295,7 @@ function langkah(nomor, pesan) {
 }
 
 async function putaran(server, serverKedua, adaGemini) {
-    const sumber = adaGemini ? 'gemini' : 'demo';
+    const sumber = adaGemini ? 'gemini' : 'simulasi';
     const perangkat = (nama, s = server) => new Perangkat(nama, s.url);
 
     const admin = perangkat('Admin');

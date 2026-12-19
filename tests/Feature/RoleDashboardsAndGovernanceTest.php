@@ -8,6 +8,7 @@ use App\Models\RoleAudit;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('all 6 seeded role accounts authenticate via email and route to their proper dashboard', function () {
@@ -187,4 +188,29 @@ test('super admin melihat konflik jadwal tanpa data proyek lainnya', function ()
                 ->and($bentrok->flatMap(fn (array $k) => $k['pihak'])->pluck('akun'))->toContain($isp->name)
                 ->and(array_keys($bentrok->first()))->toBe(['id', 'ruasJalan', 'tipe', 'status', 'ringkasanWaktu', 'pihak']);
         });
+});
+
+test('super admin membuka rincian konflik tanpa kontak PIC dan tanpa memanggil Gemini', function () {
+    $this->seed(DatabaseSeeder::class);
+    Http::fake();
+    Project::query()->whereKey(1)->update(['pic_nama' => 'PIC Rahasia', 'pic_kontak' => '0812-RAHASIA']);
+
+    $this->actingAs(User::query()->where('email', 'superadmin@gmail.com')->firstOrFail())
+        ->get(route('superadmin.konflik', 'S1__S2'))
+        ->assertOk()
+        ->assertDontSee('PIC Rahasia')
+        ->assertDontSee('0812-RAHASIA')
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('superadmin/konflik')
+            ->where('conflict.projectA.nama', Project::query()->findOrFail(1)->nama)
+            ->has('conflict.projectA.caraKerja.0.nilai')
+            ->has('reviews', 2)
+            ->where('recommendation', null));
+    Http::assertNothingSent();
+
+    $this->get(route('superadmin.konflik', 'S98__S99'))->assertNotFound();
+    $this->post(route('rekomendasi.ajukan', 'S1__S2'), ['option' => 1])->assertForbidden();
+    $this->actingAs(User::query()->where('email', 'pdam@gmail.com')->firstOrFail())
+        ->get(route('superadmin.konflik', 'S1__S2'))
+        ->assertForbidden();
 });

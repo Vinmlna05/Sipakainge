@@ -15,6 +15,7 @@ import { JEDA_POLLING } from '@/lib/polling';
 import type {
     ConflictItem,
     DashboardProps,
+    KondisiJalan,
     ProjectItem,
 } from '@/types/sipakainge';
 
@@ -100,8 +101,15 @@ function daftarTugas({
 export default function Dashboard(props: DashboardProps) {
     usePoll(JEDA_POLLING, {}, { background: 'pause' });
 
-    const { today, roleLabel, isAdmin, projects, conflicts, roleInsights } =
-        props;
+    const {
+        today,
+        roleLabel,
+        isAdmin,
+        projects,
+        conflicts,
+        kondisiJalan,
+        roleInsights,
+    } = props;
     const [pilihan, setPilihan] = useState<string | null>(null);
 
     const tugas = daftarTugas(props);
@@ -245,7 +253,46 @@ export default function Dashboard(props: DashboardProps) {
                     </ul>
                 </section>
             )}
+
+            {kondisiJalan && <KondisiJalanKota data={kondisiJalan} />}
         </>
+    );
+}
+
+function KondisiJalanKota({ data }: { data: KondisiJalan }) {
+    const total = data.kondisi.reduce((jumlah, k) => jumlah + k.km, 0);
+    const baik = data.kondisi.find((k) => k.kode === 'baik')?.km ?? 0;
+
+    return (
+        <section className="pt-bagian pt-kondisi">
+            <h2>{Math.round((baik / total) * 100)}% jalan kota masih baik</h2>
+            <div className="pt-kondisi__batang" aria-hidden>
+                {data.kondisi.map((k) => (
+                    <i
+                        key={k.kode}
+                        className={`is-${k.kode}`}
+                        style={{ flexGrow: k.km }}
+                    />
+                ))}
+            </div>
+            <dl>
+                {data.kondisi.map((k) => (
+                    <div key={k.kode}>
+                        <dt>
+                            <i className={`is-${k.kode}`} />
+                            {k.label}
+                        </dt>
+                        <dd>{k.km.toLocaleString('id-ID')} km</dd>
+                    </div>
+                ))}
+            </dl>
+            <p>
+                Data {data.tahun} dari{' '}
+                <a href={data.url} target="_blank" rel="noreferrer">
+                    {data.sumber}
+                </a>
+            </p>
+        </section>
     );
 }
 
