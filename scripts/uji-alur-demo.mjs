@@ -157,10 +157,6 @@ class Perangkat {
         return (await this.#minta(jalur)).status;
     }
 
-    async json(jalur) {
-        return (await this.#minta(jalur)).json();
-    }
-
     /** Buka halaman penuh, seperti mengetik alamat di peramban. */
     async buka(jalur) {
         const jawaban = await this.#minta(jalur);
@@ -377,7 +373,7 @@ async function putaran(server, serverKedua, adaGemini) {
 
     const warga = perangkat('Warga');
     const diPublik = async () =>
-        (await warga.json('/publik/data')).some((p) => p.id === id);
+        (await warga.buka('/publik')).props.pekerjaan.some((p) => p.id === id);
     const diLanding = async () =>
         (await warga.buka('/')).props.pekerjaan.find((p) => p.id === id);
     assert.equal(await diPublik(), false);
@@ -390,7 +386,7 @@ async function putaran(server, serverKedua, adaGemini) {
     assert.equal(await warga.status(`/publik/proyek/${id}`), 200);
     assert.ok(
         !JSON.stringify([
-            await warga.json('/publik/data'),
+            await warga.buka('/publik'),
             await warga.buka('/'),
         ]).includes('PIC Rahasia'),
         'Data PIC bocor ke warga',

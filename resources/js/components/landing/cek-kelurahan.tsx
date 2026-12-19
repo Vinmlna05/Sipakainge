@@ -346,7 +346,7 @@ export function CekKelurahan({
                 <a
                     href={
                         tampil && cocok.length > 0
-                            ? `/publik?tab=peta&kel=${tampil.id}`
+                            ? `/publik?kel=${tampil.id}`
                             : '/publik'
                     }
                 >

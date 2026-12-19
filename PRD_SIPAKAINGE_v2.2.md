@@ -192,7 +192,7 @@ Alasan pemisahan: **pemisahan tugas** (_separation of duties_). Yang bisa mengat
 1. Membuka `/` di ponsel → melihat panel cek kelurahan dengan contoh hasil.
 2. Mengetik atau memilih **kelurahan** → halaman menggulir ke bagian "Sedang dikerjakan di Kel. X".
 3. Melihat kartu proyek: nama, ruas jalan, instansi, progres %, estimasi selesai, dampak akses.
-4. Membuka detail (`/publik/proyek/:id`) atau "Lihat di peta" (`/publik?tab=peta&kel=…`).
+4. Membuka detail (`/publik/proyek/:id`) atau "Lihat di peta" (`/publik?kel=…`).
 5. Bila ada masalah di lokasi → tombol rujukan ke kanal aduan **Lontara+** (konsep integrasi).
 
 **Penyedia utilitas (mis. PDAM)**
@@ -254,26 +254,26 @@ Data warga dibaca dari tabel `projects` yang sama, tetapi **hanya** lewat scope 
 
 **15 halaman (dua di antaranya, `/konflik` dan `/rekomendasi`, punya lima varian per peran), 18 rute.**
 
-| #   | Rute                                        | Halaman                                                                     | Akses                                                               | Prioritas                         |
-| --- | ------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------- |
-| 1   | `/`                                         | Landing Warga (pilih kelurahan, hasil langsung)                             | Publik. Pengguna internal yang sedang login → redirect `/dashboard` | P1 (versi lengkap P2)             |
-| 2   | `/publik` (`?tab=peta\|proyek\|info&kel=…`) | Portal Publik 3 tab                                                         | Semua                                                               | P1 (Peta), P2 (Proyek), P3 (Info) |
-| 3   | `/publik/proyek/:id`                        | Detail Pekerjaan Jalan                                                      | Semua                                                               | P2                                |
-| 4   | `/login`                                    | Masuk + Mode Demo                                                           | Tamu                                                                | P1                                |
-| 5   | `/dashboard`                                | Ringkasan                                                                   | Internal                                                            | P1                                |
-| 6   | `/proyek`                                   | Daftar rencana proyek                                                       | Internal                                                            | P2                                |
-| 7   | `/proyek/tambah`                            | Tambah proyek                                                               | Internal                                                            | P1                                |
-| 8   | `/proyek/:id`                               | Detail, validasi izin, update progres                                       | Admin & pemilik; pihak konflik (tampilan terbatas)                  | P2                                |
-| 9   | `/proyek/:id/edit`                          | Edit proyek (form yang sama dengan #7)                                      | Admin & pemilik                                                     | P2                                |
-| 10  | `/konflik` dan `/konflik/:konflikId`        | Laporan peringatan dini konflik, **varian per peran** (7.10A)               | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian)     |
-| 11  | `/rekomendasi/:konflikId`                   | Rekomendasi koordinasi AI & tinjauan instansi, **varian per peran** (7.10A) | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian)     |
-| 12  | `/403`                                      | Akses ditolak                                                               | Semua                                                               | P3                                |
-| 13  | `*`                                         | 404                                                                         | Semua                                                               | P3                                |
-| 14  | `/rekomendasi` (tanpa ID)                   | Redirect ke konflik aktif teratas, atau tampilkan pemilih konflik           | Peran operasional                                                   | P3                                |
-| 15  | `/superadmin`                               | Ringkasan Super Admin                                                       | Super Admin                                                         | P2                                |
-| 16  | `/superadmin/pengguna`                      | Kelola pengguna dan peran                                                   | Super Admin                                                         | P2                                |
-| 17  | `/superadmin/peran`                         | Peran dan matriks hak akses                                                 | Super Admin                                                         | P2 (baca saja)                    |
-| 18  | `/superadmin/aktivitas-login`               | Riwayat login (dan sesi aktif)                                              | Super Admin                                                         | P2 (riwayat), P3 (sesi aktif)     |
+| #   | Rute                                 | Halaman                                                                     | Akses                                                               | Prioritas                     |
+| --- | ------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------- |
+| 1   | `/`                                  | Landing Warga (pilih kelurahan, hasil langsung)                             | Publik. Pengguna internal yang sedang login → redirect `/dashboard` | P1 (versi lengkap P2)         |
+| 2   | `/publik` (`?kel=…`)                 | Portal Publik satu halaman                                                  | Semua                                                               | P1                            |
+| 3   | `/publik/proyek/:id`                 | Detail Pekerjaan Jalan                                                      | Semua                                                               | P2                            |
+| 4   | `/login`                             | Masuk + Mode Demo                                                           | Tamu                                                                | P1                            |
+| 5   | `/dashboard`                         | Ringkasan                                                                   | Internal                                                            | P1                            |
+| 6   | `/proyek`                            | Daftar rencana proyek                                                       | Internal                                                            | P2                            |
+| 7   | `/proyek/tambah`                     | Tambah proyek                                                               | Internal                                                            | P1                            |
+| 8   | `/proyek/:id`                        | Detail, validasi izin, update progres                                       | Admin & pemilik; pihak konflik (tampilan terbatas)                  | P2                            |
+| 9   | `/proyek/:id/edit`                   | Edit proyek (form yang sama dengan #7)                                      | Admin & pemilik                                                     | P2                            |
+| 10  | `/konflik` dan `/konflik/:konflikId` | Laporan peringatan dini konflik, **varian per peran** (7.10A)               | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian) |
+| 11  | `/rekomendasi/:konflikId`            | Rekomendasi koordinasi AI & tinjauan instansi, **varian per peran** (7.10A) | Peran operasional (terfilter)                                       | P1 (versi dasar), P2 (varian) |
+| 12  | `/403`                               | Akses ditolak                                                               | Semua                                                               | P3                            |
+| 13  | `*`                                  | 404                                                                         | Semua                                                               | P3                            |
+| 14  | `/rekomendasi` (tanpa ID)            | Redirect ke konflik aktif teratas, atau tampilkan pemilih konflik           | Peran operasional                                                   | P3                            |
+| 15  | `/superadmin`                        | Ringkasan Super Admin                                                       | Super Admin                                                         | P2                            |
+| 16  | `/superadmin/pengguna`               | Kelola pengguna dan peran                                                   | Super Admin                                                         | P2                            |
+| 17  | `/superadmin/peran`                  | Peran dan matriks hak akses                                                 | Super Admin                                                         | P2 (baca saja)                |
+| 18  | `/superadmin/aktivitas-login`        | Riwayat login (dan sesi aktif)                                              | Super Admin                                                         | P2 (riwayat), P3 (sesi aktif) |
 
 **Guard rute:** belum login ke rute internal → `/login?next=<rute>`. Peran tidak berhak → `/403`. ID tidak ada → 404.
 
@@ -335,7 +335,7 @@ Format tiap halaman: **Tujuan • Akses • Isi • Perilaku • State • AC**.
 - **Segera dimulai (v2.2, P1, selalu terbuka):** `Direncanakan` dengan `tanggalMulai` ≤ 30 hari ke depan. Tampil sebagai bagian kedua di bawah "Sedang dikerjakan", dengan label `Mulai {tanggal}`.
 - **Urutan kartu:** keparahan dampak akses (penutupan total > sebagian > penyempitan > tidak ada), lalu `tanggalSelesai` terdekat.
 - **Kartu proyek:** nama pekerjaan, ruas jalan, badge instansi, jenis pekerjaan, bar progres + `%`, `Estimasi selesai: {tanggal}`, badge dampak akses (warna sesuai keparahan), tautan "Detail" → `/publik/proyek/:id`.
-- **Aksi bagian:** tombol `Lihat di peta` → `/publik?tab=peta&kel=<id>`.
+- **Aksi bagian:** tombol `Lihat di peta` → `/publik?kel=<id>`.
 - **Ringkasan atas daftar:** `{N} sedang berjalan • {M} segera dimulai` + stempel `Data simulasi`.
 - **Data dikirim bersama halaman** (`LandingController`), jadi tidak ada keadaan memuat atau galat saat memilih. Hanya pekerjaan berizin dan hanya kolom untuk warga.
 - **State:** _belum memilih_ → contoh hasil berlabel `Contoh`; _kosong_ → teks hasil kosong + "Segera dimulai" bila ada.
@@ -398,41 +398,29 @@ Menggantikan hero parallax berlapis SVG. Acuan gayanya mono-weekend.photo; warna
 
 ---
 
-### 7.2 `/publik` — Portal Publik (3 tab)
+### 7.2 `/publik` — Portal Publik (satu halaman)
 
-**Tujuan:** penjelajah detail untuk warga: peta, katalog, dan informasi. **Akses:** semua. **Mobile-first** (target 360 px), tanpa login.
+**Tujuan:** warga awam langsung tahu jalan mana yang dikerjakan dan kapan selesai. **Akses:** semua. **Mobile-first** (target 360 px), tanpa login.
 
-**Kerangka:** judul `Info pekerjaan jalan Makassar` • kolom `Cari ruas jalan atau lokasi...` • _chip_ filter kelurahan (diambil dari `?kel=`; tanpa nilai = `Semua kelurahan`, dapat diubah dengan `KelurahanPicker` yang sama) • header kecil `Lontara+ / Konsep integrasi` • navigasi bawah 3 tab: `Peta`, `Proyek`, `Info`. Teks `Data simulasi bukan informasi aktual` selalu terlihat. Tanpa parallax.
+**Gaya:** panel krem di atas gambar dunia landing, garis tipis, judul besar, dan teks sesedikit mungkin. Warna, font, dan ukuran mengikuti 8.7. Peta, daftar, dan tanya jawab berada dalam satu halaman, menggantikan 3 tab pada versi sebelumnya.
 
-**Aturan visibilitas data publik (MUST):** `statusIzin = Berizin` **dan** bukan (`Selesai` dengan `tanggalSelesai` lebih dari 14 hari lalu). Label status publik: `Sedang berjalan` (oranye), `Segera dimulai` (biru; `Direncanakan` dan mulai ≤ 30 hari), `Baru selesai` (hijau; `Selesai` ≤ 14 hari lalu). `Direncanakan` yang mulai > 30 hari ke depan tidak ditampilkan di peta dan tab Proyek.
+**Isi, dari atas ke bawah:**
 
-**Tab Peta (P1)**
+1. **Menu:** `Beranda`, `Peta`, `Daftar`, `Tanya`. Menu tetap terlihat saat halaman digulir.
+2. **Judul:** jumlah jalan yang sedang dikerjakan, `Kabar jalan`, dan `Data simulasi bukan informasi aktual`.
+3. **Saringan:** status (`Semua`, `Dikerjakan`, `Segera`, `Selesai`; titik warnanya sekaligus menjadi legenda peta), kelurahan (terisi dari `?kel=`), dan pencarian pada ruas jalan, nama pekerjaan, kelurahan, serta instansi.
+4. **Peta** (Bagian 12): semua hasil saringan terlihat sekaligus. Memilih satu pekerjaan mendekatkan kamera dan menampilkan kartu ringkas menuju detail. Tombol `3D / 2D` tersedia; peta memakai 2D bila server BIG tidak menjawab, dan daftar tetap bisa dipakai bila peta gagal dimuat.
+5. **Daftar:** satu baris per pekerjaan berisi satu tanggal penting (`Perkiraan selesai`, `Mulai`, atau `Selesai`), nama jalan, pekerjaan dan instansi, serta dampak akses bila ada.
+6. **Tanya jawab:** tiga pertanyaan singkat yang dibuka bila perlu.
 
-- Peta 3D (Bagian 12) dengan koridor berwarna sesuai status publik; hanya proyek yang memenuhi aturan visibilitas. Tombol `3D / 2D` tersedia, dan peta otomatis memakai 2D bila perangkat atau server BIG lambat.
-- Pencarian: cocok pada ruas jalan, nama proyek, nama kelurahan, nama instansi (client-side, tanpa peka huruf besar/kecil).
-- Banner `! Perhatikan gangguan akses jalan` tampil bila ada proyek `Sedang berjalan` dengan dampak akses ≠ `Tidak ada` dalam filter yang aktif.
-- Memilih koridor/penanda → kartu ringkas di bawah peta: nama, ruas jalan, instansi, progres %, `Estimasi selesai`, tautan "Detail".
-- Filter kelurahan: peta memusatkan diri ke titik tengah kelurahan terpilih.
-
-**Tab Proyek (P2)** — katalog kartu (komponen kartu sama dengan landing) dengan filter _chip_: `Sedang berjalan`, `Segera dimulai`, `Baru selesai`; filter instansi sederhana; urutan seperti 7.1.2.
-
-**Tab Info (P3)** — konten statis: legenda warna/status peta; FAQ singkat (lihat bawah); rujukan dan tautan ke kanal aduan Lontara+; `Data simulasi bukan informasi aktual`.
-
-FAQ yang disarankan:
-
-1. _Mengapa jalan sering digali berulang?_ — Karena rencana tiap instansi sering tidak disinkronkan.
-2. _Apa itu "gali sekali"?_ — Pekerjaan beberapa instansi digabung/diurutkan agar jalan dibongkar dan dipulihkan sekali.
-3. _Dari mana data ini?_ — Dari rencana yang didaftarkan instansi pelaksana dan telah berizin (simulasi pada demo ini).
-4. _Mengapa proyek di dekat saya tidak muncul?_ — Hanya pekerjaan berizin yang ditampilkan.
-5. _Bagaimana melaporkan masalah?_ — Lewat fitur aduan Lontara+.
+**Aturan visibilitas data publik (MUST):** `statusIzin = Berizin` **dan** bukan (`Selesai` dengan `tanggalSelesai` lebih dari 14 hari lalu). Label status publik: `Sedang dikerjakan` (oranye), `Segera dimulai` (biru; `Direncanakan` dan mulai ≤ 30 hari), `Baru selesai` (hijau; `Selesai` ≤ 14 hari lalu). `Direncanakan` yang mulai > 30 hari ke depan tidak dikirim ke halaman ini. Urutan: gangguan akses terberat, lalu tanggal selesai terdekat; yang sudah selesai paling bawah.
 
 **AC**
 
 - [P1] Hanya proyek `Berizin` yang tampil di peta; mengubah izin proyek ke `Berizin` di sisi admin membuatnya muncul di peta, daftar, dan hasil pencarian (langkah 5 DoD).
 - [P1] Pencarian "Aroepala" menyaring ke proyek di ruas tersebut.
 - [P1] Filter kelurahan dari landing terbawa ke `/publik`.
-- [P2] Tab Proyek dan filter chip berfungsi.
-- [P3] Tab Info tampil lengkap.
+- [P1] Saringan status berlaku untuk peta dan daftar; hasil kosong menyediakan tombol `Lihat semua`.
 
 ---
 
@@ -442,17 +430,16 @@ FAQ yang disarankan:
 
 **Isi:**
 
-- Badge status publik; nama pekerjaan; ruas jalan + kelurahan.
-- Instansi pelaksana; jenis pekerjaan (label awam).
-- Jadwal `mulai – selesai`; bar progres `%`; **`Estimasi selesai`** (= `tanggalSelesai`) dengan catatan "Estimasi dapat berubah."
-- **Dampak akses:** badge + keterangan singkat (mis. "Satu lajur ditutup, arus dialihkan").
-- **Ringkasan bahasa awam** (`ringkasanWarga`, dibuat Gemini sekali saat izin disetujui; lihat Bagian 10.2).
-- Peta mini 2D (statis/ringan) dengan koridor.
-- Tombol: `Lihat di peta`, `Bagikan tautan` (Web Share API, fallback salin tautan), `Lapor masalah di Lontara+` (tautan konsep integrasi; bila memungkinkan menyertakan ruas/ID proyek sebagai parameter; tampilkan keterangan "Konsep integrasi, belum terhubung ke Lontara+ produksi").
+- Status, nama jalan sebagai judul besar, lalu nama pekerjaan dan instansi pelaksana.
+- Tiga fakta: tanggal penting, kemajuan `%`, dan akses jalan beserta keterangan singkatnya.
+- Peta koridor (3D, dengan tombol 2D).
+- Kelurahan dan catatan `Tanggal bisa berubah`.
+- Tombol `Bagikan` (Web Share API, cadangan salin tautan) dan `Lapor masalah` (menampilkan keterangan bahwa sambungan Lontara+ masih konsep).
+- **Ringkasan bahasa awam** (`ringkasanWarga`, Bagian 10.2) tidak ditampilkan karena mengulang tiga fakta di atas.
 - **Kode QR (v2.2, P2):** Admin dan pemilik bisa mengunduh QR dari `/proyek/:id` untuk dipasang di papan proyek. QR membuka halaman ini. Hanya tersedia saat proyek `Berizin`.
 - Tidak menampilkan PIC, konflik, atau data internal.
 
-**AC:** [P2] Halaman bisa dibuka langsung dari tautan bersama; ringkasan awam tampil; proyek yang izinnya dicabut menampilkan 404.
+**AC:** [P2] Halaman bisa dibuka langsung dari tautan bersama; proyek yang izinnya dicabut menampilkan 404.
 
 ---
 
@@ -1071,7 +1058,7 @@ RBAC ditegakkan di server dengan **policy dan query scope Laravel**, bukan hanya
 | Nama dan garis jalan | OpenStreetMap                                            | Diambil sekali untuk koridor seed dan peta ilustrasi. Layanan jalan BIG kini memerlukan token. |
 | Peta dasar           | OpenFreeMap (gaya Positron, data OpenStreetMap)          | Dimuat langsung, tanpa kunci                                                                   |
 
-- **3D adalah default** di `/dashboard` dan `/proyek/:id`. `/konflik` belum memuat peta, dan `/publik` masih memakai peta ArcGIS yang dibuat lebih dulu. Tombol `2D` memakai peta yang sama: kamera tegak lurus dan bangunan disembunyikan.
+- **3D adalah default** di `/dashboard` dan `/proyek/:id`. `/publik` dan `/publik/proyek/:id` memakai peta yang sama. `/publik` dibuka dari atas dengan semua pekerjaan terlihat; bangunan 3D tampil setelah satu pekerjaan dipilih. `/konflik` belum memuat peta. Tombol `2D` memakai peta yang sama: kamera tegak lurus dan bangunan disembunyikan.
 - **Hanya Makassar:** pergerakan kamera dan zoom dibatasi ke area kota agar data yang dimuat tetap sedikit.
 - **Pindah otomatis ke 2D** bila bangunan belum tampil dalam 8 detik, atau layanan BIG gagal. Bila peta dasar gagal atau WebGL bermasalah, tampilkan peta ilustrasi. Keduanya disertai pesan singkat, bukan galat.
 - **Landing `/` tidak memuat peta.** Pustaka peta hanya dimuat di halaman yang memerlukannya.

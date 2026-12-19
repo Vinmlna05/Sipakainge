@@ -34,6 +34,7 @@ void createInertiaApp({
             case name === 'welcome':
             case name === 'landing':
             case name === 'auth/login':
+            case name.startsWith('publik/'):
             case name.startsWith('errors/'):
                 return null;
             case name.startsWith('auth/'):

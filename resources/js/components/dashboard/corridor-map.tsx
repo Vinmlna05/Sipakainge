@@ -93,10 +93,20 @@ export default function CorridorMap({
     const [dayOffset, setDayOffset] = useState<number>(0);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-    const label = (project: ProjectItem): string =>
-        project.isZoneOnly
-            ? labelInstansi(project.instansi)
-            : `${project.id} · ${labelInstansi(project.instansi)}`;
+    const label = Object.fromEntries(
+        projects.map((project) => [
+            project.id,
+            project.isZoneOnly
+                ? labelInstansi(project.instansi)
+                : `${project.id} · ${labelInstansi(project.instansi)}`,
+        ]),
+    );
+    const pilihDariPeta = (id: string) => {
+        const project = projects.find((p) => p.id === id);
+        if (project) {
+            onSelectProject(project);
+        }
+    };
 
     const simDate = useMemo(
         () => addDays(today, dayOffset),
@@ -305,7 +315,7 @@ export default function CorridorMap({
                                     label={label}
                                     mode={viewMode}
                                     selectedProjectId={selectedProjectId}
-                                    onSelectProject={onSelectProject}
+                                    onSelectProject={pilihDariPeta}
                                     onPetaSiap={() => setPetaSiap(true)}
                                     onPetaGagal={pakaiCadangan}
                                     onBangunanGagal={() => {

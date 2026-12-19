@@ -39,14 +39,17 @@ const TEKS_PETA = {
     'NavigationControl.ZoomOut': 'Perkecil',
 };
 
+type ProyekPeta = Pick<ProjectItem, 'id' | 'nama' | 'koridor'>;
+
 type Props = {
-    projects: ProjectItem[];
+    projects: ProyekPeta[];
     conflicts: ConflictItem[];
     keadaan: Record<string, KeadaanProyek>;
-    label: (project: ProjectItem) => string;
+    label: Record<string, string>;
     mode: ModePeta;
+    /** `null` menampilkan semua koridor sekaligus. */
     selectedProjectId: string | null;
-    onSelectProject: (project: ProjectItem) => void;
+    onSelectProject: (id: string) => void;
     /** Peta dasar tidak bisa dipakai sama sekali. */
     onPetaGagal: () => void;
     /** Peta jalan, tetapi bangunan BIG tidak tampil. */
@@ -108,13 +111,14 @@ export default function PetaMakassar({
     const petaSiap = useEffectEvent(onPetaSiap);
     const bangunanGagal = useEffectEvent(onBangunanGagal);
 
-    const terpilih =
-        projects.find((project) => project.id === selectedProjectId) ??
-        projects[0];
+    const terpilih = projects.find(
+        (project) => project.id === selectedProjectId,
+    );
     const pusatTerpilih = terpilih ? titikTengah(terpilih.koridor) : undefined;
     const pusatAwal = useEffectEvent(
         (): [number, number] => pusatTerpilih ?? [119.45, -5.16],
     );
+    const adaPilihanAwal = useEffectEvent(() => pusatTerpilih !== undefined);
     const modeAwal = useEffectEvent(() => mode);
 
     useEffect(() => {
@@ -131,10 +135,10 @@ export default function PetaMakassar({
                 container: wadah,
                 style: GAYA_PETA,
                 center: pusatAwal(),
-                zoom: 15.6,
+                zoom: adaPilihanAwal() ? 15.6 : 11.5,
                 pitch: modeAwal() === '3d' ? 58 : 0,
                 bearing: modeAwal() === '3d' ? -24 : 0,
-                minZoom: 11,
+                minZoom: 10,
                 maxZoom: 18,
                 maxPitch: 68,
                 maxBounds: BATAS_MAKASSAR,
@@ -189,16 +193,18 @@ export default function PetaMakassar({
     }, []);
 
     const tampilkanBangunan = mode === '3d';
+    const adaPilihan = terpilih !== undefined;
 
     useEffect(() => {
-        if (!peta || bangunanSiap || !tampilkanBangunan) {
+        // Bangunan baru dimuat saat kamera sudah dekat.
+        if (!peta || bangunanSiap || !tampilkanBangunan || !adaPilihan) {
             return;
         }
 
         const batas = window.setTimeout(() => bangunanGagal(), BATAS_TUNGGU);
 
         return () => window.clearTimeout(batas);
-    }, [peta, bangunanSiap, tampilkanBangunan]);
+    }, [peta, bangunanSiap, tampilkanBangunan, adaPilihan]);
 
     useEffect(() => {
         if (!peta) {
@@ -207,11 +213,11 @@ export default function PetaMakassar({
 
         // Koridor tetap terlihat walau terhalang bangunan.
         const diAtasBangunan = { depthCompare: 'always' as const };
-        const tebal = (project: ProjectItem) =>
+        const tebal = (project: ProyekPeta) =>
             project.id === selectedProjectId ? 9 : 6;
         const jalur = {
             data: projects,
-            getPath: (project: ProjectItem) => project.koridor,
+            getPath: (project: ProyekPeta) => project.koridor,
             widthUnits: 'pixels' as const,
             capRounded: true,
             jointRounded: true,
@@ -235,14 +241,14 @@ export default function PetaMakassar({
                 getLineColor: (c) => warnaRgb(warnaKonflik(c.tipe), 190),
                 parameters: diAtasBangunan,
             }),
-            new PathLayer<ProjectItem>({
+            new PathLayer<ProyekPeta>({
                 ...jalur,
                 id: 'koridor-tepi',
                 getColor: [255, 255, 255, 235],
                 getWidth: (project) => tebal(project) + 5,
                 updateTriggers: { getWidth: selectedProjectId },
             }),
-            new PathLayer<ProjectItem>({
+            new PathLayer<ProyekPeta>({
                 ...jalur,
                 id: 'koridor',
                 pickable: true,
@@ -254,7 +260,7 @@ export default function PetaMakassar({
                 getWidth: tebal,
                 onClick: ({ object }) => {
                     if (object) {
-                        onSelectProject(object);
+                        onSelectProject(object.id);
                     }
                 },
                 updateTriggers: {
@@ -313,10 +319,38 @@ export default function PetaMakassar({
         };
     }, [peta, kunciLabel]);
 
+    const [lihat, setLihat] = useState(0);
+    const lihatSemua = useEffectEvent(() => {
+        if (!peta || projects.length === 0) {
+            return;
+        }
+
+        const batas = new LngLatBounds();
+        projects.forEach((project) =>
+            project.koridor.forEach((titik) => batas.extend(titik)),
+        );
+        const sempit = peta.map.getContainer().clientWidth < 520;
+        peta.map.fitBounds(batas, {
+            padding: sempit
+                ? { top: 130, right: 80, bottom: 30, left: 80 }
+                : { top: 100, right: 110, bottom: 40, left: 110 },
+            maxZoom: 15.6,
+            pitch: mode === '3d' ? 25 : 0,
+            bearing: 0,
+            duration: gerakDikurangi() ? 0 : 1600,
+        });
+    });
+
     const [bujur, lintang] = pusatTerpilih ?? [];
 
     useEffect(() => {
-        if (!peta || bujur === undefined || lintang === undefined) {
+        if (!peta) {
+            return;
+        }
+
+        if (bujur === undefined || lintang === undefined) {
+            lihatSemua();
+
             return;
         }
 
@@ -327,19 +361,13 @@ export default function PetaMakassar({
             bearing: mode === '3d' ? -24 : 0,
             duration: gerakDikurangi() ? 0 : 1400,
         });
-    }, [peta, bujur, lintang, mode]);
+    }, [peta, bujur, lintang, mode, kunciLabel]);
 
-    const lihatSemua = () => {
-        const batas = new LngLatBounds();
-        projects.forEach((project) =>
-            project.koridor.forEach((titik) => batas.extend(titik)),
-        );
-        peta?.map.fitBounds(batas, {
-            padding: { top: 110, right: 60, bottom: 90, left: 60 },
-            maxZoom: 15.6,
-            duration: gerakDikurangi() ? 0 : 1600,
-        });
-    };
+    useEffect(() => {
+        if (lihat > 0) {
+            lihatSemua();
+        }
+    }, [lihat]);
 
     return (
         <>
@@ -352,13 +380,13 @@ export default function PetaMakassar({
             {peta && projects.length > 1 && (
                 <button
                     type="button"
-                    onClick={lihatSemua}
+                    onClick={() => setLihat((n) => n + 1)}
                     className="absolute top-16 right-4 cursor-pointer rounded-full border border-white/80 bg-white/90 px-3.5 py-1.5 text-sm font-bold text-[#12261f] shadow-[0_12px_30px_-18px_rgba(16,45,37,0.55)] backdrop-blur-md hover:bg-white"
                 >
                     Seluruh kota
                 </button>
             )}
-            {peta && tampilkanBangunan && !bangunanSiap && (
+            {peta && adaPilihan && tampilkanBangunan && !bangunanSiap && (
                 <p
                     role="status"
                     className="absolute top-16 left-16 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#54685d]"
@@ -380,7 +408,7 @@ export default function PetaMakassar({
                         type="button"
                         aria-label={`Pilih ${project.id} ${project.nama}`}
                         aria-pressed={dipilih}
-                        onClick={() => onSelectProject(project)}
+                        onClick={() => onSelectProject(project.id)}
                         className={`flex cursor-pointer items-center gap-1.5 rounded-full border bg-white px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#12261f] shadow-[0_8px_20px_-10px_rgba(16,45,37,0.7)] focus-visible:ring-2 focus-visible:ring-[#1bab65] focus-visible:outline-none ${
                             dipilih ? 'border-[#12261f]' : 'border-[#dce6d8]'
                         }`}
@@ -391,7 +419,7 @@ export default function PetaMakassar({
                                 backgroundColor: keadaan[project.id].color,
                             }}
                         />
-                        {label(project)}
+                        {label[project.id]}
                     </button>,
                     wadah,
                     project.id,
