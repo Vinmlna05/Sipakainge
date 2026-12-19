@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Services\ProjectRegistry;
 use App\Support\FieldInsights;
 use App\Support\Instansi;
+use App\Support\KondisiJalan;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -164,6 +165,7 @@ class DashboardController extends Controller
             'metrics' => $roleKpis,
             'projects' => $visibleProjects,
             'conflicts' => $activeConflicts,
+            'kondisiJalan' => $isAdmin ? KondisiJalan::terbaru() : null,
             'roleInsights' => [
                 'pavingWindows' => $pavingWindows,
                 'digOnceOpportunities' => $digOnceOpportunities,

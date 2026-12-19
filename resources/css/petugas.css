@@ -714,8 +714,10 @@
     color: var(--redup);
 }
 
-.pt .pb-baris__isi > span {
-    display: block;
+.pt-banding {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    gap: 48px 72px;
 }
 
 /* ---------- Nomor halaman ---------- */
@@ -926,4 +928,52 @@
     font-size: 15px;
     font-weight: 500;
     line-height: 1.45;
+}
+
+/* ---------- Kondisi jalan kota ---------- */
+.pt-kondisi .is-baik {
+    background: #1bab65;
+}
+.pt-kondisi .is-sedang {
+    background: #ccdc41;
+}
+.pt-kondisi .is-rusak {
+    background: #e28a24;
+}
+.pt-kondisi .is-rusak-berat {
+    background: #c0392b;
+}
+.pt-kondisi__batang {
+    display: flex;
+    gap: 2px;
+    height: 16px;
+    margin: 18px 0 20px;
+}
+.pt-kondisi__batang i {
+    min-width: 4px;
+    flex-basis: 0;
+}
+.pt-kondisi dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 44px;
+    margin-bottom: 18px;
+}
+.pt-kondisi dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.pt-kondisi dt i {
+    width: 12px;
+    height: 12px;
+}
+.pt-kondisi dd {
+    font-size: 20px;
+    font-weight: 900;
+}
+.pt-kondisi a {
+    color: #0f7a45;
+    font-weight: 700;
+    text-decoration: underline;
 }

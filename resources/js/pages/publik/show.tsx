@@ -32,7 +32,7 @@ async function bagikan(judul: string): Promise<void> {
 export default function PekerjaanDetail({
     pekerjaan: p,
 }: {
-    pekerjaan: PekerjaanPublik;
+    pekerjaan: PekerjaanPublik & { ringkasan: string | null };
 }) {
     const { label, tanggal } = tanggalPenting(p);
 
@@ -95,6 +95,13 @@ export default function PekerjaanDetail({
                     </dd>
                 </div>
             </dl>
+
+            {p.ringkasan && (
+                <p className="pb-ringkasan">
+                    {p.ringkasan}
+                    <small>Disusun oleh Gemini</small>
+                </p>
+            )}
 
             <section aria-label="Lokasi pekerjaan">
                 <PetaPublik

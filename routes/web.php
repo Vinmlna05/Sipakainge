@@ -59,6 +59,7 @@ Route::middleware(['auth', 'verified', 'role:SUPER_ADMIN'])
         Route::get('/aktivitas-login', [SuperAdminController::class, 'index'])
             ->defaults('section', 'aktivitas')
             ->name('superadmin.aktivitas');
+        Route::get('/konflik/{konflikId}', [KonflikController::class, 'showForSuperAdmin'])->name('superadmin.konflik');
 
         Route::post('/users', [SuperAdminController::class, 'storeUser'])->name('superadmin.users.store');
         Route::patch('/users/{targetUser}', [SuperAdminController::class, 'updateUser'])->name('superadmin.users.update');

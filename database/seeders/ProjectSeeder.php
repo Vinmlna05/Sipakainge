@@ -61,7 +61,7 @@ class ProjectSeeder extends Seeder
                 'progres' => $progres,
                 'dampak_akses' => $dampak,
             ]);
-            // Id tetap: S1-S8 dipakai skenario demo dan tautan contoh.
+            // Id tetap: S1-S8 dipakai skenario uji dan tautan contoh.
             $project->id = $id;
             $project->save();
         }

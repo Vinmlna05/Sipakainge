@@ -87,6 +87,14 @@ export type DigOnceOpportunityItem = {
     gapHari: number;
 };
 
+/** Data terbuka Pemkot, hanya dikirim ke Admin Pemkot. */
+export type KondisiJalan = {
+    tahun: number;
+    sumber: string;
+    url: string;
+    kondisi: { kode: string; label: string; km: number }[];
+};
+
 export type DashboardProps = {
     today: string;
     role: UserRoleCode;
@@ -96,6 +104,7 @@ export type DashboardProps = {
     metrics: Record<string, number>;
     projects: ProjectItem[];
     conflicts: ConflictItem[];
+    kondisiJalan: KondisiJalan | null;
     roleInsights: {
         pavingWindows: PavingWindowItem[];
         digOnceOpportunities: DigOnceOpportunityItem[];
@@ -351,6 +360,7 @@ export type ConflictProjectDetail = {
     koridor: [number, number][];
     picNama: string | null;
     picKontak: string | null;
+    caraKerja: { label: string; nilai: string }[];
 };
 
 export type ConflictDetailItem = Omit<ConflictItem, 'tinjauanTeknis'> & {
@@ -413,7 +423,7 @@ export type RecommendationCoreData = {
 
 export type RecommendationPayload = {
     /** `memuat` hanya dipakai di peramban selama hasil belum datang. */
-    source: 'gemini' | 'demo' | 'error' | 'memuat';
+    source: 'gemini' | 'simulasi' | 'error' | 'memuat';
     model: string | null;
     generatedAt: string | null;
     generatedLabel: string;
@@ -450,7 +460,7 @@ export type PerspectivePayload = {
     roleLabel: string;
     title: string;
     /** `memuat` hanya dipakai di peramban selama hasil belum datang. */
-    source: 'gemini' | 'demo' | 'error' | 'memuat';
+    source: 'gemini' | 'simulasi' | 'error' | 'memuat';
     model: string | null;
     generatedAt: string | null;
     generatedLabel: string;
@@ -543,6 +553,17 @@ export type RekomendasiProps = {
     } | null;
     reviewsNotifications: CoordinationNotificationItem[];
     reviewStatusLabels: Record<string, string>;
+};
+
+/** Rincian konflik baca saja. Kontak PIC selalu dikosongkan server. */
+export type SuperAdminKonflikProps = {
+    today: string;
+    conflict: ConflictDetailItem;
+    akun: Record<string, string | null>;
+    reviews: CoordinationReviewItem[];
+    option: 1 | 2 | null;
+    technicalReview: RekomendasiProps['technicalReview'];
+    recommendation: RecommendationPayload | null;
 };
 
 /** Koridor proyek lain yang boleh dilihat semua instansi. */

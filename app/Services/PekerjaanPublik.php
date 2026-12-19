@@ -23,10 +23,59 @@ class PekerjaanPublik
         'PENYEMPITAN_LAJUR' => 1,
     ];
 
+    public function __construct(private readonly RingkasanWarga $ringkasanWarga) {}
+
     /**
      * @return list<array<string, mixed>>
      */
     public function daftar(): array
+    {
+        return array_map($this->ringkas(...), $this->proyek());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rincian(Project $p): array
+    {
+        return [...$this->ringkas($p), 'ringkasan' => $this->ringkasanWarga->untuk($p)];
+    }
+
+    /**
+     * Bentuk data untuk aplikasi lain. Nama kolomnya dipakai pihak luar, jadi
+     * sengaja terpisah dari bentuk yang dipakai halaman sendiri.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function untukAplikasiLain(): array
+    {
+        return array_map(function (Project $p): array {
+            $ringkas = $this->ringkas($p);
+
+            return [
+                'id' => $ringkas['id'],
+                'pekerjaan' => $ringkas['nama'],
+                'jenis' => $ringkas['jenis'],
+                'instansi' => $ringkas['instansi'],
+                'jalan' => $ringkas['ruas'],
+                'kelurahan' => $ringkas['kelurahan'],
+                'status' => $ringkas['status'],
+                'progres' => $ringkas['progres'],
+                'mulai' => $ringkas['mulai'],
+                'perkiraan_selesai' => $ringkas['selesai'],
+                'akses_jalan' => $ringkas['dampakLabel'],
+                'keterangan_akses' => $ringkas['dampakKeterangan'],
+                'ringkasan' => $this->ringkasanWarga->untuk($p),
+                'koordinat' => ['type' => 'LineString', 'coordinates' => $ringkas['koridor']],
+                'tautan' => route('publik.proyek', $ringkas['id']),
+            ];
+        }, $this->proyek());
+    }
+
+    /**
+     * @return list<Project>
+     */
+    private function proyek(): array
     {
         $batas = CarbonImmutable::now('Asia/Makassar')
             ->addDays(self::HARI_SEGERA_DIMULAI)
@@ -41,7 +90,6 @@ class PekerjaanPublik
                 fn (Project $a, Project $b): int => (self::BOBOT_DAMPAK[$b->dampak_akses] ?? 0) <=> (self::BOBOT_DAMPAK[$a->dampak_akses] ?? 0),
                 fn (Project $a, Project $b): int => $a->tanggal_selesai <=> $b->tanggal_selesai,
             ])
-            ->map(fn (Project $p): array => $this->ringkas($p))
             ->all());
     }
 

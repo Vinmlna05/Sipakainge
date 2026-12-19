@@ -79,6 +79,40 @@ class KonflikController extends Controller
     }
 
     /**
+     * Rincian untuk Super Admin: hanya dibaca, tanpa kontak PIC, dan tidak pernah
+     * memanggil Gemini. Saran hanya tampil bila sudah pernah dibuat instansi.
+     */
+    public function showForSuperAdmin(string $konflikId): Response
+    {
+        $conflict = Conflict::denganKode($konflikId);
+        abort_if($conflict === null, 404);
+
+        $today = $this->registry->hariIni()->format('Y-m-d');
+        $projects = $this->registry->projects();
+        $detail = $this->conflictDetail($this->findConflict($this->registry->conflicts(), $konflikId) ?? abort(404), $projects);
+        $core = $this->gemini->coreTersimpan($detail, $detail['projectA'], $detail['projectB'], $projects, $today);
+
+        foreach (['projectA', 'projectB'] as $sisi) {
+            $detail[$sisi] = [...$detail[$sisi], 'picNama' => null, 'picKontak' => null];
+        }
+
+        $tanpaKontak = ['nama' => null, 'kontak' => null];
+
+        return Inertia::render('superadmin/konflik', [
+            'today' => $today,
+            'conflict' => [...$detail, 'contactA' => $tanpaKontak, 'contactB' => $tanpaKontak],
+            'akun' => [
+                $detail['projectAId'] => $conflict->projectA->pembuat?->name,
+                $detail['projectBId'] => $conflict->projectB->pembuat?->name,
+            ],
+            'reviews' => $this->reviewsPayload($conflict),
+            'option' => $conflict->opsi_dipilih,
+            'technicalReview' => $detail['tinjauanTeknis'],
+            'recommendation' => $core === null ? null : $this->recommendationPresentation($core),
+        ]);
+    }
+
+    /**
      * Tahap penyusunan saran yang sedang berjalan, untuk halaman yang menunggu.
      */
     public function recommendationStage(Request $request, string $konflikId): JsonResponse
@@ -433,7 +467,7 @@ class KonflikController extends Controller
 
         $badge = match ($source) {
             'gemini' => 'Disusun oleh Gemini - '.$generatedLabel,
-            'demo' => 'Pratinjau simulasi - '.$generatedLabel.' (Gemini belum dikonfigurasi)',
+            'simulasi' => 'Pratinjau simulasi - '.$generatedLabel.' (Gemini belum dikonfigurasi)',
             default => 'Rekomendasi belum tersedia',
         };
 
@@ -494,7 +528,7 @@ class KonflikController extends Controller
             'generatedLabel' => $generatedLabel,
             'badge' => $source === 'gemini'
                 ? 'Disusun oleh Gemini - '.$generatedLabel
-                : ($source === 'demo' ? 'Pratinjau simulasi - '.$generatedLabel : 'Belum tersedia'),
+                : ($source === 'simulasi' ? 'Pratinjau simulasi - '.$generatedLabel : 'Belum tersedia'),
             'available' => (bool) ($perspective['available'] ?? false),
             'error' => $perspective['error'] ?? null,
             'data' => $this->tulisNamaInstansi($perspective['data'] ?? null),

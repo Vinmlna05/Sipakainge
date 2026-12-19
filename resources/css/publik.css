@@ -468,6 +468,19 @@
     line-height: 1.4;
     letter-spacing: 0;
 }
+.pb-ringkasan {
+    padding: 28px var(--sisi);
+    border-bottom: 1px solid var(--garis);
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.5;
+    background: #fff;
+}
+.pb-ringkasan small {
+    display: block;
+    margin-top: 8px;
+    color: var(--redup);
+    font-size: 14px;
+}
 .pb-progres {
     display: block;
     height: 12px;

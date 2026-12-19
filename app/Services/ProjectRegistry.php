@@ -42,6 +42,7 @@ final class ProjectRegistry
     public function __construct(
         private readonly ConflictDetector $detector,
         private readonly AgencyNotifier $notifier,
+        private readonly RingkasanWarga $ringkasanWarga,
     ) {}
 
     public function hariIni(): CarbonImmutable
@@ -201,6 +202,8 @@ final class ProjectRegistry
                 },
                 $pelaku,
             );
+
+            $this->ringkasanWarga->jadwalkan($project);
         });
     }
 
@@ -297,6 +300,8 @@ final class ProjectRegistry
                 $pelaku,
             );
         }
+
+        $this->ringkasanWarga->jadwalkan($project);
 
         return $hasil;
     }
