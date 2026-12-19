@@ -115,8 +115,9 @@ test('izin terkunci sampai semua pihak sepakat, lalu proyek tampil ke warga tanp
 
     auth()->logout();
     $this->get(route('publik.proyek', 'S2'))->assertOk();
-    $publik = $this->getJson(route('publik.data'))->assertOk();
-    expect(array_column($publik->json(), 'id'))->toContain('S2')->not->toContain('S4');
+    $publik = $this->get(route('publik'))->assertInertia(
+        fn (Assert $page) => expect(array_column($page->toArray()['props']['pekerjaan'], 'id'))->toContain('S2')->not->toContain('S4'),
+    );
     $landing = $this->get(route('home'))->assertInertia(
         fn (Assert $page) => expect(array_column($page->toArray()['props']['pekerjaan'], 'id'))->toContain('S2'),
     );
@@ -236,7 +237,8 @@ test('progres tersimpan, tidak bisa mundur oleh pemilik, dan selesai menutup kon
     $kirim(pengguna(UserRole::PLN), 'SEDANG_BERJALAN', 50)->assertForbidden();
     $kirim($pdam, 'SEDANG_BERJALAN', 100)->assertSessionHasErrors('progres');
     $kirim($pdam, 'SEDANG_BERJALAN', 60)->assertSessionHas('success');
-    expect(collect($this->getJson(route('publik.data'))->json())->firstWhere('id', 'S1')['progres'])->toBe(60);
+    $this->get(route('publik.proyek', 'S1'))
+        ->assertInertia(fn (Assert $page) => $page->where('pekerjaan.progres', 60));
 
     $kirim($pdam, 'DIRENCANAKAN', 0)->assertSessionHas('error');
     $kirim($pdam, 'SELESAI', 10)->assertSessionHas('success');

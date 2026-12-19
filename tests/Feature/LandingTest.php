@@ -32,14 +32,3 @@ test('landing mengirim semua kelurahan dan hanya pekerjaan berizin', function ()
             ->and($pekerjaan->first())->not->toHaveKeys(['picNama', 'picKontak', 'catatanAdmin']);
     });
 });
-
-test('id kelurahan landing sama dengan portal publik', function () {
-    $dipakai = collect($this->getJson(route('publik.data'))->json())->pluck('kelurahanIds')->flatten();
-
-    $this->get(route('home'))->assertInertia(function (Assert $page) use ($dipakai) {
-        $id = array_column($page->toArray()['props']['kelurahan'], 'id');
-
-        expect($dipakai)->not->toBeEmpty()
-            ->and($dipakai->diff($id)->all())->toBe([]);
-    });
-});

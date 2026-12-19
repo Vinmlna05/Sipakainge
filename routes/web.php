@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingController::class)->name('home');
 
 Route::get('/publik', [PublicPortalController::class, 'index'])->name('publik');
-Route::get('/publik/data', [PublicPortalController::class, 'data'])->name('publik.data');
 Route::get('/publik/proyek/{id}', [PublicPortalController::class, 'show'])->name('publik.proyek');
 
 Route::middleware(['auth', 'verified', 'role:ADMIN_PEMKOT,DINAS_PU,PDAM,PLN,ISP'])->group(function () {

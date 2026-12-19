@@ -31,8 +31,7 @@ final class Kelurahan
     ];
 
     /**
-     * Id sama dengan portal publik (`public/sipakainge/data.js`), sehingga
-     * tautan `/publik?kel=` membuka kelurahan yang sama.
+     * Id dipakai landing dan portal publik pada tautan `/publik?kel=`.
      *
      * @return list<array{id: string, nama: string, kecamatan: string}>
      */
