@@ -143,13 +143,23 @@ class KonflikController extends Controller
             'option' => ['required', 'integer', 'in:1,2'],
         ])['option'];
 
+        $jalanTengah = null;
+
+        if ($request->boolean('jalanTengah')) {
+            $jalanTengah = $this->jalanTengahBerlaku($conflict, $this->detailFor($konflikId));
+
+            if ($jalanTengah === null || $jalanTengah['data']['opsi'] !== $option) {
+                return back()->with('error', 'Jalan tengah ini sudah tidak sesuai. Cari jalan tengah lagi.');
+            }
+        }
+
         $sequence = $option === 2 ? $this->proposedSequence($konflikId) : [];
 
         if ($option === 2 && $sequence === []) {
             return back()->with('error', 'Usulan jadwal belum tersedia. Buat ulang rekomendasi lalu ajukan kembali.');
         }
 
-        $this->coordination->ajukan($conflict, $this->actor($request), $option, $sequence);
+        $this->coordination->ajukan($conflict, $this->actor($request), $option, $sequence, $jalanTengah['sidik'] ?? null);
 
         return back()->with('success', 'Pengajuan koordinasi Opsi '.$option.' dikirim. Instansi lain diminta memberi tanggapan.');
     }
@@ -202,6 +212,41 @@ class KonflikController extends Controller
         );
 
         return back()->with('success', 'Pendapat Anda tersimpan.');
+    }
+
+    public function seekMiddleGround(Request $request, string $konflikId): RedirectResponse
+    {
+        $conflict = $this->scopedModel($request, $konflikId);
+
+        if (! $conflict->bisaDiajukan() || ! $conflict->buntu() || count($conflict->suara()) < count($conflict->pihak())) {
+            return back()->with('error', 'Jalan tengah bisa dicari setelah kedua instansi memberi pendapat dan belum sepakat.');
+        }
+
+        if (blank(config('services.sumopod.key'))) {
+            return back()->with('error', 'Gemini belum diaktifkan, jadi jalan tengah belum bisa dicari.');
+        }
+
+        $detail = $this->detailFor($konflikId);
+        $core = $this->gemini->core(
+            $detail,
+            $detail['projectA'],
+            $detail['projectB'],
+            $this->registry->projects(),
+            $this->registry->hariIni()->format('Y-m-d'),
+        );
+
+        // Hasil cadangan disusun untuk keadaan proyek yang lama.
+        $hasil = $core['data'] === null || $core['stale']
+            ? null
+            : $this->gemini->jalanTengah($conflict->suara(), $core, $detail, $detail['projectA'], $detail['projectB']);
+
+        if ($hasil === null) {
+            return back()->with('error', 'Jalan tengah belum bisa disusun. Coba lagi sebentar lagi.');
+        }
+
+        $this->coordination->simpanJalanTengah($conflict, $this->actor($request), $hasil);
+
+        return back()->with('success', 'Jalan tengah sudah disusun. Baca dulu sebelum mengajukannya.');
     }
 
     public function regenerateRecommendation(Request $request, string $konflikId): RedirectResponse
@@ -315,6 +360,63 @@ class KonflikController extends Controller
         return array_values($core['data']['opsi2']['urutanKerja'] ?? []);
     }
 
+    /**
+     * Jalan tengah yang masih cocok dengan pendapat dan saran saat ini.
+     *
+     * @param  array<string, mixed>  $detail
+     * @return array<string, mixed>|null
+     */
+    private function jalanTengahBerlaku(Conflict $conflict, array $detail): ?array
+    {
+        $tersimpan = $conflict->jalan_tengah;
+
+        if ($tersimpan === null) {
+            return null;
+        }
+
+        $core = $this->gemini->coreTersimpan(
+            $detail,
+            $detail['projectA'],
+            $detail['projectB'],
+            $this->registry->projects(),
+            $this->registry->hariIni()->format('Y-m-d'),
+        );
+
+        return $core !== null && $this->gemini->sidikJalanTengah($conflict->suara(), $core) === $tersimpan['sidik']
+            ? $tersimpan
+            : null;
+    }
+
+    /**
+     * Null bila kedua pihak tidak buntu dan tidak ada jalan tengah yang dipakai.
+     *
+     * @param  array<string, mixed>  $detail
+     * @return array<string, mixed>|null
+     */
+    private function jalanTengahPayload(Conflict $conflict, array $detail): ?array
+    {
+        $tersimpan = $conflict->jalan_tengah;
+        $terbuka = $conflict->bisaDiajukan();
+        // Setelah diajukan, syarat yang tampil harus sama dengan yang disetujui.
+        $tampil = $tersimpan !== null && ($terbuka || $tersimpan['dipakai']) ? $tersimpan : null;
+        $buntu = $conflict->buntu() && ! in_array($conflict->status, ['DISEPAKATI', 'TERSELESAIKAN'], true);
+
+        if ($tampil === null && ! $buntu) {
+            return null;
+        }
+
+        $menunggu = array_values(array_diff($conflict->pihak(), array_keys($conflict->suara())));
+
+        return [
+            'bisaDicari' => $terbuka && $buntu && $menunggu === [],
+            'menunggu' => array_map(Instansi::label(...), $menunggu),
+            'terbuka' => $terbuka,
+            'basi' => $terbuka && $tampil !== null && $this->jalanTengahBerlaku($conflict, $detail) === null,
+            'generatedLabel' => $tampil === null ? null : $this->formatTimestamp($tampil['generatedAt']),
+            'data' => $this->tulisNamaInstansi($tampil['data'] ?? null),
+        ];
+    }
+
     private function renderWorkspace(Request $request, ?string $requestedId): Response
     {
         [$roleEnum, $instansi, $isAdmin] = $this->roleContext($request);
@@ -408,6 +510,7 @@ class KonflikController extends Controller
                 ? $this->perspectivePresentation($sudutPandangTersimpan, $roleEnum, $instansi)
                 : Inertia::defer($sudutPandang, 'sudut-pandang'),
             'reviews' => $this->reviewsPayload($conflict),
+            'jalanTengah' => $this->jalanTengahPayload($conflict, $detail),
             'coordination' => [
                 'option' => $conflict->opsi_dipilih,
                 'optionLabel' => $conflict->opsi_dipilih === null ? null : 'Opsi '.$conflict->opsi_dipilih,

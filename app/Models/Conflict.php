@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property list<array<string, mixed>>|null $jadwal_disepakati
  * @property array<string, array<string, string>>|null $jadwal_diterapkan
  * @property array<string, array{sikap: string, catatan: string|null, waktu: string}>|null $pendapat Per instansi.
+ * @property array<string, mixed>|null $jalan_tengah Usulan AI dari pendapat kedua pihak.
  * @property Carbon $detected_at
  * @property Carbon|null $resolved_at
  * @property-read Project $projectA
@@ -50,6 +51,7 @@ use Illuminate\Support\Carbon;
     'jadwal_disepakati',
     'jadwal_diterapkan',
     'pendapat',
+    'jalan_tengah',
     'detected_at',
     'resolved_at',
 ])]
@@ -73,6 +75,7 @@ class Conflict extends Model
             'jadwal_disepakati' => 'array',
             'jadwal_diterapkan' => 'array',
             'pendapat' => 'array',
+            'jalan_tengah' => 'array',
             'detected_at' => 'datetime',
             'resolved_at' => 'datetime',
         ];
@@ -141,6 +144,50 @@ class Conflict extends Model
         return $this->reviews->contains('status', 'MINTA_PENYESUAIAN');
     }
 
+    /** Pengajuan baru hanya bisa dibuat selama tidak ada usulan yang menunggu jawaban. */
+    public function bisaDiajukan(): bool
+    {
+        return $this->status === 'BARU'
+            || ($this->status === 'DALAM_KOORDINASI' && $this->dimintaPenyesuaian());
+    }
+
+    /**
+     * Posisi tiap pihak: pendapat, usulan, dan permintaan perubahannya.
+     * Pihak yang belum menyampaikan apa pun tidak tercantum.
+     *
+     * @return array<string, array{sikap: string|null, catatan: string|null, mengusulkanOpsi: int|null, mintaPerubahan: string|null}>
+     */
+    public function suara(): array
+    {
+        $suara = [];
+
+        foreach ($this->pihak() as $instansi) {
+            $pendapat = $this->pendapat[$instansi] ?? null;
+            $satu = [
+                'sikap' => $pendapat['sikap'] ?? null,
+                'catatan' => $pendapat['catatan'] ?? null,
+                'mengusulkanOpsi' => $this->diajukan_oleh === $instansi ? $this->opsi_dipilih : null,
+                'mintaPerubahan' => $this->reviews
+                    ->where('status', 'MINTA_PENYESUAIAN')
+                    ->firstWhere('instansi', $instansi)?->alasan,
+            ];
+
+            if (array_filter($satu, fn (mixed $isi): bool => $isi !== null) !== []) {
+                $suara[$instansi] = $satu;
+            }
+        }
+
+        return $suara;
+    }
+
+    /** Dua pihak berbeda, dan paling sedikit satu belum setuju penuh. */
+    public function buntu(): bool
+    {
+        return count($this->pihak()) > 1 && collect($this->suara())->contains(
+            fn (array $s): bool => $s['mintaPerubahan'] !== null || ! in_array($s['sikap'], [null, 'MENDUKUNG'], true),
+        );
+    }
+
     /**
      * Langkah berikutnya per instansi: USULKAN, JAWAB, atau TERAPKAN.
      * Instansi yang sedang menunggu pihak lain tidak tercantum.
@@ -149,7 +196,7 @@ class Conflict extends Model
      */
     public function tugas(): array
     {
-        if ($this->status === 'BARU' || ($this->status === 'DALAM_KOORDINASI' && $this->dimintaPenyesuaian())) {
+        if ($this->bisaDiajukan()) {
             return array_fill_keys($this->pihak(), 'USULKAN');
         }
 

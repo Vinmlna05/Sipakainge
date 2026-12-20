@@ -534,6 +534,25 @@ export type CoordinationNotificationItem = {
     waktuLabel: string;
 };
 
+export type JalanTengahPayload = {
+    bisaDicari: boolean;
+    /** Instansi yang belum menyampaikan pendapat. */
+    menunggu: string[];
+    /** Belum ada usulan yang menunggu jawaban. */
+    terbuka: boolean;
+    basi: boolean;
+    generatedLabel: string | null;
+    data: {
+        ringkasan: string;
+        keinginan: { instansi: string; isi: string }[];
+        titikTemu: string[];
+        opsi: 1 | 2;
+        usulan: string;
+        syarat: string[];
+        belumTerjawab: string[];
+    } | null;
+};
+
 export type RekomendasiProps = {
     today: string;
     role: UserRoleCode;
@@ -544,6 +563,7 @@ export type RekomendasiProps = {
     recommendation?: RecommendationPayload;
     perspective?: PerspectivePayload;
     reviews: CoordinationReviewItem[];
+    jalanTengah: JalanTengahPayload | null;
     coordination: CoordinationPayload;
     permissions: CoordinationPermissions;
     applyPreview: ApplyPreviewPayload | null;
