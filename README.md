@@ -13,7 +13,7 @@ Dibuat untuk Makassar Hackathon 2026, arah E-Governance.
 1. Instansi menggambar jalur galian di peta dan mengisi tanggalnya.
 2. Sistem memeriksa bentrok lokasi dan jadwal dengan proyek lain.
 3. Gemini mengusulkan dua jalan keluar: gali bersama atau geser jadwal, lengkap dengan aturan yang menjadi dasarnya.
-4. Kedua instansi menyetujui atau meminta penyesuaian.
+4. Kedua instansi menyetujui atau meminta penyesuaian. Bila buntu, Gemini membaca pendapat keduanya lalu mengusulkan jalan tengah.
 5. Admin Pemkot mengeluarkan izin, lalu pekerjaan tampil ke warga.
 
 Bentrok ditentukan oleh aturan di kode, bukan oleh AI. Gemini hanya memberi usulan, dan keputusannya tetap di tangan petugas.

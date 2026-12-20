@@ -389,6 +389,7 @@ final class ProjectRegistry
                 'diajukan_pada' => null,
                 'jadwal_disepakati' => null,
                 'jadwal_diterapkan' => null,
+                'jalan_tengah' => null,
             ]);
         }
 

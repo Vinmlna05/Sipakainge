@@ -20,16 +20,21 @@ final class CoordinationService
 
     /**
      * @param  list<array<string, mixed>>  $urutanKerja  Jadwal usulan, hanya untuk Opsi 2.
+     * @param  string|null  $jalanTengah  Sidik jalan tengah yang syaratnya ikut diajukan.
      */
-    public function ajukan(Conflict $conflict, User $pelaku, int $opsi, array $urutanKerja): void
+    public function ajukan(Conflict $conflict, User $pelaku, int $opsi, array $urutanKerja, ?string $jalanTengah = null): void
     {
-        $this->terkunci($conflict, function (Conflict $conflict) use ($pelaku, $opsi, $urutanKerja): void {
+        $this->terkunci($conflict, function (Conflict $conflict) use ($pelaku, $opsi, $urutanKerja, $jalanTengah): void {
             if (in_array($conflict->status, ['DISEPAKATI', 'TERSELESAIKAN'], true)) {
                 throw new AksiDitolak('Konflik ini sudah disepakati atau selesai sehingga pengajuan baru tidak diperlukan.');
             }
 
             if ($conflict->status === 'DALAM_KOORDINASI' && ! $conflict->dimintaPenyesuaian()) {
                 throw new AksiDitolak('Masih ada pengajuan aktif yang menunggu tanggapan instansi lain.');
+            }
+
+            if ($jalanTengah !== null && ($conflict->jalan_tengah['sidik'] ?? null) !== $jalanTengah) {
+                throw new AksiDitolak('Jalan tengah baru saja berubah. Baca lagi sebelum mengajukannya.');
             }
 
             $pengaju = $pelaku->roleEnum()->instansi();
@@ -44,12 +49,15 @@ final class CoordinationService
                 'diajukan_oleh' => $pengaju,
                 'diajukan_pada' => now(),
                 'jadwal_disepakati' => $urutanKerja,
+                'jalan_tengah' => $conflict->jalan_tengah === null
+                    ? null
+                    : [...$conflict->jalan_tengah, 'dipakai' => $jalanTengah !== null],
             ]);
 
             $this->notifier->tentangKonflik(
                 $conflict,
                 'PENGAJUAN',
-                'Diajukan oleh '.$pelaku->roleEnum()->shortLabel().': Opsi '.$opsi,
+                'Diajukan oleh '.$pelaku->roleEnum()->shortLabel().': Opsi '.$opsi.($jalanTengah !== null ? ' dengan syarat jalan tengah' : ''),
                 $pelaku,
             );
 
@@ -116,6 +124,28 @@ final class CoordinationService
                 $conflict,
                 'PENDAPAT',
                 $pelaku->roleEnum()->shortLabel().' memberi pendapat tentang konflik di '.$conflict->projectA->ruas_jalan.'.',
+                $pelaku,
+            );
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $hasil
+     */
+    public function simpanJalanTengah(Conflict $conflict, User $pelaku, array $hasil): void
+    {
+        $this->terkunci($conflict, function (Conflict $conflict) use ($pelaku, $hasil): void {
+            // Usulan bisa masuk selagi AI menyusun. Syaratnya tidak boleh berubah di tengah jalan.
+            if (! $conflict->bisaDiajukan()) {
+                throw new AksiDitolak('Sudah ada usulan yang menunggu jawaban, jadi jalan tengah tidak disimpan.');
+            }
+
+            $conflict->update(['jalan_tengah' => [...$hasil, 'dipakai' => false]]);
+
+            $this->notifier->tentangKonflik(
+                $conflict,
+                'JALAN_TENGAH',
+                'AI menyusun jalan tengah untuk konflik di '.$conflict->projectA->ruas_jalan.'.',
                 $pelaku,
             );
         });

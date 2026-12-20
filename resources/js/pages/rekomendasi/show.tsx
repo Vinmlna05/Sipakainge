@@ -6,6 +6,7 @@ import {
     JENIS_KONFLIK,
     STATUS_KONFLIK,
 } from '@/components/petugas/data-petugas';
+import { JalanTengah } from '@/components/petugas/jalan-tengah';
 import { PetaPetugas } from '@/components/petugas/peta-petugas';
 import {
     Butir,
@@ -37,14 +38,17 @@ import type {
 function langkahSekarang({
     conflict,
     coordination,
+    jalanTengah,
     permissions,
 }: RekomendasiProps): string {
+    const opsi = `Opsi ${coordination.option}${jalanTengah?.data && !jalanTengah.terbuka ? ' dengan syarat jalan tengah' : ''}`;
+
     if (conflict.status === 'TERSELESAIKAN')
         return 'Konflik ini sudah selesai.';
     if (conflict.status === 'DISEPAKATI') {
         return permissions.canApplySchedule
             ? 'Semua pihak sepakat. Terapkan jadwal baru Anda.'
-            : `Semua pihak sepakat memakai Opsi ${coordination.option}.`;
+            : `Semua pihak sepakat memakai ${opsi}.`;
     }
     if (coordination.adjustmentPending) {
         return permissions.canSubmit
@@ -53,8 +57,8 @@ function langkahSekarang({
     }
     if (coordination.active) {
         return permissions.canApprove
-            ? `${coordination.submittedByLabel} mengusulkan Opsi ${coordination.option}. Setuju?`
-            : `Opsi ${coordination.option} sudah diusulkan. Menunggu jawaban pihak lain.`;
+            ? `${coordination.submittedByLabel} mengusulkan ${opsi}. Setuju?`
+            : `${opsi} sudah diusulkan. Menunggu jawaban pihak lain.`;
     }
 
     return 'Pilih satu cara, lalu ajukan ke instansi lain.';
@@ -79,10 +83,12 @@ function FormPendapat({
     idKonflik,
     instansi,
     tersimpan,
+    adaJalanTengah,
 }: {
     idKonflik: string;
     instansi: string;
     tersimpan: PendapatInstansi | undefined;
+    adaJalanTengah: boolean;
 }) {
     const form = useForm({
         sikap: tersimpan?.sikap ?? '',
@@ -112,7 +118,11 @@ function FormPendapat({
             {form.errors.sikap && (
                 <p className="pt-salah">{form.errors.sikap}</p>
             )}
-            <Isian label="Catatan" galat={form.errors.catatan}>
+            <Isian
+                label="Catatan"
+                bantuan="Dibaca AI bila kedua instansi belum sepakat. Jangan menulis nama atau nomor telepon."
+                galat={form.errors.catatan}
+            >
                 {(a) => (
                     <textarea
                         {...a}
@@ -134,6 +144,11 @@ function FormPendapat({
                     Simpan pendapat
                 </button>
                 {form.recentlySuccessful && <p role="status">Tersimpan.</p>}
+                {adaJalanTengah && (
+                    <a className="pt-tautan" href="#jalan-tengah">
+                        Lihat jalan tengah
+                    </a>
+                )}
             </div>
         </form>
     );
@@ -162,6 +177,7 @@ function DialogPerubahan({
             >
                 <Isian
                     label="Apa yang perlu diubah?"
+                    bantuan="Dibaca AI bila kedua instansi belum sepakat. Jangan menulis nama atau nomor telepon."
                     galat={form.errors.alasan}
                 >
                     {(a) => (
@@ -206,6 +222,7 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                 'conflict',
                 'coordination',
                 'reviews',
+                'jalanTengah',
                 'permissions',
                 'applyPreview',
                 'reviewsNotifications',
@@ -221,6 +238,7 @@ export default function RekomendasiShow(props: RekomendasiProps) {
         recommendation,
         perspective,
         reviews,
+        jalanTengah,
         coordination,
         permissions,
         applyPreview,
@@ -374,6 +392,15 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                 )}
             </section>
 
+            {jalanTengah && (
+                <JalanTengah
+                    idKonflik={conflict.id}
+                    isi={jalanTengah}
+                    bisaMengajukan={permissions.canSubmit}
+                    sibuk={mengirim || aiBekerja}
+                />
+            )}
+
             <section className="pt-bagian">
                 <h2>{judulJarak(conflict)}</h2>
                 <DuaJadwal k={conflict} />
@@ -457,6 +484,7 @@ export default function RekomendasiShow(props: RekomendasiProps) {
                                 tersimpan={
                                     conflict.pendapat[permissions.actorInstansi]
                                 }
+                                adaJalanTengah={jalanTengah !== null}
                             />
                         )}
                     </div>
