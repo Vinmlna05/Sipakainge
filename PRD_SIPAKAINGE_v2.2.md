@@ -1005,7 +1005,11 @@ RBAC ditegakkan di server dengan **policy dan query scope Laravel**, bukan hanya
 | Pengguna, login, audit peran | Super Admin (profil sendiri untuk tiap pengguna) | Server, atas aksi Super Admin                             |
 | Proyek, konflik, rekomendasi | **Tidak** untuk Super Admin                      | Tidak untuk Super Admin                                   |
 
-**Aturan lain:** `SECRET_SUMO_POD_API_KEY` hanya di `.env`, tidak pernah memakai awalan `VITE_`, dan tidak masuk repo. Pendaftaran akun mandiri dimatikan. Login dan panggilan Gemini dibatasi lajunya.
+**Aturan lain:** `SECRET_SUMO_POD_API_KEY` hanya di `.env`, tidak pernah memakai awalan `VITE_`, dan tidak masuk repo. Pendaftaran akun mandiri dimatikan. Login dan panggilan Gemini dibatasi lajunya. Batasnya per menit: 5 percobaan masuk per email, 30 per alamat IP, 6 permintaan lupa sandi, dan 5 kali buat ulang saran per akun.
+
+**Sesi dan akun:** mengganti atau mengatur ulang sandi mengeluarkan semua perangkat lain. Akun nonaktif tidak bisa membuka halaman mana pun. Super Admin aktif terakhir tidak bisa menghapus akunnya. Halaman lupa sandi tidak memberi tahu apakah sebuah email terdaftar. Seeder tidak menimpa akun yang sudah ada.
+
+**Uji keamanan:** `tests/Feature/KeamananTest.php` memeriksa semua rute terhadap tamu dan peran yang salah, isian rusak, pembatasan laju, dan header keamanan.
 
 ---
 

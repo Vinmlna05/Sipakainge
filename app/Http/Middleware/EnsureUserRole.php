@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureUserRole
 {
     /**
-     * Handle an incoming request.
+     * Tolak akun nonaktif, lalu peran di luar daftar. Tanpa daftar, semua peran boleh.
      *
      * @param  Closure(Request): (Response)  $next
      */
@@ -32,12 +32,13 @@ class EnsureUserRole
             ]);
         }
 
-        if (! $user->hasAnyRole(array_values($roles))) {
+        if ($roles !== [] && ! $user->hasAnyRole(array_values($roles))) {
             if ($request->expectsJson() && ! $request->header('X-Inertia')) {
                 abort(403, 'Anda tidak memiliki akses ke halaman ini.');
             }
 
-            return Inertia::render('errors/403', [
+            return Inertia::render('errors/galat', [
+                'status' => 403,
                 'homeUrl' => route($user->homeRouteName(), absolute: false),
                 'role' => $user->roleEnum()->label(),
             ])->toResponse($request)->setStatusCode(403);

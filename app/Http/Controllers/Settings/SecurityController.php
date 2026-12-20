@@ -32,6 +32,7 @@ class SecurityController extends Controller
         $request->user()->update([
             'password' => $request->password,
         ]);
+        $request->user()->keluarkanPerangkat($request->session()->getId());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Kata sandi tersimpan.']);
 

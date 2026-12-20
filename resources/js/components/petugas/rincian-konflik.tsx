@@ -92,7 +92,10 @@ export function DuaPilihan({
                         {'urutanKerja' in opsi && (
                             <dl className="pt-data">
                                 {opsi.urutanKerja.map((u) => (
-                                    <div key={u.instansi} className="contents">
+                                    <div
+                                        key={u.projectId ?? u.instansi}
+                                        className="contents"
+                                    >
                                         <dt>{labelInstansi(u.instansi)}</dt>
                                         <dd>{rentang(u.mulai, u.selesai)}</dd>
                                     </div>

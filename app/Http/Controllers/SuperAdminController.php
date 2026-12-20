@@ -210,6 +210,10 @@ class SuperAdminController extends Controller
 
     public function storeUser(Request $request): RedirectResponse
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -225,7 +229,7 @@ class SuperAdminController extends Controller
 
         $created = User::query()->create([
             'name' => trim($validated['name']),
-            'email' => Str::lower(trim($validated['email'])),
+            'email' => $validated['email'],
             'password' => $validated['password'],
             'role' => $roleEnum->value,
             'instansi' => $roleEnum->instansi(),
@@ -268,10 +272,17 @@ class SuperAdminController extends Controller
             }
         }
 
-        $activeSuperAdmins = User::query()
-            ->where('role', UserRole::SUPER_ADMIN->value)
-            ->where('is_active', true)
-            ->count();
+        DB::transaction(fn () => $this->terapkanPeran($targetUser, $actor, $nextRole, $nextActive));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Peran dan status pengguna diperbarui.']);
+
+        return back();
+    }
+
+    private function terapkanPeran(User $targetUser, User $actor, UserRole $nextRole, bool $nextActive): void
+    {
+        $activeSuperAdmins = User::jumlahSuperAdminAktif();
+        $targetUser->refresh();
 
         $isCurrentlyActiveSuperAdmin = $targetUser->isSuperAdmin() && $targetUser->is_active;
         $willRemainActiveSuperAdmin = $nextRole === UserRole::SUPER_ADMIN && $nextActive;
@@ -315,11 +326,7 @@ class SuperAdminController extends Controller
         }
 
         if ($oldRole !== $nextRole->value || $oldActive !== $nextActive) {
-            DB::table('sessions')->where('user_id', $targetUser->id)->delete();
+            $targetUser->keluarkanPerangkat();
         }
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Peran dan status pengguna diperbarui.']);
-
-        return back();
     }
 }

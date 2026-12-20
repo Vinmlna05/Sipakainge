@@ -145,8 +145,13 @@ class GeminiRecommendationService
             $jawaban = $this->callGemini($this->coreSystemPrompt(), $context);
             $this->catatTahap($konflikId, self::TAHAP_MEMERIKSA);
 
-            $data = $this->validateCore($jawaban, [$projectA['instansi'], $projectB['instansi']]);
-            $this->assertDatesFromSuggestions($data, $projectA, $projectB, $suggestionsA, $suggestionsB);
+            $data = $this->pasangkanDenganProyek(
+                $this->validateCore($jawaban, [$projectA['instansi'], $projectB['instansi']]),
+                $projectA,
+                $projectB,
+                $suggestionsA,
+                $suggestionsB,
+            );
 
             $result = $this->buildResult(
                 $data,
@@ -719,44 +724,53 @@ class GeminiRecommendationService
     }
 
     /**
+     * Pastikan tiap tanggal usulan berasal dari saran detektor, lalu catat proyek
+     * pemiliknya. Nama instansi saja tidak cukup bila kedua proyek milik instansi yang sama.
+     *
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $projectA
      * @param  array<string, mixed>  $projectB
      * @param  list<array<string, mixed>>  $suggestionsA
      * @param  list<array<string, mixed>>  $suggestionsB
+     * @return array<string, mixed>
      */
-    private function assertDatesFromSuggestions(
+    private function pasangkanDenganProyek(
         array $data,
         array $projectA,
         array $projectB,
         array $suggestionsA,
         array $suggestionsB,
-    ): void {
-        $saran = [
-            $projectA['instansi'] => $this->rentang($suggestionsA),
-            $projectB['instansi'] => $this->rentang($suggestionsB),
-        ];
+    ): array {
         // Salah satu pihak boleh tetap pada jadwalnya selama pihak lain bergeser.
-        $tetap = [
-            $projectA['instansi'] => $this->rentang([$projectA]),
-            $projectB['instansi'] => $this->rentang([$projectB]),
+        $calon = [
+            ['proyek' => $projectA, 'bergeser' => true, 'rentang' => $this->rentang($suggestionsA)],
+            ['proyek' => $projectB, 'bergeser' => true, 'rentang' => $this->rentang($suggestionsB)],
+            ['proyek' => $projectA, 'bergeser' => false, 'rentang' => $this->rentang([$projectA])],
+            ['proyek' => $projectB, 'bergeser' => false, 'rentang' => $this->rentang([$projectB])],
         ];
+        $terpakai = [];
         $adaYangBergeser = false;
 
-        foreach ($data['opsi2']['urutanKerja'] as $item) {
+        foreach ($data['opsi2']['urutanKerja'] as $i => $item) {
             $rentang = $item['mulai'].'|'.$item['selesai'];
-            $bergeser = in_array($rentang, $saran[$item['instansi']] ?? [], true);
+            $cocok = collect($calon)->first(fn (array $c): bool => $c['proyek']['instansi'] === $item['instansi']
+                && ! in_array($c['proyek']['id'], $terpakai, true)
+                && in_array($rentang, $c['rentang'], true));
 
-            if (! $bergeser && ! in_array($rentang, $tetap[$item['instansi']] ?? [], true)) {
+            if ($cocok === null) {
                 throw new RuntimeException('Gemini proposed dates outside the safe date suggestions.');
             }
 
-            $adaYangBergeser = $adaYangBergeser || $bergeser;
+            $terpakai[] = $cocok['proyek']['id'];
+            $adaYangBergeser = $adaYangBergeser || $cocok['bergeser'];
+            $data['opsi2']['urutanKerja'][$i]['projectId'] = $cocok['proyek']['id'];
         }
 
         if ($data['opsi2']['urutanKerja'] !== [] && ! $adaYangBergeser) {
             throw new RuntimeException('Gemini proposed a schedule that changes nothing.');
         }
+
+        return $data;
     }
 
     /**
@@ -787,7 +801,10 @@ class GeminiRecommendationService
         $trials = [];
 
         foreach ($data['opsi2']['urutanKerja'] as $item) {
-            $project = $item['instansi'] === $projectA['instansi'] ? $projectA : $projectB;
+            // Hasil yang tersimpan sebelum ada `projectId` hanya mengenal instansi.
+            $project = ($item['projectId'] ?? null) === $projectB['id'] || $item['instansi'] !== $projectA['instansi']
+                ? $projectB
+                : $projectA;
             $trials[$project['id']] = array_replace($project, [
                 'tanggalMulai' => $item['mulai'],
                 'tanggalSelesai' => $item['selesai'],
@@ -892,6 +909,7 @@ class GeminiRecommendationService
                 ?? $preferred['suggestions'][0];
 
             $urutanKerja[] = [
+                'projectId' => $preferred['project']['id'],
                 'instansi' => $preferred['project']['instansi'],
                 'mulai' => $safeSuggestion['tanggalMulai'],
                 'selesai' => $safeSuggestion['tanggalSelesai'],
@@ -902,7 +920,7 @@ class GeminiRecommendationService
         $agencyA = $this->instansiLabel($projectA['instansi']);
         $agencyB = $this->instansiLabel($projectB['instansi']);
         $scheduleNote = $safeSuggestion !== null
-            ? 'Penyesuaian jadwal '.$agencyB.' ke '.$this->formatDateId($safeSuggestion['tanggalMulai']).' - '.$this->formatDateId($safeSuggestion['tanggalSelesai'])
+            ? 'Penyesuaian jadwal '.$this->instansiLabel($preferred['project']['instansi']).' ke '.$this->formatDateId($safeSuggestion['tanggalMulai']).' - '.$this->formatDateId($safeSuggestion['tanggalSelesai'])
                 .' memberi ruang kerja yang lebih aman berdasarkan saran detektor.'
             : 'Koordinasi lapangan diperlukan karena jadwal salah satu pihak belum dapat digeser tanpa konfirmasi teknis.';
 

@@ -41,7 +41,9 @@ Route::middleware(['auth', 'verified', 'role:ADMIN_PEMKOT,DINAS_PU,PDAM,PLN,ISP'
     Route::post('rekomendasi/{konflikId}/minta-penyesuaian', [KonflikController::class, 'requestAdjustment'])->name('rekomendasi.minta-penyesuaian');
     Route::post('rekomendasi/{konflikId}/terapkan-jadwal', [KonflikController::class, 'applySchedule'])->name('rekomendasi.terapkan-jadwal');
     Route::post('rekomendasi/{konflikId}/pendapat', [KonflikController::class, 'saveOpinion'])->name('rekomendasi.pendapat');
-    Route::post('rekomendasi/{konflikId}/buat-ulang', [KonflikController::class, 'regenerateRecommendation'])->name('rekomendasi.buat-ulang');
+    Route::post('rekomendasi/{konflikId}/buat-ulang', [KonflikController::class, 'regenerateRecommendation'])
+        ->middleware('throttle:5,1,buat-ulang')
+        ->name('rekomendasi.buat-ulang');
 });
 
 Route::middleware(['auth', 'verified', 'role:SUPER_ADMIN'])

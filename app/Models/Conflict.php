@@ -169,16 +169,43 @@ class Conflict extends Model
         $tugas = [];
 
         foreach ($this->pihak() as $instansi) {
-            $jadwal = collect($this->jadwal_disepakati ?? [])->firstWhere('instansi', $instansi);
-            $proyek = $this->projectA->instansi === $instansi ? $this->projectA : $this->projectB;
-
-            if ($jadwal !== null
-                && ($jadwal['mulai'] !== $proyek->tanggal_mulai || $jadwal['selesai'] !== $proyek->tanggal_selesai)) {
+            if (in_array(false, array_column($this->jadwalUntuk($instansi), 'diterapkan'), true)) {
                 $tugas[$instansi] = 'TERAPKAN';
             }
         }
 
         return $tugas;
+    }
+
+    /**
+     * Jadwal sepakat untuk proyek instansi ini. Satu instansi bisa memiliki kedua
+     * proyek, jadi proyeknya dicari lewat `projectId`, bukan lewat instansi saja.
+     *
+     * @return list<array{proyek: Project, mulai: string, selesai: string, diterapkan: bool}>
+     */
+    public function jadwalUntuk(string $instansi): array
+    {
+        $hasil = [];
+
+        foreach ($this->jadwal_disepakati ?? [] as $jadwal) {
+            $proyek = collect([$this->projectA, $this->projectB])->first(
+                fn (Project $p): bool => $p->instansi === $instansi
+                    && (isset($jadwal['projectId'])
+                        ? $p->kode() === $jadwal['projectId']
+                        : $p->instansi === $jadwal['instansi']),
+            );
+
+            if ($proyek !== null) {
+                $hasil[] = [
+                    'proyek' => $proyek,
+                    'mulai' => (string) $jadwal['mulai'],
+                    'selesai' => (string) $jadwal['selesai'],
+                    'diterapkan' => $jadwal['mulai'] === $proyek->tanggal_mulai && $jadwal['selesai'] === $proyek->tanggal_selesai,
+                ];
+            }
+        }
+
+        return $hasil;
     }
 
     public function mengunciIzin(): bool
