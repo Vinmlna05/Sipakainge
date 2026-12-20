@@ -8,11 +8,11 @@ use Illuminate\Database\Seeder;
 class AdminSeeder extends Seeder
 {
     /**
-     * Seed the default admin account.
+     * Akun Admin awal. Akun yang sudah ada tidak disentuh, supaya sandi yang sudah diganti tidak kembali.
      */
     public function run(): void
     {
-        User::query()->updateOrCreate(
+        User::query()->firstOrCreate(
             ['email' => 'alvin@gmail.com'],
             [
                 'name' => 'Alvin',

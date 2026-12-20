@@ -79,7 +79,8 @@ class RoleUsersSeeder extends Seeder
         foreach ($accounts as $account) {
             $role = $account['role'];
 
-            $user = User::query()->updateOrCreate(
+            // Akun yang sudah ada tidak disentuh, supaya sandi yang sudah diganti tidak kembali.
+            $user = User::query()->firstOrCreate(
                 ['email' => $account['email']],
                 [
                     'name' => $account['name'],

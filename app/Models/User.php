@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -60,6 +62,30 @@ class User extends Authenticatable
     public function homeRouteName(): string
     {
         return $this->roleEnum()->homeRouteName();
+    }
+
+    /** Cabut sesi dan "ingat saya" di semua perangkat, kecuali sesi yang disebut. */
+    public function keluarkanPerangkat(?string $kecualiSesi = null): void
+    {
+        $this->forceFill(['remember_token' => Str::random(60)])->save();
+
+        DB::table('sessions')
+            ->where('user_id', $this->id)
+            ->when($kecualiSesi !== null, fn ($q) => $q->where('id', '!=', $kecualiSesi))
+            ->delete();
+    }
+
+    /**
+     * Kunci lalu hitung Super Admin aktif, dipakai di dalam transaksi supaya dua
+     * perubahan bersamaan tidak menghabiskan semuanya.
+     */
+    public static function jumlahSuperAdminAktif(): int
+    {
+        return self::query()
+            ->where('role', UserRole::SUPER_ADMIN->value)
+            ->where('is_active', true)
+            ->lockForUpdate()
+            ->count();
     }
 
     public function isSuperAdmin(): bool

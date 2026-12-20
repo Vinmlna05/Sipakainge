@@ -239,7 +239,7 @@ class KonflikController extends Controller
             return back()->with('error', 'Penerapan jadwal hanya tersedia untuk kesepakatan Opsi 2.');
         }
 
-        $preview = $this->applyPreview($this->detailFor($konflikId), $conflict, $instansi);
+        $preview = $this->applyPreview($conflict, $instansi);
 
         if ($preview === null) {
             return back()->with('error', 'Tidak ada usulan perubahan jadwal untuk proyek instansi Anda.');
@@ -384,7 +384,8 @@ class KonflikController extends Controller
         $status = $conflict->status;
         $submittedBy = $conflict->diajukan_oleh;
         $activeSubmission = $status === 'DALAM_KOORDINASI';
-        $isParty = ! $isAdmin && in_array($instansi, $agencies, true);
+        // Admin Pemkot biasanya hanya memfasilitasi, kecuali salah satu proyeknya milik Pemkot.
+        $isParty = in_array($instansi, $agencies, true);
 
         $canSubmit = ! in_array($status, ['DISEPAKATI', 'TERSELESAIKAN'], true)
             && ($isAdmin || $isParty)
@@ -392,7 +393,7 @@ class KonflikController extends Controller
         $canRespond = $isParty && $submittedBy !== $instansi && $activeSubmission && ! $adjustmentPending;
         $hasAgreed = $conflict->reviews->where('instansi', $instansi)->contains('status', 'SEPAKAT');
         $applyPreview = $isParty && $status === 'DISEPAKATI'
-            ? $this->applyPreview($detail, $conflict, $instansi)
+            ? $this->applyPreview($conflict, $instansi)
             : null;
 
         $canApplySchedule = $applyPreview !== null
@@ -612,37 +613,30 @@ class KonflikController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $detail
+     * Jadwal sepakat berikutnya yang belum diterapkan instansi ini, atau yang terakhir
+     * bila semuanya sudah sesuai.
+     *
      * @return array<string, mixed>|null
      */
-    private function applyPreview(array $detail, Conflict $conflict, string $instansi): ?array
+    private function applyPreview(Conflict $conflict, string $instansi): ?array
     {
-        if ($conflict->opsi_dipilih !== 2) {
+        $jadwal = $conflict->opsi_dipilih === 2 ? $conflict->jadwalUntuk($instansi) : [];
+        $pilihan = collect($jadwal)->firstWhere('diterapkan', false) ?? ($jadwal === [] ? null : end($jadwal));
+
+        if ($pilihan === null) {
             return null;
         }
 
-        $sequence = collect($conflict->jadwal_disepakati ?? [])->firstWhere('instansi', $instansi);
-
-        if ($sequence === null) {
-            return null;
-        }
-
-        $project = $detail['projectA']['instansi'] === $instansi
-            ? $detail['projectA']
-            : ($detail['projectB']['instansi'] === $instansi ? $detail['projectB'] : null);
-
-        if ($project === null) {
-            return null;
-        }
+        $project = $pilihan['proyek'];
 
         return [
-            'projectId' => $project['id'],
-            'projectNama' => $project['nama'],
+            'projectId' => $project->kode(),
+            'projectNama' => $project->nama,
             'instansi' => $instansi,
-            'oldMulai' => $project['tanggalMulai'],
-            'oldSelesai' => $project['tanggalSelesai'],
-            'newMulai' => $sequence['mulai'],
-            'newSelesai' => $sequence['selesai'],
+            'oldMulai' => $project->tanggal_mulai,
+            'oldSelesai' => $project->tanggal_selesai,
+            'newMulai' => $pilihan['mulai'],
+            'newSelesai' => $pilihan['selesai'],
         ];
     }
 

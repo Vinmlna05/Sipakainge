@@ -32,6 +32,11 @@ class ProjectController extends Controller
         'ISP' => 'ISP',
     ];
 
+    /** Sama dengan batas peta di `resources/js/lib/peta-dasar.ts`. */
+    private const BATAS_MAKASSAR = ['bujur' => [119.35, 119.59], 'lintang' => [-5.28, -4.99]];
+
+    private const TAHUN_KE_DEPAN = 10;
+
     /**
      * Saran kelurahan dan titik tengah ruas (OpenStreetMap) untuk form.
      *
@@ -397,7 +402,12 @@ class ProjectController extends Controller
     private function projectData(Request $request): array
     {
         [, $instansi, $isAdmin] = $this->roleContext($request);
-        $data = $this->validateProject($request, $isAdmin ? (string) $request->input('instansi') : $instansi);
+        $dipilih = $request->input('instansi');
+        $data = $this->validateProject($request, match (true) {
+            ! $isAdmin => $instansi,
+            is_string($dipilih) => $dipilih,
+            default => '',
+        });
 
         return [
             'nama' => $data['nama'],
@@ -529,6 +539,8 @@ class ProjectController extends Controller
      */
     private function validateProject(Request $request, string $instansi): array
     {
+        $batasTanggal = $this->registry->hariIni()->addYears(self::TAHUN_KE_DEPAN)->format('Y-m-d');
+
         $validator = Validator::make($request->all(), [
             'nama' => ['required', 'string', 'max:120'],
             'instansi' => ['required', 'string', 'in:'.implode(',', array_keys(self::INSTANSI))],
@@ -538,8 +550,8 @@ class ProjectController extends Controller
             'kelurahan.*' => ['string', 'max:80'],
             'picNama' => ['required', 'string', 'max:100'],
             'picKontak' => ['required', 'string', 'max:30'],
-            'tanggalMulai' => ['required', 'date_format:Y-m-d'],
-            'tanggalSelesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggalMulai'],
+            'tanggalMulai' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01'],
+            'tanggalSelesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggalMulai', 'before_or_equal:'.$batasTanggal],
             'dampakAkses' => ['required', 'string', 'in:'.implode(',', array_keys(Project::DAMPAK_LABEL))],
             'dampakKeterangan' => ['nullable', 'string', 'max:140'],
             'koridor' => ['required', 'array', 'min:1', 'max:30'],
@@ -562,6 +574,8 @@ class ProjectController extends Controller
             'picKontak.required' => 'Kontak PIC wajib diisi.',
             'tanggalMulai.required' => 'Tanggal mulai wajib diisi.',
             'tanggalMulai.date_format' => 'Format tanggal mulai tidak valid.',
+            'tanggalMulai.after_or_equal' => 'Tanggal mulai terlalu lama.',
+            'tanggalSelesai.before_or_equal' => 'Tanggal selesai maksimal '.self::TAHUN_KE_DEPAN.' tahun dari sekarang.',
             'tanggalSelesai.required' => 'Tanggal selesai wajib diisi.',
             'tanggalSelesai.date_format' => 'Format tanggal selesai tidak valid.',
             'tanggalSelesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
@@ -624,8 +638,11 @@ class ProjectController extends Controller
                 $lng = (float) $point[0];
                 $lat = (float) $point[1];
 
-                if ($lng < -180 || $lng > 180 || $lat < -90 || $lat > 90) {
-                    $validator->errors()->add('koridor', 'Koordinat koridor di luar rentang yang valid.');
+                [$barat, $timur] = self::BATAS_MAKASSAR['bujur'];
+                [$selatan, $utara] = self::BATAS_MAKASSAR['lintang'];
+
+                if ($lng < $barat || $lng > $timur || $lat < $selatan || $lat > $utara) {
+                    $validator->errors()->add('koridor', 'Titik koridor harus berada di wilayah Makassar.');
 
                     return;
                 }

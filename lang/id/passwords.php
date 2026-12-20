@@ -2,8 +2,8 @@
 
 return [
     'reset' => 'Kata sandi sudah diganti.',
-    'sent' => 'Tautan sudah dikirim ke email Anda.',
+    'sent' => 'Bila email ini terdaftar, tautannya sudah dikirim.',
     'throttled' => 'Tunggu sebentar sebelum mencoba lagi.',
     'token' => 'Tautan ini sudah tidak berlaku. Minta tautan baru.',
-    'user' => 'Email ini tidak terdaftar.',
+    'user' => 'Tautan ini sudah tidak berlaku. Minta tautan baru.',
 ];

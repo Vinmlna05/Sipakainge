@@ -408,6 +408,8 @@ export type RecommendationCoreData = {
         judul: string;
         uraian: string;
         urutanKerja: {
+            /** Kosong pada saran yang tersimpan sebelum 20 Desember 2026. */
+            projectId?: string;
             instansi: string;
             mulai: string;
             selesai: string;
