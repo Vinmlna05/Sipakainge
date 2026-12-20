@@ -2,7 +2,7 @@ import '../../css/pembuka.css';
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Wordmark } from '@/components/landing/landing-parts';
+import { Logo } from '@/components/logo';
 import {
     bukaLayar,
     halamanWarga,
@@ -113,7 +113,7 @@ export function LayarPembuka() {
             <span className="sr-only">Memuat halaman</span>
             <div className="ld-muat__logo">
                 <div>
-                    <Wordmark />
+                    <Logo />
                 </div>
             </div>
             <div className="ld-muat__bulat ld-muat__bulat--hijau" />

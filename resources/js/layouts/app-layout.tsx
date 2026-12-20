@@ -3,7 +3,7 @@ import '../../css/petugas.css';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
-import { Wordmark } from '@/components/landing/landing-parts';
+import { Logo } from '@/components/logo';
 import { KakiSitus } from '@/components/publik/kerangka-publik';
 import { logout } from '@/routes';
 import { terbaca } from '@/routes/notifikasi';
@@ -131,7 +131,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     className="pt-nav__logo"
                     aria-label="Sipakainge, ke halaman utama petugas"
                 >
-                    <Wordmark />
+                    <Logo />
                 </Link>
                 <ul>
                     {(superAdmin ? MENU_SUPER_ADMIN : MENU_INSTANSI).map(

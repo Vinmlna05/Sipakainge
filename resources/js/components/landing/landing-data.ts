@@ -86,9 +86,7 @@ export type Instansi = {
     panjang: string;
     tugas: string;
     warna: string;
-    gambar: string;
-    posisi: string;
-    tokoh?: string;
+    logo: string;
 };
 
 export const INSTANSI: Instansi[] = [
@@ -97,44 +95,35 @@ export const INSTANSI: Instansi[] = [
         panjang: 'Pekerjaan Umum',
         tugas: 'Jalan, drainase, dan pengaspalan',
         warna: '#ccdc41',
-        gambar: '/sipakainge/images/roadworks.webp',
-        posisi: '92% 50%',
+        logo: '/landing/instansi/pu.webp',
     },
     {
         nama: 'PDAM',
         panjang: 'Air Minum',
         tugas: 'Jaringan pipa air bersih',
         warna: '#4db5d8',
-        gambar: '/sipakainge/images/makassar-coast.webp',
-        posisi: '30% 50%',
-        tokoh: '/landing/petugas-catat.webp',
+        logo: '/landing/instansi/pdam.webp',
     },
     {
         nama: 'PLN',
         panjang: 'Listrik',
         tugas: 'Kabel dan gardu listrik',
         warna: '#f5b83d',
-        gambar: '/sipakainge/images/makassar-panorama.webp',
-        posisi: '58% 40%',
-        tokoh: '/landing/petugas-ukur.webp',
+        logo: '/landing/instansi/pln.webp',
     },
     {
         nama: 'ISP',
         panjang: 'Internet',
         tugas: 'Galian dan kabel fiber optik',
         warna: '#b9a3e3',
-        gambar: '/sipakainge/images/roadworks.webp',
-        posisi: '35% 50%',
-        tokoh: '/landing/kerucut.webp',
+        logo: '/landing/instansi/isp.webp',
     },
     {
         nama: 'Pemkot',
         panjang: 'Pemerintah Kota',
         tugas: 'Memfasilitasi dan memberi izin',
         warna: '#1bab65',
-        gambar: '/sipakainge/images/makassar-panorama.webp',
-        posisi: '40% 60%',
-        tokoh: '/landing/petugas.webp',
+        logo: '/landing/instansi/pemkot.webp',
     },
 ];
 
