@@ -137,7 +137,7 @@
     pointer-events: none;
 }
 .ld-logo {
-    width: clamp(120px, 13vw, 190px);
+    width: clamp(56px, 5.6vw, 80px);
     pointer-events: auto;
     transition:
         opacity 0.4s,
@@ -335,7 +335,16 @@
     font-style: normal;
 }
 .ld-judul h1 {
-    margin: 8px 0 0 -10px;
+    margin: 14px 0 0 4px;
+}
+/* Di atas foto, garis tepi gelap menjaga logo tetap terbaca. */
+.ld-judul h1 svg {
+    overflow: visible;
+    color: #fff;
+    paint-order: stroke fill;
+    stroke: var(--tinta);
+    stroke-linejoin: round;
+    stroke-width: 12px;
 }
 .ld-pil {
     position: absolute;
@@ -1007,29 +1016,18 @@
     box-shadow: 0 10px 26px rgb(16 45 37 / 0.35);
     transition: transform 0.5s var(--halus);
 }
-.ld-poster__latar {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-.ld-poster__logo {
+.ld-poster img {
     position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 276px;
+    top: 68px;
+    left: 20px;
+    width: calc(100% - 40px);
+    height: 214px;
+    object-fit: contain;
 }
-.ld-poster__tokoh {
+.ld-poster span {
     position: absolute;
-    top: 74px;
-    left: 50%;
-    height: 400px;
-    max-width: none;
-    translate: -50% 0;
-}
-.ld-poster__no {
-    position: absolute;
-    top: 92px;
-    right: 10px;
+    top: 8px;
+    right: 8px;
     display: grid;
     width: 50px;
     height: 50px;
@@ -1041,10 +1039,9 @@
 }
 .ld-poster p {
     position: absolute;
-    right: 0;
-    bottom: 64px;
-    left: 0;
-    padding: 8px 12px;
+    inset: auto 0 0;
+    height: 104px;
+    padding: 10px 12px;
     color: var(--tinta);
     font-size: 15px;
     font-weight: 800;
@@ -1081,7 +1078,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 62%;
+    width: 44%;
     translate: -50% -50%;
 }
 .ld-penutup__bawah {
@@ -1487,8 +1484,11 @@
     .ld-poster {
         width: 264px;
     }
-    .ld-poster__logo {
-        width: 240px;
+    .ld-poster img {
+        height: 270px;
+    }
+    .ld-poster p {
+        height: auto;
     }
     .ld-menu {
         grid-template-columns: 1fr;

@@ -77,8 +77,7 @@
 }
 .pb-logo-layang {
     left: 24px;
-    width: calc(var(--sisi) - 48px);
-    max-width: 190px;
+    width: 60px;
 }
 .pb-tombol-menu {
     right: 24px;
@@ -154,7 +153,7 @@
     padding: 48px clamp(200px, 24vw, 420px) 48px var(--tepi);
 }
 .pb-judul__logo {
-    width: clamp(150px, 15vw, 260px);
+    width: clamp(180px, 17vw, 290px);
 }
 .pb-judul h1 {
     font-size: clamp(48px, 7vw, 112px);
@@ -667,7 +666,7 @@
         padding: 24px 120px 28px var(--tepi);
     }
     .pb-judul__logo {
-        width: 130px;
+        width: 170px;
     }
     .pb-judul > img {
         top: 60px;

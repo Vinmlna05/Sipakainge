@@ -118,15 +118,16 @@ npm run uji:alur
 
 ## Sumber data dan karya pihak lain
 
-| Dipakai untuk            | Sumber                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Kondisi jalan kota, 2024 | [Satu Data Kota Makassar](https://data.makassarkota.go.id/datasektoral/8?f_kelompok=287&f_tahun=2024)             |
-| Batas 153 kelurahan      | Badan Informasi Geospasial (BIG)                                                                                  |
-| Bangunan 3D              | Overture Maps, sebagian besar tingginya perkiraan; lihat `public/peta/LISENSI.md`                                 |
-| Peta dasar               | OpenFreeMap, OpenMapTiles, OpenStreetMap                                                                          |
-| Font                     | Satoshi dari Fontshare (ITF Free Font License), diunduh saat build karena tidak boleh disebarkan lewat repository |
-| Kerangka awal            | Laravel React Starter Kit                                                                                         |
-| Gambar ilustrasi         | Dibuat dengan AI (ImageGen)                                                                                       |
+| Dipakai untuk            | Sumber                                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kondisi jalan kota, 2024 | [Satu Data Kota Makassar](https://data.makassarkota.go.id/datasektoral/8?f_kelompok=287&f_tahun=2024)                                                   |
+| Batas 153 kelurahan      | Badan Informasi Geospasial (BIG)                                                                                                                        |
+| Bangunan 3D              | Overture Maps, sebagian besar tingginya perkiraan; lihat `public/peta/LISENSI.md`                                                                       |
+| Peta dasar               | OpenFreeMap, OpenMapTiles, OpenStreetMap                                                                                                                |
+| Font                     | Satoshi dari Fontshare (ITF Free Font License), diunduh saat build karena tidak boleh disebarkan lewat repository                                       |
+| Kerangka awal            | Laravel React Starter Kit                                                                                                                               |
+| Gambar ilustrasi         | Dibuat dengan AI (ImageGen)                                                                                                                             |
+| Logo instansi            | Milik Kementerian PU, PDAM Kota Makassar, PLN, Telkom, XL, Indosat, Smartfren, dan Pemkot Makassar; hanya sebagai penanda peran, bukan tanda kerja sama |
 
 Daftar pustaka lengkap ada di `composer.json` dan `package.json`.
 

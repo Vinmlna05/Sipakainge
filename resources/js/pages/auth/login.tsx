@@ -1,7 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Layers } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import InputError from '@/components/input-error';
 import LoginIllustration from '@/components/login-illustration';
+import { Logo } from '@/components/logo';
 import PasswordInput from '@/components/password-input';
 import RevealTitle from '@/components/reveal-title';
 import { Button } from '@/components/ui/button';
@@ -31,14 +32,9 @@ export default function Login({ status, canResetPassword }: Props) {
                     <div className="relative z-10 flex w-full flex-col justify-center rounded-[24px] bg-white px-7 py-10 shadow-[0_20px_50px_rgba(12,60,39,0.16)] sm:px-10 lg:w-[410px] lg:shrink-0">
                         <Link
                             href={home()}
-                            className="mx-auto mb-7 inline-flex items-center gap-2 focus:outline-none"
+                            className="mx-auto mb-7 rounded-sm text-[#102d25] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f7a45]"
                         >
-                            <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#ccdc41] to-[#1bab65] text-slate-950 shadow-xs">
-                                <Layers className="size-4 stroke-[2.3]" />
-                            </span>
-                            <span className="text-lg font-bold tracking-tight text-slate-900">
-                                SIPAKAINGE
-                            </span>
+                            <Logo className="w-52" />
                         </Link>
 
                         <RevealTitle

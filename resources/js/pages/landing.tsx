@@ -17,8 +17,8 @@ import {
     Panah,
     Terlihat,
     TumpukanKartu,
-    Wordmark,
 } from '@/components/landing/landing-parts';
+import { Lambang, Logo } from '@/components/logo';
 import { useDunia } from '@/components/landing/use-dunia';
 import { scrollToTarget, setScrollLocked } from '@/lib/motion';
 import { useTahapPembuka } from '@/lib/pembuka';
@@ -142,7 +142,7 @@ export default function Landing({
                         keBagian('beranda');
                     }}
                 >
-                    <Wordmark />
+                    <Lambang />
                 </a>
                 <button
                     ref={tombolMenu}
@@ -204,7 +204,7 @@ export default function Landing({
                             <span>mengingatkan!</span>
                         </p>
                         <h1>
-                            <Wordmark />
+                            <Logo />
                         </h1>
                     </div>
 
@@ -343,25 +343,8 @@ export default function Landing({
                                         <p>{s.panjang}</p>
                                     </div>
                                     <div className="ld-poster">
-                                        <img
-                                            className="ld-poster__latar"
-                                            src={s.gambar}
-                                            alt=""
-                                            style={{
-                                                objectPosition: s.posisi,
-                                            }}
-                                        />
-                                        <Wordmark className="ld-poster__logo" />
-                                        {s.tokoh && (
-                                            <img
-                                                className="ld-poster__tokoh"
-                                                src={s.tokoh}
-                                                alt=""
-                                            />
-                                        )}
-                                        <span className="ld-poster__no">
-                                            0{i + 1}
-                                        </span>
+                                        <img src={s.logo} alt="" />
+                                        <span>0{i + 1}</span>
                                         <p>{s.tugas}</p>
                                     </div>
                                 </li>
@@ -374,7 +357,7 @@ export default function Landing({
             <footer id="penutup" className="ld-penutup">
                 <div className="ld-penutup__cap" aria-hidden="true">
                     <Cap teks="Sipakatau ★ Sipakalebbi ★ Sipakainge ★ " />
-                    <Wordmark />
+                    <Lambang />
                 </div>
                 <div className="ld-penutup__bawah">
                     <ul>

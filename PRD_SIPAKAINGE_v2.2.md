@@ -770,7 +770,7 @@ Setiap halaman yang membaca data punya: _loading_ (garis tipis di atas halaman),
 - **Tombol utama dan tautan:** hijau tua `#0F7A45` dengan teks putih. Teks putih di atas `#1BAB65` kurang kontras untuk WCAG AA, jadi gradasi hanya dipakai untuk aksen dan dekorasi.
 - **Font:** Satoshi untuk seluruh website, termasuk `/publik`, disimpan di server sendiri. Lisensi ITF FFL melarang file-nya disebarkan lewat repository, jadi file diunduh otomatis dari Fontshare saat `npm run dev`/`npm run build` (`scripts/ambil-font.mjs`).
 - **Ukuran huruf setelah login:** banyak penggunanya berusia di atas 40 tahun. Isi utama 15–16 px, keterangan 14 px, judul bagian 20 px, dan tidak ada teks di bawah 13 px. Teks abu-abu di latar putih minimal berkontras 4,5:1.
-- **Logo:** logo teks SIPAKAINGE dengan Satoshi dan aksen gradasi hijau.
+- **Logo:** dua jalan yang mengelilingi satu lubang, dengan titik di atasnya seperti aksara Lontara "si". Warna datar `#CCDC41` dan `#1BAB65`; tulisan "Sipakainge" memakai Satoshi dengan titik "i" berbentuk ketupat. Berkas ada di `docs/logo/`.
 - **Komponen:** halaman petugas dan warga memakai CSS sendiri (`resources/css/publik.css`, `petugas.css`): garis tegas, sudut siku, satu tombol utama per layar. Komponen shadcn hanya tersisa di halaman sandi.
 - Hijau juga berarti `Berizin` dan `Baru selesai`; badge status selalu memakai ikon dan teks agar tidak tertukar dengan warna merek.
 

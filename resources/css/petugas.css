@@ -19,7 +19,7 @@
     gap: 24px;
 }
 .pt-nav__logo {
-    width: 124px;
+    width: 178px;
     flex: none;
 }
 .pt .pb-nav .pt-nav__logo {
@@ -862,7 +862,7 @@
         margin-inline: -8px;
     }
     .pt-nav__logo {
-        width: 92px;
+        width: 142px;
         margin-right: auto;
     }
     .pt-nav__alat > button {

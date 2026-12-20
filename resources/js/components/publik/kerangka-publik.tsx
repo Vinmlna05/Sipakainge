@@ -2,7 +2,7 @@ import '../../../css/publik.css';
 import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Wordmark } from '@/components/landing/landing-parts';
+import { Lambang, Logo } from '@/components/logo';
 import { login } from '@/routes';
 
 type Menu = { teks: string; href: string; aktif?: boolean };
@@ -91,7 +91,7 @@ export function KerangkaPublik({
                 aria-label="Sipakainge, ke beranda"
                 inert={!melayang}
             >
-                <Wordmark />
+                <Lambang />
             </Link>
             <button
                 type="button"
@@ -130,7 +130,7 @@ export function KerangkaPublik({
                 <header className="pb-judul">
                     <div ref={logo} className="pb-judul__logo">
                         <Link href="/" aria-label="Sipakainge, ke beranda">
-                            <Wordmark />
+                            <Logo />
                         </Link>
                     </div>
                     <div>{judul}</div>
